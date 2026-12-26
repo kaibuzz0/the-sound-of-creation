@@ -1,6 +1,6 @@
 {
   "archive": "sound-of-creation-original-sources.zip",
-  "status": "Verified local archive; original bytes not yet uploaded to GitHub",
+  "status": "Included with this edition. Verify the four original file hashes with verify-sources.py.",
   "files": [
     {
       "filename": "Genesis-Listening-Lab(1).html",
@@ -23,7 +23,7 @@
       "sha256": "bd15850b3292fee523b33cbc9d2cbf4c53fb8f1ad8a1a86f500227556180a5ae"
     }
   ],
-  "reverification": {
+  "previousVerification": {
     "date": "2026-12-26",
     "zipIntegrity": "PASS",
     "matchingFileHashes": 4,
@@ -31,5 +31,7 @@
     "originalByteComparisons": 4,
     "archiveBytes": 888590,
     "method": "ZIP CRC test, SHA-256 of each extracted original, direct byte comparison against uploaded originals"
-  }
+  },
+  "archiveBytes": 888133,
+  "archiveSHA256": "659054a99b2ff5ea1c06335f326233f54dbbe1266c1e1078effa07a423faf4dd"
 }
