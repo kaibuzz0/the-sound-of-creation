@@ -22,6 +22,14 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/site-check.cjs
+      - name: Build portable offline package
+        run: |
+          mkdir -p /tmp/genesis-offline
+          cp index.html sw.js manifest.webmanifest icon.svg /tmp/genesis-offline/
+          cp -r research /tmp/genesis-offline/
+          printf '%s\n' 'Extract all files. Open a terminal in this folder and run python -m http.server 8080 --bind 127.0.0.1, then open http://127.0.0.1:8080/ in your browser. No internet required.' > /tmp/genesis-offline/START.txt
+          (cd /tmp/genesis-offline && zip -qr "$GITHUB_WORKSPACE/sound-of-creation-offline.zip" .)
+          unzip -t sound-of-creation-offline.zip
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
