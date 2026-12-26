@@ -1,0 +1,26 @@
+{
+  "archive": "sound-of-creation-original-sources.zip",
+  "status": "Verified local archive; original bytes not yet uploaded to GitHub",
+  "files": [
+    {
+      "filename": "Genesis-Listening-Lab(1).html",
+      "bytes": 38569,
+      "sha256": "a4b6c21a14d84190af2f3ee9b8ccf9e0e67557841cb7910d4cf86518441e566f"
+    },
+    {
+      "filename": "Genesis-Harmonics(1).pdf",
+      "bytes": 196978,
+      "sha256": "cf6ad89e95652b6195b1ae28b4e6b8a2f078103440e2508220be28c86c91324e"
+    },
+    {
+      "filename": "prompt for sound of creation build yoga html.txt",
+      "bytes": 85333,
+      "sha256": "c42184d91ca0c2a6b26bb711c98a1129cca98cfdcafdc7cfb780679096ca21ba"
+    },
+    {
+      "filename": "Yogananden-Dialect (2)(1).html",
+      "bytes": 1146633,
+      "sha256": "bd15850b3292fee523b33cbc9d2cbf4c53fb8f1ad8a1a86f500227556180a5ae"
+    }
+  ]
+}
