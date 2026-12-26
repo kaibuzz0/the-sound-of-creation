@@ -1,0 +1,45 @@
+"""Build a mirror of the Pages package or check a downloaded ZIP against this checkout."""
+import argparse
+import io
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("download", nargs="?", type=Path, help="Pages download from the same revision")
+parser.add_argument("--stage", type=Path, help="Write verified files into an empty browser fixture")
+options = parser.parse_args()
+core = ["index.html", "icon.svg", "manifest.webmanifest", "sw.js"]
+files = core + sorted(p.relative_to(root).as_posix() for p in (root / "research").rglob("*") if p.is_file())
+# Take the startup text from the production workflow.
+workflow = (root / ".github/workflows/pages.yml").read_text(encoding="utf8")
+start = next(line.split("'")[3] for line in workflow.splitlines() if "printf " in line and "START.txt" in line)
+expected = {name: (root / name).read_bytes() for name in files}
+expected["START.txt"] = (start + "\n").encode()
+if options.download:
+    data = options.download.read_bytes()
+else:
+    output = io.BytesIO()
+    with ZipFile(output, "w", ZIP_DEFLATED) as z:
+        for name, content in expected.items():
+            z.writestr(name, content)
+    data = output.getvalue()
+
+with ZipFile(io.BytesIO(data)) as z:
+    paths = [p.filename for p in z.infolist() if not p.is_dir()]
+    if sorted(paths) != sorted(expected) or z.testzip() is not None:
+        raise SystemExit("Unexpected ZIP content, duplicates or CRC failure")
+    for name, content in expected.items():
+        if z.read(name) != content:
+            raise SystemExit("Content mismatch in " + name)
+if options.stage:
+    if any(options.stage.iterdir()):
+        raise SystemExit("Stage must be empty")
+    # Only use known relative names for the test installation.
+    with ZipFile(io.BytesIO(data)) as z:
+        for name in expected:
+            path = options.stage / name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(z.read(name))
+print("PASS portable ZIP", options.download or "(test build)", len(expected), "files, CRC and byte comparison")
+
