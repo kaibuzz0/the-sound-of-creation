@@ -28,3 +28,5 @@ for(let i=0;i<240;i++){
  for(let j=0;j<240;j++)assert.ok(Math.abs(dot(h.channels,harm.roots[j].channels)-dot(r.coordinates,geo[j].coordinates))<1e-12);
 }
 console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
+
+require('./models.cjs')
