@@ -1,4 +1,6 @@
-# Sound of Creation — release candidate
+# Sound of Creation — archived release candidate
+
+This note preserves an earlier review. The observatory edition now includes the four original files and a hash verifier. The latest register and numerical record are in `genesis-register.json` and `verification.json`. Current test instructions and release notes live at the repository root.
 
 Date: 2026-12-26
 Verified baseline: `3832435ac9e9a1f6b68952f471af80189e7fe456`

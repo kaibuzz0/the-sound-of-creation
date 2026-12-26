@@ -1,0 +1,29 @@
+# Release notes
+
+## Observatory edition · 2026-12-26
+
+[Pull request 2](https://github.com/kaibuzz0/the-sound-of-creation/pull/2) builds on [c4a6af9](https://github.com/kaibuzz0/the-sound-of-creation/commit/c4a6af9e17bb259b23d4405e3ef9ff8926647dda).
+
+- Preserved all 20 chapter URLs, 28 prayer themes, three prayer formats, journal and bookmark keys. Updated the home, chapter order, small-screen controls, local typography and chapter links.
+- Connected the twelve soundboard channels to Genesis, Hebrew reading notes, ratios, the signed mixer and the harmonic comparison. Added an editable verse-grouping check and displayed signed sum and difference components.
+- Added the Coxeter-plane view, linked root inspector, paired listening and recovery. The positive vectors called 005 and 013 on page 9 of the PDF are 008 and 016 in this catalogue. Match by coordinates.
+- Expanded G01–G22 with methods, counterexamples, demonstrations and downloadable results. Preserved earlier register statements under `previous`. Restored the four source files in a verified ZIP.
+- Added mismatched windows, a 24-sample counterexample, controlled noise, phase dynamics with an uncoupled trace, editable associative recall and weighted cuts with exact comparisons through 16 vertices.
+- Updated the offline shell to v6 with 24 cache requests. Corrected a race that allowed a stale readiness message. Added tests for package contents, real worker activation, offline exports, keyboard controls and narrow layouts.
+
+### Reading the results
+
+[Reference run](research/verification.json) · [Register](research/genesis-register.json) · [Source manifest](research/source-manifest.json)
+
+| Test | Interpretation |
+| --- | --- |
+| 240 roots, 56 neighbors each | Count each unordered adjacent pair once for 6,720 edges. In the first two coordinates, 1,680 edges shrink to points. |
+| 57,600 reflections | Check each ordered root and normal pair for closure and involution. Opposite normals describe the same mirror. |
+| 1,120 hexagons | Collapse cyclic order and reversal by sorting six root IDs. All six project to the origin in 80 cases. |
+| 8 orbits of 30 | Step 15 negates every root. Predict 22 more positions from the first eight, for 5,280 comparisons. |
+| 19,440 erasures | Remove one known channel in each of four triples, giving 81 masks per root. Two missing in the same triple defeat the sum rule alone. |
+| 16 of 495 | Four signed channels distinguish every catalogue entry for 16 subsets. Coefficient magnitudes alone yield 40 signatures. |
+| 108 phase cases | Fresh grid of three bases, three sample counts and twelve phase rotations. Historical inputs were unavailable. |
+| 8,492,928 of 40,959,555 | Count of groupings retaining the additive relation among three distinct groups. Post-hoc sensitivity check only. |
+
+New verification uses the local model and the supplied catalogue. Independent historical review, calibrated voice recordings, physical-device listening and a full assistive-technology audit remain outside this test evidence. See the [reproduction and rollback instructions](README.md).
