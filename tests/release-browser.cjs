@@ -1,5 +1,5 @@
 'use strict'
-const fs=require('node:fs'),crypto=require('node:crypto')
+const fs=require('node:fs')
 const verify=require('../research/verification.json')
 const archive=require('../research/source-manifest.json')
 module.exports=async function(page,assert,viewport){
@@ -132,6 +132,7 @@ module.exports=async function(page,assert,viewport){
  await click('#of-check')
  await page.waitForFunction(()=>document.getElementById('offline-status').textContent.includes('Ready for offline test.'))
  assert.equal(await $('#of-assets li').count(),24)
+ assert.equal(await $('#of-assets').getAttribute('aria-busy'),'false')
  const keys=await page.evaluate(()=>caches.keys())
  assert.ok(keys.includes('genesis-shell-v6')&&!keys.includes('genesis-shell-v5')&&keys.includes('other-application'))
  await page.context().setOffline(true)

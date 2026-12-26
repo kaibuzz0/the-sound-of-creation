@@ -264,4 +264,3 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.85rem}
  #study-grid.guided #scripture,#study-grid.guided #geometry,#study-grid.guided #prayer{grid-column:1/-1}
  #study-grid.guided #harmonic-mathematics+#sound,#study-grid.guided #collision-lab{grid-column:1/-1}
 }
-

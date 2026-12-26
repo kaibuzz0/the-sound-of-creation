@@ -40,7 +40,7 @@
       "reproduce": "Run a 96-sample reconstruction with zero phase and noise.",
       "control": "At M = 24, the H12 sine samples vanish. A window ending early leaks energy between bins.",
       "implications": "The transpose decoder assumes a known time grid and complete period. Uneven clocks require another fit.",
-      "source": "Gateway `05 · Guide, chapter 10",
+      "source": "Gateway section 05 · Guide, chapter 10",
       "demo": "sampling",
       "limitations": "Uneven clocks require another fit."
     },
@@ -61,7 +61,7 @@
       "reproduce": "Choose 90° and check that the sine component vanishes while the cosine component survives.",
       "control": "Zero amplitude has undefined phase. A negative amplitude is equivalent to an extra half turn.",
       "implications": "Use both components for unknown phase. A magnitude alone cannot specify polarity.",
-      "source": "Gateway `05 · historical 108-case input vector list unavailable",
+      "source": "Gateway section 05 · historical 108-case input vector list unavailable",
       "demo": "sampling",
       "limitations": "A magnitude alone cannot specify polarity."
     },
@@ -103,7 +103,7 @@
       "reproduce": "Compare 100, 108 and 216 Hz with the same sample count per period.",
       "control": "Hold seconds fixed as pitch changes. The two windows can now contain different numbers of cycles.",
       "implications": "Matched mathematical accuracy is invariant. Human perception and hardware response can change.",
-      "source": "PDF pp. 5–7 · Gateway `05",
+      "source": "PDF pp. 5–7 · Gateway section 05",
       "demo": "sampling",
       "limitations": "Human perception and hardware response can change."
     },
@@ -145,7 +145,7 @@
       "reproduce": "Inspect a neighbor list. Use the audit to count 6,720 undirected links.",
       "control": "Opposites have dot product −2. Overlap in a projection also need not mean adjacency.",
       "implications": "The graph supports local transformations. A line crossing in the picture is not another node.",
-      "source": "Research report `2 · e8-roots.json",
+      "source": "Research report section 2 · e8-roots.json",
       "demo": "atlas",
       "limitations": "A line crossing in the picture is not another node."
     },
@@ -208,7 +208,7 @@
       "reproduce": "Run the erasure audit and inspect one restored root.",
       "control": "Two missing entries in one triple leave one equation in two unknowns for general real input.",
       "implications": "The guarantee concerns known missing positions. Noise in either survivor propagates to the estimate.",
-      "source": "PDF p. 9 · Research report `7",
+      "source": "PDF p. 9 · Research report section 7",
       "demo": "recovery",
       "limitations": "Noise in either survivor propagates to the estimate."
     },
@@ -229,7 +229,7 @@
       "reproduce": "Test every ordered pair of catalogue entries and inspect the maximum discrepancy.",
       "control": "Normalizing two signals separately can change distances. Magnitudes merge x and −x.",
       "implications": "The claim applies to the defined encoding. Speaker acoustics and arbitrary level changes are outside the proof.",
-      "source": "Research report `8 · e8-harmonics.json",
+      "source": "Research report section 8 · e8-harmonics.json",
       "demo": "geometry",
       "limitations": "Speaker acoustics and arbitrary level changes are outside the proof."
     },
@@ -250,7 +250,7 @@
       "reproduce": "Choose a root and mirror in the atlas, then run all 240 × 240 comparisons.",
       "control": "Choosing r and −r gives the same mirror. These are ordered input and normal pairs, not 57,600 distinct maps.",
       "implications": "Reflection words let us compare transformations by effect. Rescale the formula for normals of other lengths.",
-      "source": "Research report ``12–13 · e8-roots.json",
+      "source": "Research report sections 12–13 · e8-roots.json",
       "demo": "atlas",
       "limitations": "Rescale the formula for normals of other lengths."
     },
@@ -271,7 +271,7 @@
       "reproduce": "Select two neighbors and step around the A₂ hexagon.",
       "control": "An orthogonal pair gives a difference with squared length four.",
       "implications": "The recurrence still returns after six algebraic steps, but arbitrary starting vectors do not give an E8 hexagon.",
-      "source": "Guide ch. 11 · Research report ``10–11",
+      "source": "Guide ch. 11 · Research report sections 10–11",
       "demo": "hex-lab",
       "limitations": "The recurrence still returns after six algebraic steps, but arbitrary starting vectors do not give an E8 hexagon."
     },
@@ -292,7 +292,7 @@
       "reproduce": "Run the hexagon audit and compare the full count with the 80 collapsed cases.",
       "control": "Counting each starting edge as a different cycle overcounts by six.",
       "implications": "A plane can hide the entire shape. The count of hidden shapes depends on the projection.",
-      "source": "Research report `11 · Guide ch. 11",
+      "source": "Research report section 11 · Guide ch. 11",
       "demo": "hex-lab",
       "limitations": "The count of hidden shapes depends on the projection."
     },
@@ -313,7 +313,7 @@
       "reproduce": "Run a 30-step orbit. Compare steps 0 and 15.",
       "control": "Repeating one reflection has order two. Arbitrary commands need not have period thirty.",
       "implications": "The eight cycles partition this catalogue. A different operator needs its own test.",
-      "source": "Research report ``13–14 · Guide ch. 11",
+      "source": "Research report sections 13–14 · Guide ch. 11",
       "demo": "command-lab",
       "limitations": "A different operator needs its own test."
     },
@@ -334,7 +334,7 @@
       "reproduce": "Verify all 240 starting roots and 22 predictions per start.",
       "control": "Reorder two observations to break the time sequence.",
       "implications": "This predicts a specified linear evolution. Arbitrary speech and future events do not follow from it.",
-      "source": "Research report ``15–16 · Guide ch. 11",
+      "source": "Research report sections 15–16 · Guide ch. 11",
       "demo": "prediction",
       "limitations": "Arbitrary speech and future events do not follow from it."
     },
@@ -376,7 +376,7 @@
       "reproduce": "Switch between the Coxeter plane and the coordinate view. Count 1,680 of 6,720 edges with zero projected length.",
       "control": "In the Coxeter plane all 240 positions are distinct.",
       "implications": "A collision reports what the observer discarded. It does not identify a unique original.",
-      "source": "Research report `4 · Guide ch. 10",
+      "source": "Research report section 4 · Guide ch. 10",
       "demo": "geometry",
       "limitations": "It does not identify a unique original."
     },
@@ -397,7 +397,7 @@
       "reproduce": "Compare the same initial phases with and without coupling. Inspect history and energy.",
       "control": "An exactly balanced ring can remain stationary even with positive K. Detuning removes the stated energy guarantee.",
       "implications": "Discrete Euler steps approximate the flow. Coherence gives no evidence of truth or consciousness.",
-      "source": "Gateway `05 · Kuramoto model",
+      "source": "Gateway section 05 · Kuramoto model",
       "demo": "sync",
       "limitations": "Coherence gives no evidence of truth or consciousness."
     },
@@ -418,7 +418,7 @@
       "reproduce": "Compare 25 and 192 samples with a fixed seed. Inspect input SNR and recovery error.",
       "control": "A shortened window or correlated interference violates the calculation. One trial need not improve monotonically.",
       "implications": "This describes expected variance, not a bound on every recording.",
-      "source": "Gateway `05 · orthogonal decoder",
+      "source": "Gateway section 05 · orthogonal decoder",
       "demo": "sampling",
       "limitations": "This describes expected variance, not a bound on every recording."
     },
@@ -439,7 +439,7 @@
       "reproduce": "Corrupt a stored pattern and follow individual sweeps until no signs change.",
       "control": "Start from a sign-reversed memory. A stable state can differ from every stored pattern.",
       "implications": "Interference grows with overlapping memories. This finite network does not establish a model of human consciousness.",
-      "source": "Gateway `05 · DistributedRecall",
+      "source": "Gateway section 05 · DistributedRecall",
       "demo": "memory",
       "limitations": "This finite network does not establish a model of human consciousness."
     },
@@ -460,7 +460,7 @@
       "reproduce": "Compare rounded cuts, matched random signs and greedy improvements with the exact reference.",
       "control": "A nonzero gap exposes a missed optimum. A successful trial on one graph does not generalize.",
       "implications": "Enumeration certifies these small examples only. No generic speedup is established.",
-      "source": "Gateway `05 · OscillatorLogic",
+      "source": "Gateway section 05 · OscillatorLogic",
       "demo": "cut",
       "limitations": "No generic speedup is established."
     }
@@ -471,7 +471,7 @@
     "PDF": "Genesis-Harmonics(1).pdf",
     "Listening Lab": "Genesis-Listening-Lab(1).html",
     "Research report": "First part of prompt for sound of creation build yoga html.txt",
-    "Gateway": "ESCAPE Genesis Gateway V11.1 `05 alongside Genesis Harmonic Engine `06",
+    "Gateway": "ESCAPE Genesis Gateway V11.1 section 05 alongside Genesis Harmonic Engine section 06",
     "scope": "Original historical trial-by-trial seeds, a full V11 master edition and independent audio recordings were not part of the four uploaded sources. New test grids are specified separately."
   }
 }

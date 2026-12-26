@@ -100,4 +100,3 @@ for(let i=0;i<240;i++){
  assert.ok(Math.abs((u*w+v*z)/(u*u+v*v)-Math.cos(Math.PI/15))<1e-10)
 }
 console.log('PASS grouping sensitivity, Gram identity, projection collision and 12-degree Coxeter rotation')
-

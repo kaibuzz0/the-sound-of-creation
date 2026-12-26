@@ -123,15 +123,16 @@ function hush(){
  if(player){try{player.stop();player.disconnect()}catch{}player=null}
  el('front-play').removeAttribute('data-playing');set('front-play','Hear the tone')
 }
-async function hear(fn,f){
+async function hear(fn,f,front=false){
  hush();stop();const token=nonce
+ if(front){el('front-play').setAttribute('data-playing','');set('front-play','Stop '+(active+1)*108+' Hz')}
  try{
   ac??=new AudioContext();await ac.resume();if(token!==nonce)return
   const sr=ac.sampleRate,L=2*sr,buf=ac.createBuffer(1,L,sr),data=buf.getChannelData(0)
   for(let i=0;i<L;i++)data[i]=.045*fn(T*i*f/sr)*Math.min(1,i/(sr*.035),(L-i-1)/(sr*.06))
   player=ac.createBufferSource();player.buffer=buf;player.connect(ac.destination)
   player.onended=()=>{if(token===nonce)hush()};player.start()
- }catch{set('front-play','Audio unavailable');set('seq-ratio','The browser could not start audio. The plot and spectrum remain available.')}
+ }catch{if(token!==nonce)return;hush();set('front-play','Audio unavailable');set('seq-ratio','The browser could not start audio. The plot and spectrum remain available.')}
 }
 on('seq-play',()=>{const {p,q,base,product}=seqData;hear(t=>product?2*Math.sin(p*t)*Math.sin(q*t)-(p===q?1:0):Math.sin(p*t)+Math.sin(q*t),base)})
 on('seq-first',()=>{const k=n('seq-p');hear(t=>Math.sin(k*t),n('hm-base'))})
@@ -297,7 +298,7 @@ function populate(id){
 on('finding-search',populate,'input');on('finding-list',finding,'change')
 on('finding-save',()=>save(currentEntry.id,currentEntry))
 on('finding-run',()=>{const id=currentEntry.demo;
- if(currentEntry.id==='G04')el('from-yehi').click()
+ if(currentEntry.id==='G04'){el('from-yehi').click();return}
  if(currentEntry.id==='G20'){el('hm-noise').value=.3;el('hm-samples').value=25;el('sample-window').value=1;recover()}
  if(list.some(([k])=>k===id))pane(id,true);else location.hash=id})
 on('run-audit',()=>{
@@ -351,7 +352,7 @@ function selectCard(i){
  el('front-detail').innerHTML=`<div><small><a href="https://www.sefaria.org/Genesis.1.${refs[i].replace('–','-')}">Genesis 1:${refs[i]}</a> · ${assignments[i]}</small><strong><bdi dir="rtl" lang="he">${he}</bdi> ${trans} · ${name}</strong></div><p>${q}</p>`
 }
 selectCard(active)
-on('front-play',()=>{if(el('front-play').hasAttribute('data-playing')){hush();return}const k=active+1;hear(t=>Math.sin(t*k),108);el('front-play').setAttribute('data-playing','');set('front-play','Stop '+k*108+' Hz')})
+on('front-play',()=>{if(el('front-play').hasAttribute('data-playing')){hush();return}const k=active+1;hear(t=>Math.sin(t*k),108,true)})
 on('front-mix',()=>{hush();el('base').value=108;el('base').dispatchEvent(new Event('change'));a.fill(0);a[active]=1;mode='sine';controls();location.hash='sound'})
 on('front-evidence',()=>openFinding('G04'))
 on('front-sequence',()=>{el('seq-p').value=active+1;el('hm-base').value=108;el('hm-base').dispatchEvent(new Event('change'));recover();openStudy('sequence')})
@@ -425,9 +426,10 @@ compare.className='eo-card'
 compare.innerHTML=`<h3>Two roots in the same place</h3>
 <p>A drawing only shows two numbers at a time. The gold and dashed curves use all eight coordinates. Listen for a change in tone color while the first two coordinates stay fixed.</p>
 ${live('shadow-info')}${chart('shadow-plot','Two roots sharing their first two coordinates, encoded as different waveforms')}
-<div class="action-row">${btn('shadow-a','Hear A')}${btn('shadow-b','Hear B')}${btn('shadow-stop','Stop')}${btn('shadow-next','Another pair')}${btn('shadow-triplets','Recover B')}</div>
+<div class="action-row">${btn('shadow-a','Hear A')}${btn('shadow-b','Hear B')}${btn('shadow-stop','Stop')}${btn('shadow-next','Another pair')}${btn('shadow-report','Use PDF example')}${btn('shadow-triplets','Recover B')}</div>
 <p class="caption">One 108 Hz period in milliseconds. Gold shows A and the dashed curve shows B. Playback applies the same gain to both. Recover B takes its four triples to the erasure experiment.</p>
-<details><summary>Follow the eight numbers into twelve</summary><pre id="shadow-data"></pre>
+<details><summary>Follow the eight numbers into twelve</summary>
+<p>Compare by coordinates. The PDF on page 9 calls the positive vectors 005 and 013. This catalogue numbers those same vectors 008 and 016. Its roots 005 and 013 are their negatives. Both choices illustrate the same overlap.</p><pre id="shadow-data"></pre>
 <p>The first and second columns of the pair map are (√(2/3), −1/√6, −1/√6) and (0, 1/√2, −1/√2). Each has squared length 1. Their dot product is 0 and each column sums to zero. Four copies preserve every inner product, so two different inputs remain different.</p><p>For a triple (a,b,c), u = √(3/2)a and v = (b−c)/√2. If c alone is missing, use c = −a−b first. If b and c are both unknown, the sum alone leaves v free. Redundancy has a precise limit.</p></details>`
 el('geometry').querySelector('.eo-grid').after(compare)
 const pairs=[]
@@ -452,6 +454,7 @@ function shadows(){
   return (k?'B':'A')+' · ('+roots[i].join(', ')+')\n'+arr(4,j=>a.slice(3*j,3*j+3).map(c=>c.toFixed(4)).join('   ')).join('\n')
  }).join('\n\n'))
 }
+on('shadow-report',()=>{hush();pair=[7,15];shadows()})
 on('shadow-next',()=>{hush();pair=pairs[idx++%pairs.length];shadows()})
 on('shadow-triplets',()=>{hush();chooseRoot(pair[1]);el('rc-load').click();location.hash='recovery'})
 for(const [j,id] of ['shadow-a','shadow-b'].entries())on(id,()=>{const curve=listenCurve(pair[j]);hear(t=>curve(t)/3,108)})
