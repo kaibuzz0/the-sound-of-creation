@@ -22,5 +22,11 @@
       "bytes": 1146633,
       "sha256": "bd15850b3292fee523b33cbc9d2cbf4c53fb8f1ad8a1a86f500227556180a5ae"
     }
-  ]
+  ],
+  "reverification": {
+    "date": "2026-12-26",
+    "zipIntegrity": "PASS",
+    "matchingFileHashes": 4,
+    "manifestEntries": 4
+  }
 }
