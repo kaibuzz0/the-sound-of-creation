@@ -38,7 +38,7 @@ This is a static site with no runtime package installs. All media synthesis runs
 | [Source manifest](research/source-manifest.json) | Names, sizes and SHA-256 fingerprints for the four [originals](research/sound-of-creation-original-sources.zip) |
 | [sw.js](sw.js) and [manifest](manifest.webmanifest) | Installation, versioned offline files and upgrade behavior |
 
-When changing a cached file after a release, bump the cache version in the worker, the offline diagnostic in the HTML and the version expectation in the browser test. Keep the worker asset list and diagnostic list identical. Add runtime assets under `research/` so Pages packages them.
+When changing a cached file after a release, bump the cache version in the worker, the offline diagnostic in the HTML and the version expectation in the browser test. Keep the worker asset list and diagnostic list identical. Add runtime assets under `research/` so Pages packages them. Run `python3 tests/portable-check.py --write` after editing packaged files and include the refreshed ZIP in the same commit. The static job rejects stale builds.
 
 ## Reproduce the checks
 
@@ -58,6 +58,6 @@ The static job compares live calculations against [verification.json](research/v
 
 ## Release and rollback
 
-Work on a branch from current main. Require both static and browser jobs to pass on the pull request head. After merging, inspect **Deploy Sound of Creation** for the merge SHA, open the site and confirm the portable ZIP separately. The Pages workflow creates the portable file at deployment time.
+Work on a branch from current main. Require both static and browser jobs to pass on the pull request head. After merging, inspect **Deploy Sound of Creation** for the merge SHA, open the site and confirm the portable ZIP separately. Both branch-based Pages and the custom workflow can deploy this project. The checked-in ZIP keeps the download available regardless of publication order. The custom job also rebuilds it and tests the CRC before publishing.
 
 To undo this release, start a new branch from current main, run `git revert -m 1 MERGE_SHA` using the actual merge commit, inspect any conflicts, repeat the checks and merge the rollback through a pull request. Verify Pages again. Never reset shared main. When reverting to older worker code, use a fresh cache version or close existing clients and confirm the restored worker has activated. No journal data needs to be migrated.

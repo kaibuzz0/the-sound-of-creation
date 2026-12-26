@@ -8,7 +8,10 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("download", nargs="?", type=Path, help="Pages download from the same revision")
 parser.add_argument("--stage", type=Path, help="Write verified files into an empty browser fixture")
+parser.add_argument("--write", action="store_true", help="Refresh the repository copy after editing cached files")
 options = parser.parse_args()
+if options.write and (options.download or options.stage):
+    parser.error("--write only builds from the current working tree")
 core = ["index.html", "icon.svg", "manifest.webmanifest", "sw.js"]
 files = core + sorted(p.relative_to(root).as_posix() for p in (root / "research").rglob("*") if p.is_file())
 # Take the startup text from the production workflow.
@@ -32,6 +35,11 @@ with ZipFile(io.BytesIO(data)) as z:
     for name, content in expected.items():
         if z.read(name) != content:
             raise SystemExit("Content mismatch in " + name)
+if options.write:
+    dest = root / "sound-of-creation-offline.zip"
+    dest.with_suffix(".zip.tmp").write_bytes(data)
+    dest.with_suffix(".zip.tmp").replace(dest)
+    print("Updated", dest.name)
 if options.stage:
     if any(options.stage.iterdir()):
         raise SystemExit("Stage must be empty")

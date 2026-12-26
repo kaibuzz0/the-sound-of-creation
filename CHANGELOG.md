@@ -11,6 +11,10 @@
 - Added mismatched windows, a 24-sample counterexample, controlled noise, phase dynamics with an uncoupled trace, editable associative recall and weighted cuts with exact comparisons through 16 vertices.
 - Updated the offline shell to v6 with 24 cache requests. Corrected a race that allowed a stale readiness message. Added tests for package contents, real worker activation, offline exports, keyboard controls and narrow layouts.
 
+### Portable download correction
+
+Two successful Pages jobs published different file sets after the first merge. The built-in branch publisher finished last without the portable file. The repository now includes the verified ZIP from the custom build. The static check compares all 25 files with the working tree so either publishing route supplies a current download.
+
 ### Reading the results
 
 [Reference run](research/verification.json) · [Register](research/genesis-register.json) · [Source manifest](research/source-manifest.json)

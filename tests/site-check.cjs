@@ -54,3 +54,5 @@ assert.equal(archive.length,meta.archiveBytes)
 assert.equal(createHash('sha256').update(archive).digest('hex'),meta.archiveSHA256)
 execFileSync('python3',['research/verify-sources.py'],{stdio:'inherit'})
 console.log('PASS',chapters.length,'chapters, manifest, edition cache and',paths.length,'offline resources')
+// Branch-based Pages can publish after the Actions deployment. Both paths need this file.
+execFileSync('python3',['tests/portable-check.py','sound-of-creation-offline.zip'],{stdio:'inherit'})
