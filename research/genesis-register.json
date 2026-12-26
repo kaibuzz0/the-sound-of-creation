@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "status": "preliminary; historical checks require reproduction",
+  "entries": [
+    {
+      "id": "G01",
+      "finding": "Twelve carriers",
+      "definition": "fₙ=108n",
+      "evidence": "symbolic mapping; arithmetic",
+      "laboratory": "sound"
+    },
+    {
+      "id": "G02",
+      "finding": "Matched orthogonality",
+      "definition": "BᵀB/M=I, M>24",
+      "evidence": "derived",
+      "laboratory": "harmonic-mathematics"
+    },
+    {
+      "id": "G03",
+      "finding": "Quadrature",
+      "definition": "u=Bₛᵀy/M; v=B꜀ᵀy/M",
+      "evidence": "108 numerical checks; max amplitude error 5.33e−15",
+      "laboratory": "phase-lab"
+    },
+    {
+      "id": "G04",
+      "finding": "Sum and difference",
+      "definition": "H3×H5 → H2,H8",
+      "evidence": "derived",
+      "laboratory": "audio-export"
+    },
+    {
+      "id": "G05",
+      "finding": "Retuning",
+      "definition": "dimensionless basis independent of f₀",
+      "evidence": "derived",
+      "laboratory": "sound"
+    },
+    {
+      "id": "G06",
+      "finding": "E8 roots",
+      "definition": "240 roots, norm²=2",
+      "evidence": "historical computational report",
+      "laboratory": "geometry"
+    },
+    {
+      "id": "G07",
+      "finding": "Connectivity",
+      "definition": "56 neighbors; 6720 edges",
+      "evidence": "historical computational report",
+      "laboratory": "atlas"
+    },
+    {
+      "id": "G08",
+      "finding": "Isometry",
+      "definition": "8→12, AᵀA=I",
+      "evidence": "derived",
+      "laboratory": "recovery"
+    },
+    {
+      "id": "G09",
+      "finding": "Triplets",
+      "definition": "a+b+c=0",
+      "evidence": "derived",
+      "laboratory": "recovery"
+    },
+    {
+      "id": "G10",
+      "finding": "Erasure",
+      "definition": "one known missing channel per triple",
+      "evidence": "19440 historical checks",
+      "laboratory": "recovery"
+    },
+    {
+      "id": "G11",
+      "finding": "Inner products",
+      "definition": "57600 pairs",
+      "evidence": "historical computational report",
+      "laboratory": "geometry"
+    },
+    {
+      "id": "G12",
+      "finding": "Reflection",
+      "definition": "x−(x·r)r",
+      "evidence": "historical computational report",
+      "laboratory": "atlas"
+    },
+    {
+      "id": "G13",
+      "finding": "A2 recurrence",
+      "definition": "Xₙ₊₂=Xₙ₊₁−Xₙ",
+      "evidence": "derived six-state period",
+      "laboratory": "hex-lab"
+    },
+    {
+      "id": "G14",
+      "finding": "Hexagons",
+      "definition": "1120; 80 collapsed projections",
+      "evidence": "historical computational report",
+      "laboratory": "hex-lab"
+    },
+    {
+      "id": "G15",
+      "finding": "Coxeter",
+      "definition": "R¹⁵=−I; R³⁰=I",
+      "evidence": "historical computational report",
+      "laboratory": "command-lab"
+    },
+    {
+      "id": "G16",
+      "finding": "Prediction",
+      "definition": "weights −1,−1,0,1,1,1,0,−1",
+      "evidence": "5280 historical checks",
+      "laboratory": "prediction"
+    },
+    {
+      "id": "G17",
+      "finding": "Identification",
+      "definition": "16 of 495 four-channel subsets distinguish 240 roots",
+      "evidence": "historical computational report",
+      "laboratory": "collision-lab"
+    },
+    {
+      "id": "G18",
+      "finding": "Projection",
+      "definition": "13 positions; information loss",
+      "evidence": "historical computational report",
+      "laboratory": "geometry"
+    },
+    {
+      "id": "G19",
+      "finding": "Coherence",
+      "definition": "R=|Σexp(iφ)/N|",
+      "evidence": "model demonstration",
+      "laboratory": "harmonic-mathematics"
+    },
+    {
+      "id": "G20",
+      "finding": "Noise",
+      "definition": "variance σ²/M under independent zero-mean noise",
+      "evidence": "derived",
+      "laboratory": "harmonic-mathematics"
+    },
+    {
+      "id": "G21",
+      "finding": "Associative recall",
+      "definition": "symmetric Hebbian weights; asynchronous updates",
+      "evidence": "research direction",
+      "laboratory": "harmonic-mathematics"
+    },
+    {
+      "id": "G22",
+      "finding": "Oscillator Max-Cut",
+      "definition": "phase relaxation vs exact enumeration",
+      "evidence": "research direction",
+      "laboratory": "harmonic-mathematics"
+    }
+  ]
+}
