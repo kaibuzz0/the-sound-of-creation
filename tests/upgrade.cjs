@@ -1,0 +1,59 @@
+// Exercise an actual waiting worker on an extracted, nested copy served by the CI test server.
+const {execFileSync}=require('node:child_process')
+const fs=require('node:fs'),path=require('node:path')
+const assert=require('node:assert/strict')
+module.exports=async function upgrade(browser){
+ const stage=fs.mkdtempSync(path.join(process.cwd(),'test-edition-'))
+ const url='http://127.0.0.1:8080/'+path.basename(stage)+'/'
+ const ctx=await browser.newContext({viewport:{width:390,height:844}})
+ const errors=[]
+ const watch=p=>p.on('pageerror',err=>errors.push(err.message))
+ ctx.on('page',watch)
+ ctx.setDefaultTimeout(12000)
+ try{
+  execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
+  const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
+  const current=actual.match(/const CACHE='([^']+)'/)[1]
+  const previous='genesis-shell-v0'
+  // Use the current asset list in a simulated earlier edition. Only the cache key differs.
+  fs.writeFileSync(worker,actual.replace(current,previous))
+  // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
+  // Model two distinct publication times even when the disk writes are milliseconds apart.
+  const older=new Date(Date.now()-60000)
+  fs.utimesSync(worker,older,older)
+  const first=await ctx.newPage()
+  await first.goto(url)
+  await first.evaluate(async()=>{
+   localStorage.setItem('hive-reflection','Saved before the upgrade')
+   await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+   await navigator.serviceWorker.ready
+  })
+  await first.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+  const before=await first.evaluate(()=>caches.keys())
+  assert.ok(before.includes(previous)&&!before.includes(current))
+  fs.writeFileSync(worker,actual)
+  await first.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
+  await first.waitForFunction(async()=>{const reg=await navigator.serviceWorker.ready;return reg.waiting?.state==='installed'})
+  const keys=await first.evaluate(()=>caches.keys())
+  assert.ok(keys.includes(current)&&keys.includes(previous))
+  // No skipWaiting. The old edition remains usable until the last client closes.
+  const next=await ctx.newPage()
+  await first.close()
+  await next.goto(url+'#offline')
+  await next.waitForFunction(async old=>!(await caches.keys()).includes(old),previous)
+  await next.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+  await ctx.setOffline(true)
+  await next.reload()
+  await next.locator('#of-check').click()
+  await next.waitForFunction(()=>document.querySelector('#offline-status').textContent.includes('Ready for offline test.'))
+  assert.equal(await next.locator('#journal').inputValue(),'Saved before the upgrade')
+  await next.locator('.chapter-tools select').selectOption('harmonic-mathematics')
+  await next.locator('#tab-cut').click()
+  assert.match(await next.locator('#cut-result').textContent(),/Exact 37/)
+  assert.deepEqual(errors,[])
+  console.log('PASS extracted portable edition, waiting worker activation, offline experiments and journal migration')
+ }finally{
+  await ctx.close()
+  fs.rmSync(stage,{recursive:true,force:true})
+ }
+}

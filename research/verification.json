@@ -1,0 +1,283 @@
+{
+  "method": "node tests/models.cjs --write · IEEE 754 · tolerance 1e-12 for recovery. Ordered input/normal pairs include opposite normals. Signed keys rounded to 9 decimals.",
+  "quadratureGrid": "Fresh 3 bases × 3 counts (25, 96, 192) × 12 deterministic phase rolls. No historical seeds supplied.",
+  "roots": 240,
+  "unitLength": 240,
+  "neighbors": [
+    56
+  ],
+  "links": 6720,
+  "hidden": 1680,
+  "positions": 13,
+  "checks": 57600,
+  "ipError": 4.440892098500626e-16,
+  "erasures": 19440,
+  "erasureError": 2.220446049250313e-16,
+  "six": 6720,
+  "hexagons": 1120,
+  "collapsed": 80,
+  "periods": 240,
+  "orbits": 8,
+  "predictions": 5280,
+  "combinations": 495,
+  "subsets": [
+    [
+      2,
+      5,
+      8,
+      11
+    ],
+    [
+      2,
+      5,
+      8,
+      12
+    ],
+    [
+      2,
+      5,
+      9,
+      11
+    ],
+    [
+      2,
+      5,
+      9,
+      12
+    ],
+    [
+      2,
+      6,
+      8,
+      11
+    ],
+    [
+      2,
+      6,
+      8,
+      12
+    ],
+    [
+      2,
+      6,
+      9,
+      11
+    ],
+    [
+      2,
+      6,
+      9,
+      12
+    ],
+    [
+      3,
+      5,
+      8,
+      11
+    ],
+    [
+      3,
+      5,
+      8,
+      12
+    ],
+    [
+      3,
+      5,
+      9,
+      11
+    ],
+    [
+      3,
+      5,
+      9,
+      12
+    ],
+    [
+      3,
+      6,
+      8,
+      11
+    ],
+    [
+      3,
+      6,
+      8,
+      12
+    ],
+    [
+      3,
+      6,
+      9,
+      11
+    ],
+    [
+      3,
+      6,
+      9,
+      12
+    ]
+  ],
+  "magnitudes": 40,
+  "three": 137,
+  "quad": 108,
+  "ampError": 3.4416913763379853e-15,
+  "samplingControls": {
+    "nyquistError": 1.0000000000000022,
+    "shortWindowError": 1.1403885487621173,
+    "noiseGrid": [
+      {
+        "samples": 25,
+        "empirical": 0.0011631381270178975,
+        "theory": 0.0012
+      },
+      {
+        "samples": 96,
+        "empirical": 0.0003234340775355453,
+        "theory": 0.0003125
+      },
+      {
+        "samples": 192,
+        "empirical": 0.00015608503309573417,
+        "theory": 0.00015625
+      }
+    ]
+  },
+  "oscillators": {
+    "initial": 0.26601460649435577,
+    "coupled": 0.9999999999999976,
+    "uncoupled": 0.26601460649435577
+  },
+  "memory": {
+    "success": "Target recalled",
+    "counterexample": "Spurious fixed point"
+  },
+  "cuts": [
+    {
+      "n": 3,
+      "optimum": 10,
+      "random": [
+        7,
+        10,
+        0,
+        7,
+        7
+      ],
+      "greedy": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "harmonic": [
+        7,
+        10,
+        10,
+        7,
+        10
+      ]
+    },
+    {
+      "n": 7,
+      "optimum": 26,
+      "random": [
+        21,
+        20,
+        18,
+        16,
+        15
+      ],
+      "greedy": [
+        26,
+        26,
+        23,
+        23,
+        23
+      ],
+      "harmonic": [
+        21,
+        20,
+        18,
+        16,
+        15
+      ]
+    },
+    {
+      "n": 8,
+      "optimum": 37,
+      "random": [
+        23,
+        30,
+        21,
+        20,
+        17
+      ],
+      "greedy": [
+        37,
+        37,
+        37,
+        37,
+        37
+      ],
+      "harmonic": [
+        30,
+        30,
+        21,
+        30,
+        17
+      ]
+    },
+    {
+      "n": 12,
+      "optimum": 64,
+      "random": [
+        48,
+        39,
+        44,
+        36,
+        36
+      ],
+      "greedy": [
+        64,
+        64,
+        64,
+        62,
+        62
+      ],
+      "harmonic": [
+        48,
+        38,
+        44,
+        46,
+        46
+      ]
+    },
+    {
+      "n": 16,
+      "optimum": 119,
+      "random": [
+        83,
+        81,
+        77,
+        76,
+        81
+      ],
+      "greedy": [
+        119,
+        109,
+        118,
+        118,
+        118
+      ],
+      "harmonic": [
+        95,
+        81,
+        77,
+        76,
+        86
+      ]
+    }
+  ],
+  "cutSettings": "weighted graph, seed 73, 5 trials, 240 steps, λ 0.25 to 2, dt 0.05"
+}

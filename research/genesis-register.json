@@ -1,160 +1,477 @@
 {
-  "schema": 1,
-  "status": "preliminary; historical checks require reproduction",
+  "schema": 2,
+  "status": "Methods and reproducible examples. Download the run log or repeat the checks.",
   "entries": [
     {
       "id": "G01",
-      "finding": "Twelve carriers",
-      "definition": "fₙ=108n",
-      "evidence": "symbolic mapping; arithmetic",
-      "laboratory": "sound"
+      "finding": "A tone for each passage",
+      "definition": "fₙ = n f₀, 1 ≤ n ≤ 12",
+      "evidence": "Arithmetic and modern symbolism",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Twelve carriers",
+        "definition": "fₙ=108n",
+        "evidence": "symbolic mapping; arithmetic",
+        "laboratory": "sound"
+      },
+      "explanation": "There are twelve channels. We choose 108 Hz as the reference for the Genesis study.",
+      "derivation": "Successive frequencies differ by f₀. Dividing fₘ by fₙ cancels the base, leaving m/n.",
+      "reproduce": "Select H3, H5 and H8. Change the base and compare their ratios.",
+      "control": "Use the actual verse numbers 3, 6, 14. Their first two numbers no longer add to the third.",
+      "implications": "The assignment helps organize a reading. No ancient pitch or unique tuning follows.",
+      "source": "PDF pp. 2–5, 13 · Listening Lab 01",
+      "demo": "sequence",
+      "limitations": "No ancient pitch or unique tuning follows."
     },
     {
       "id": "G02",
-      "finding": "Matched orthogonality",
-      "definition": "BᵀB/M=I, M>24",
-      "evidence": "derived",
-      "laboratory": "harmonic-mathematics"
+      "finding": "Separating the channels",
+      "definition": "B[j,n] = √2 sin(2πnj/M), BᵀB/M = I",
+      "evidence": "Proof and numerical test",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Matched orthogonality",
+        "definition": "BᵀB/M=I, M>24",
+        "evidence": "derived",
+        "laboratory": "harmonic-mathematics"
+      },
+      "explanation": "Over a matched period the channels can be measured independently.",
+      "derivation": "Products become differences of cosines. The M equally spaced roots of unity sum to zero at every nonzero index up to 24 when M > 24. The diagonal contributes M after scaling.",
+      "reproduce": "Run a 96-sample reconstruction with zero phase and noise.",
+      "control": "At M = 24, the H12 sine samples vanish. A window ending early leaks energy between bins.",
+      "implications": "The transpose decoder assumes a known time grid and complete period. Uneven clocks require another fit.",
+      "source": "Gateway section 05 · Guide, chapter 10",
+      "demo": "sampling",
+      "limitations": "Uneven clocks require another fit."
     },
     {
       "id": "G03",
-      "finding": "Quadrature",
-      "definition": "u=Bₛᵀy/M; v=B꜀ᵀy/M",
-      "evidence": "108 numerical checks; max amplitude error 5.33e−15",
-      "laboratory": "phase-lab"
+      "finding": "Keeping phase",
+      "definition": "u = Bₛᵀy/M, v = B꜀ᵀy/M",
+      "evidence": "Derivation and numerical test",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Quadrature",
+        "definition": "u=Bₛᵀy/M; v=B꜀ᵀy/M",
+        "evidence": "108 numerical checks; max amplitude error 5.33e−15",
+        "laboratory": "phase-lab"
+      },
+      "explanation": "Two perpendicular measurements preserve where a tone starts.",
+      "derivation": "Expand sin(θ+φ). The sine level is A cos φ and cosine level A sin φ. For A ≥ 0, recover hypot(u,v) and atan2(v,u).",
+      "reproduce": "Choose 90° and check that the sine component vanishes while the cosine component survives.",
+      "control": "Zero amplitude has undefined phase. A negative amplitude is equivalent to an extra half turn.",
+      "implications": "Use both components for unknown phase. A magnitude alone cannot specify polarity.",
+      "source": "Gateway section 05 · historical 108-case input vector list unavailable",
+      "demo": "sampling",
+      "limitations": "A magnitude alone cannot specify polarity."
     },
     {
       "id": "G04",
-      "finding": "Sum and difference",
-      "definition": "H3×H5 → H2,H8",
-      "evidence": "derived",
-      "laboratory": "audio-export"
+      "finding": "Light, expanse and lights",
+      "definition": "2 sin(3θ) sin(5θ) = cos(2θ) − cos(8θ)",
+      "evidence": "Textual observation and identity",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Sum and difference",
+        "definition": "H3×H5 → H2,H8",
+        "evidence": "derived",
+        "laboratory": "audio-export"
+      },
+      "explanation": "Three Genesis commands share yehi. Under this grouping H3 and H5 sum to H8.",
+      "derivation": "Subtract cos(a+b) from cos(a−b) and the cosine products cancel. The result is twice the sine product. At 108 Hz the H8 cosine coefficient is −1.",
+      "reproduce": "Switch between addition and multiplication. Read the two signed spectra, then vary the channel numbers.",
+      "control": "Addition leaves only H3 and H5. Multiplication of equal tones gives a constant and a doubled component.",
+      "implications": "A mixer creates new components. This experiment cannot recover an ancient voice or the meaning of a command.",
+      "source": "PDF pp. 4–7, 13 · Listening Lab 03",
+      "demo": "sequence",
+      "limitations": "This experiment cannot recover an ancient voice or the meaning of a command."
     },
     {
       "id": "G05",
-      "finding": "Retuning",
-      "definition": "dimensionless basis independent of f₀",
-      "evidence": "derived",
-      "laboratory": "sound"
+      "finding": "Changing the base",
+      "definition": "tⱼ = j/(M f₀)",
+      "evidence": "Mathematical identity",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Retuning",
+        "definition": "dimensionless basis independent of f₀",
+        "evidence": "derived",
+        "laboratory": "sound"
+      },
+      "explanation": "The same relative pattern can sound higher or lower.",
+      "derivation": "Substitute tⱼ into 2πnf₀tⱼ. The reference cancels and leaves 2πnj/M.",
+      "reproduce": "Compare 100, 108 and 216 Hz with the same sample count per period.",
+      "control": "Hold seconds fixed as pitch changes. The two windows can now contain different numbers of cycles.",
+      "implications": "Matched mathematical accuracy is invariant. Human perception and hardware response can change.",
+      "source": "PDF pp. 5–7 · Gateway section 05",
+      "demo": "sampling",
+      "limitations": "Human perception and hardware response can change."
     },
     {
       "id": "G06",
-      "finding": "E8 roots",
-      "definition": "240 roots, norm²=2",
-      "evidence": "historical computational report",
-      "laboratory": "geometry"
+      "finding": "The root catalogue",
+      "definition": "112 + 128 = 240",
+      "evidence": "Construction",
+      "laboratory": "geometry",
+      "previous": {
+        "finding": "E8 roots",
+        "definition": "240 roots, norm²=2",
+        "evidence": "historical computational report",
+        "laboratory": "geometry"
+      },
+      "explanation": "An E8 root is an eight-coordinate point with squared length two.",
+      "derivation": "Choose two positions and two signs for 28 × 4 roots. For the half-integer family seven signs fix the eighth by even parity.",
+      "reproduce": "Compare one integer root and one half-integer root in the atlas.",
+      "control": "Changing a single half-coordinate sign preserves norm but violates even parity.",
+      "implications": "Length alone cannot identify a root. Root IDs depend on catalogue ordering.",
+      "source": "Guide ch. 10 · e8-roots.json",
+      "demo": "geometry",
+      "limitations": "Root IDs depend on catalogue ordering."
     },
     {
       "id": "G07",
-      "finding": "Connectivity",
-      "definition": "56 neighbors; 6720 edges",
-      "evidence": "historical computational report",
-      "laboratory": "atlas"
+      "finding": "Neighbors in eight dimensions",
+      "definition": "x · y = 1",
+      "evidence": "Counting and enumeration",
+      "laboratory": "atlas",
+      "previous": {
+        "finding": "Connectivity",
+        "definition": "56 neighbors; 6720 edges",
+        "evidence": "historical computational report",
+        "laboratory": "atlas"
+      },
+      "explanation": "Each root has exactly 56 nearest neighbors.",
+      "derivation": "Squared distance is 4 − 2 x·y. Scan every distinct pair and divide the 240 × 56 incidences by two.",
+      "reproduce": "Inspect a neighbor list. Use the audit to count 6,720 undirected links.",
+      "control": "Opposites have dot product −2. Overlap in a projection also need not mean adjacency.",
+      "implications": "The graph supports local transformations. A line crossing in the picture is not another node.",
+      "source": "Research report section 2 · e8-roots.json",
+      "demo": "atlas",
+      "limitations": "A line crossing in the picture is not another node."
     },
     {
       "id": "G08",
-      "finding": "Isometry",
-      "definition": "8→12, AᵀA=I",
-      "evidence": "derived",
-      "laboratory": "recovery"
+      "finding": "Eight coordinates, twelve levels",
+      "definition": "AᵀA = I₈",
+      "evidence": "Linear algebra",
+      "laboratory": "recovery",
+      "previous": {
+        "finding": "Isometry",
+        "definition": "8→12, AᵀA=I",
+        "evidence": "derived",
+        "laboratory": "recovery"
+      },
+      "explanation": "Each coordinate pair projects onto three equally spaced directions with a fixed scale.",
+      "derivation": "For one block the columns are (√(2/3),−1/√6,−1/√6) and (0,1/√2,−1/√2). Their lengths are one and dot product is zero. Stack four blocks.",
+      "reproduce": "Encode the selected root, then inspect its four triplets.",
+      "control": "Arbitrary twelve-level data can have a nonzero sum in one triple and fail to decode exactly.",
+      "implications": "The extra four levels provide redundancy. The image has rank eight.",
+      "source": "PDF p. 9 · e8-harmonics.json",
+      "demo": "recovery",
+      "limitations": "The image has rank eight."
     },
     {
       "id": "G09",
-      "finding": "Triplets",
-      "definition": "a+b+c=0",
-      "evidence": "derived",
-      "laboratory": "recovery"
+      "finding": "The missing third number",
+      "definition": "a+b+c = 0",
+      "evidence": "Identity",
+      "laboratory": "recovery",
+      "previous": {
+        "finding": "Triplets",
+        "definition": "a+b+c=0",
+        "evidence": "derived",
+        "laboratory": "recovery"
+      },
+      "explanation": "In each group, two signed levels determine the remaining level.",
+      "derivation": "The v terms cancel and √(2/3) = 2/√6 cancels the u terms.",
+      "reproduce": "Select any group and recover c = −a−b.",
+      "control": "Taking absolute values before summing destroys the cancellation in a nonzero group.",
+      "implications": "The sum detects many corrupted groups but cannot locate an unknown bad channel alone.",
+      "source": "Guide ch. 11 · PDF p. 9",
+      "demo": "recovery",
+      "limitations": "The sum detects many corrupted groups but cannot locate an unknown bad channel alone."
     },
     {
       "id": "G10",
-      "finding": "Erasure",
-      "definition": "one known missing channel per triple",
-      "evidence": "19440 historical checks",
-      "laboratory": "recovery"
+      "finding": "Four erasures",
+      "definition": "240 × 3⁴ = 19,440",
+      "evidence": "Exhaustive finite test",
+      "laboratory": "recovery",
+      "previous": {
+        "finding": "Erasure",
+        "definition": "one known missing channel per triple",
+        "evidence": "19440 historical checks",
+        "laboratory": "recovery"
+      },
+      "explanation": "We can restore one known missing level from each group.",
+      "derivation": "For each of four groups choose one of three indices. Apply the zero-sum identity separately to all four.",
+      "reproduce": "Run the erasure audit and inspect one restored root.",
+      "control": "Two missing entries in one triple leave one equation in two unknowns for general real input.",
+      "implications": "The guarantee concerns known missing positions. Noise in either survivor propagates to the estimate.",
+      "source": "PDF p. 9 · Research report section 7",
+      "demo": "recovery",
+      "limitations": "Noise in either survivor propagates to the estimate."
     },
     {
       "id": "G11",
-      "finding": "Inner products",
-      "definition": "57600 pairs",
-      "evidence": "historical computational report",
-      "laboratory": "geometry"
+      "finding": "Distances and angles",
+      "definition": "⟨Ax,Ay⟩ = xᵀAᵀAy",
+      "evidence": "Proof and enumeration",
+      "laboratory": "geometry",
+      "previous": {
+        "finding": "Inner products",
+        "definition": "57600 pairs",
+        "evidence": "historical computational report",
+        "laboratory": "geometry"
+      },
+      "explanation": "The signed levels preserve angles and lengths before playback scaling.",
+      "derivation": "Substitute AᵀA = I. The same identity on x−y proves preservation of distance.",
+      "reproduce": "Test every ordered pair of catalogue entries and inspect the maximum discrepancy.",
+      "control": "Normalizing two signals separately can change distances. Magnitudes merge x and −x.",
+      "implications": "The claim applies to the defined encoding. Speaker acoustics and arbitrary level changes are outside the proof.",
+      "source": "Research report section 8 · e8-harmonics.json",
+      "demo": "geometry",
+      "limitations": "Speaker acoustics and arbitrary level changes are outside the proof."
     },
     {
       "id": "G12",
-      "finding": "Reflection",
-      "definition": "x−(x·r)r",
-      "evidence": "historical computational report",
-      "laboratory": "atlas"
+      "finding": "Reflecting a root",
+      "definition": "sᵣ(x) = x − (x·r)r",
+      "evidence": "Exact finite test",
+      "laboratory": "atlas",
+      "previous": {
+        "finding": "Reflection",
+        "definition": "x−(x·r)r",
+        "evidence": "historical computational report",
+        "laboratory": "atlas"
+      },
+      "explanation": "A reflection reverses the component normal to a mirror.",
+      "derivation": "The standard factor 2/(r·r) equals one for these roots. Applying the same mirror twice returns x.",
+      "reproduce": "Choose a root and mirror in the atlas, then run all 240 × 240 comparisons.",
+      "control": "Choosing r and −r gives the same mirror. These are ordered input and normal pairs, not 57,600 distinct maps.",
+      "implications": "Reflection words let us compare transformations by effect. Rescale the formula for normals of other lengths.",
+      "source": "Research report sections 12–13 · e8-roots.json",
+      "demo": "atlas",
+      "limitations": "Rescale the formula for normals of other lengths."
     },
     {
       "id": "G13",
-      "finding": "A2 recurrence",
-      "definition": "Xₙ₊₂=Xₙ₊₁−Xₙ",
-      "evidence": "derived six-state period",
-      "laboratory": "hex-lab"
+      "finding": "Walking a hexagon",
+      "definition": "Xₙ₊₂ = Xₙ₊₁ − Xₙ",
+      "evidence": "Algebra and enumeration",
+      "laboratory": "hex-lab",
+      "previous": {
+        "finding": "A2 recurrence",
+        "definition": "Xₙ₊₂=Xₙ₊₁−Xₙ",
+        "evidence": "derived six-state period",
+        "laboratory": "hex-lab"
+      },
+      "explanation": "Two adjacent roots determine a six-step path.",
+      "derivation": "Starting at x,y gives y−x, −x, −y, x−y and then x,y. The difference has squared norm two when x·y = 1.",
+      "reproduce": "Select two neighbors and step around the A₂ hexagon.",
+      "control": "An orthogonal pair gives a difference with squared length four.",
+      "implications": "The recurrence still returns after six algebraic steps, but arbitrary starting vectors do not give an E8 hexagon.",
+      "source": "Guide ch. 11 · Research report sections 10–11",
+      "demo": "hex-lab",
+      "limitations": "The recurrence still returns after six algebraic steps, but arbitrary starting vectors do not give an E8 hexagon."
     },
     {
       "id": "G14",
-      "finding": "Hexagons",
-      "definition": "1120; 80 collapsed projections",
-      "evidence": "historical computational report",
-      "laboratory": "hex-lab"
+      "finding": "Counting the hexagons",
+      "definition": "6,720 / 6 = 1,120",
+      "evidence": "Finite enumeration",
+      "laboratory": "hex-lab",
+      "previous": {
+        "finding": "Hexagons",
+        "definition": "1120; 80 collapsed projections",
+        "evidence": "historical computational report",
+        "laboratory": "hex-lab"
+      },
+      "explanation": "Six edges describe the same planar hexagon.",
+      "derivation": "Sort the six vertex IDs to remove repetitions. Count a fully collapsed hexagon only if all vertices have the same first two coordinates.",
+      "reproduce": "Run the hexagon audit and compare the full count with the 80 collapsed cases.",
+      "control": "Counting each starting edge as a different cycle overcounts by six.",
+      "implications": "A plane can hide the entire shape. The count of hidden shapes depends on the projection.",
+      "source": "Research report section 11 · Guide ch. 11",
+      "demo": "hex-lab",
+      "limitations": "The count of hidden shapes depends on the projection."
     },
     {
       "id": "G15",
-      "finding": "Coxeter",
-      "definition": "R¹⁵=−I; R³⁰=I",
-      "evidence": "historical computational report",
-      "laboratory": "command-lab"
+      "finding": "The 30-step orbit",
+      "definition": "R = s₈ … s₁, R¹⁵ = −I, R³⁰ = I",
+      "evidence": "Defined transformation",
+      "laboratory": "command-lab",
+      "previous": {
+        "finding": "Coxeter",
+        "definition": "R¹⁵=−I; R³⁰=I",
+        "evidence": "historical computational report",
+        "laboratory": "command-lab"
+      },
+      "explanation": "Apply the eight simple mirrors in order, then repeat.",
+      "derivation": "Enumerate each orbit under R. At step 15 every root becomes its opposite, and step 30 returns it. Roots span the space, so equality on all roots implies equality of linear maps.",
+      "reproduce": "Run a 30-step orbit. Compare steps 0 and 15.",
+      "control": "Repeating one reflection has order two. Arbitrary commands need not have period thirty.",
+      "implications": "The eight cycles partition this catalogue. A different operator needs its own test.",
+      "source": "Research report sections 13–14 · Guide ch. 11",
+      "demo": "command-lab",
+      "limitations": "A different operator needs its own test."
     },
     {
       "id": "G16",
-      "finding": "Prediction",
-      "definition": "weights −1,−1,0,1,1,1,0,−1",
-      "evidence": "5280 historical checks",
-      "laboratory": "prediction"
+      "finding": "Predicting the remaining steps",
+      "definition": "R⁸ + R⁷ − R⁵ − R⁴ − R³ + R + I = 0",
+      "evidence": "Polynomial identity and test",
+      "laboratory": "prediction",
+      "previous": {
+        "finding": "Prediction",
+        "definition": "weights −1,−1,0,1,1,1,0,−1",
+        "evidence": "5280 historical checks",
+        "laboratory": "prediction"
+      },
+      "explanation": "Eight consecutive states determine the next 22 for this orbit.",
+      "derivation": "Solve the Coxeter polynomial for R⁸ and apply it to Xₙ. Recurse with predicted values and compare against independently reflected roots.",
+      "reproduce": "Verify all 240 starting roots and 22 predictions per start.",
+      "control": "Reorder two observations to break the time sequence.",
+      "implications": "This predicts a specified linear evolution. Arbitrary speech and future events do not follow from it.",
+      "source": "Research report sections 15–16 · Guide ch. 11",
+      "demo": "prediction",
+      "limitations": "Arbitrary speech and future events do not follow from it."
     },
     {
       "id": "G17",
-      "finding": "Identification",
-      "definition": "16 of 495 four-channel subsets distinguish 240 roots",
-      "evidence": "historical computational report",
-      "laboratory": "collision-lab"
+      "finding": "How many channels identify a root?",
+      "definition": "C(12,4) = 495",
+      "evidence": "Finite catalogue result",
+      "laboratory": "collision-lab",
+      "previous": {
+        "finding": "Identification",
+        "definition": "16 of 495 four-channel subsets distinguish 240 roots",
+        "evidence": "historical computational report",
+        "laboratory": "collision-lab"
+      },
+      "explanation": "Sixteen sets of four signed measurements distinguish all 240 roots.",
+      "derivation": "For one coordinate pair a mixed channel is proportional to −u ± √3 v. Rational coordinates make it injective on the catalogue. Choose one of two mixed channels from each of four blocks.",
+      "reproduce": "Compare 3,5,8 and add 11 or 12. The 137 distinct readings become 240.",
+      "control": "Add 10 instead and only 226 signatures remain. Keeping all magnitudes without signs gives 40.",
+      "implications": "Requires known phase, accurate levels and this finite catalogue. It cannot recover an arbitrary eight-dimensional vector.",
+      "source": "PDF p. 10 · Listening Lab 04",
+      "demo": "collision-lab",
+      "limitations": "It cannot recover an arbitrary eight-dimensional vector."
     },
     {
       "id": "G18",
-      "finding": "Projection",
-      "definition": "13 positions; information loss",
-      "evidence": "historical computational report",
-      "laboratory": "geometry"
+      "finding": "Thirteen shadows",
+      "definition": "P(x) = (x₁,x₂)",
+      "evidence": "Projection-dependent count",
+      "laboratory": "geometry",
+      "previous": {
+        "finding": "Projection",
+        "definition": "13 positions; information loss",
+        "evidence": "historical computational report",
+        "laboratory": "geometry"
+      },
+      "explanation": "A viewpoint can hide differences between roots.",
+      "derivation": "One center, four axis sites, four corners and four half-coordinate sites give thirteen positions. Multiplicities are 60, 12, 1 and 32 respectively.",
+      "reproduce": "Switch between the Coxeter plane and the coordinate view. Count 1,680 of 6,720 edges with zero projected length.",
+      "control": "In the Coxeter plane all 240 positions are distinct.",
+      "implications": "A collision reports what the observer discarded. It does not identify a unique original.",
+      "source": "Research report section 4 · Guide ch. 10",
+      "demo": "geometry",
+      "limitations": "It does not identify a unique original."
     },
     {
       "id": "G19",
-      "finding": "Coherence",
-      "definition": "R=|Σexp(iφ)/N|",
-      "evidence": "model demonstration",
-      "laboratory": "harmonic-mathematics"
+      "finding": "Phase alignment",
+      "definition": "R = abs(Σ exp(iφᵢ)/N), V = −KNR²/2",
+      "evidence": "Continuous model and numerical approximation",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Coherence",
+        "definition": "R=|Σexp(iφ)/N|",
+        "evidence": "model demonstration",
+        "laboratory": "harmonic-mathematics"
+      },
+      "explanation": "The mean direction grows when oscillators align.",
+      "derivation": "In the common rotating frame with zero detuning and constant K the equations are gradient descent on V. Thus dV/dτ = −Σ φ̇ᵢ².",
+      "reproduce": "Compare the same initial phases with and without coupling. Inspect history and energy.",
+      "control": "An exactly balanced ring can remain stationary even with positive K. Detuning removes the stated energy guarantee.",
+      "implications": "Discrete Euler steps approximate the flow. Coherence gives no evidence of truth or consciousness.",
+      "source": "Gateway section 05 · Kuramoto model",
+      "demo": "sync",
+      "limitations": "Coherence gives no evidence of truth or consciousness."
     },
     {
       "id": "G20",
-      "finding": "Noise",
-      "definition": "variance σ²/M under independent zero-mean noise",
-      "evidence": "derived",
-      "laboratory": "harmonic-mathematics"
+      "finding": "Noisy measurements",
+      "definition": "Var(âₙ − aₙ) = σ²/M",
+      "evidence": "Statistical derivation and seeded experiment",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Noise",
+        "definition": "variance σ²/M under independent zero-mean noise",
+        "evidence": "derived",
+        "laboratory": "harmonic-mathematics"
+      },
+      "explanation": "More independent samples can reduce coefficient uncertainty.",
+      "derivation": "For zero-mean independent noise with common variance σ² and matched B, covariance is σ² BᵀB/M². Uniform noise on [−d,d] has variance d²/3.",
+      "reproduce": "Compare 25 and 192 samples with a fixed seed. Inspect input SNR and recovery error.",
+      "control": "A shortened window or correlated interference violates the calculation. One trial need not improve monotonically.",
+      "implications": "This describes expected variance, not a bound on every recording.",
+      "source": "Gateway section 05 · orthogonal decoder",
+      "demo": "sampling",
+      "limitations": "This describes expected variance, not a bound on every recording."
     },
     {
       "id": "G21",
-      "finding": "Associative recall",
-      "definition": "symmetric Hebbian weights; asynchronous updates",
-      "evidence": "research direction",
-      "laboratory": "harmonic-mathematics"
+      "finding": "Pattern recall",
+      "definition": "Wᵢⱼ = Σ pᵢpⱼ, Wᵢᵢ = 0",
+      "evidence": "Discrete model",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Associative recall",
+        "definition": "symmetric Hebbian weights; asynchronous updates",
+        "evidence": "research direction",
+        "laboratory": "harmonic-mathematics"
+      },
+      "explanation": "A stored pattern can sometimes correct a damaged cue.",
+      "derivation": "For symmetric weights a changed spin lowers E = −Σᵢ<ⱼ Wᵢⱼ xᵢxⱼ by 2 times the absolute local field. Leave ties unchanged.",
+      "reproduce": "Corrupt a stored pattern and follow individual sweeps until no signs change.",
+      "control": "Start from a sign-reversed memory. A stable state can differ from every stored pattern.",
+      "implications": "Interference grows with overlapping memories. This finite network does not establish a model of human consciousness.",
+      "source": "Gateway section 05 · DistributedRecall",
+      "demo": "memory",
+      "limitations": "This finite network does not establish a model of human consciousness."
     },
     {
       "id": "G22",
-      "finding": "Oscillator Max-Cut",
-      "definition": "phase relaxation vs exact enumeration",
-      "evidence": "research direction",
-      "laboratory": "harmonic-mathematics"
+      "finding": "Harmonic graph cuts",
+      "definition": "F = Σ wᵢⱼ(1−xᵢxⱼ)/2",
+      "evidence": "Optimization experiment",
+      "laboratory": "harmonic-mathematics",
+      "previous": {
+        "finding": "Oscillator Max-Cut",
+        "definition": "phase relaxation vs exact enumeration",
+        "evidence": "research direction",
+        "laboratory": "harmonic-mathematics"
+      },
+      "explanation": "Separate endpoints of heavy edges into opposite groups.",
+      "derivation": "Relax the signs to phases, use the negative gradient and round by sign of cosine. Enumerate 2ⁿ⁻¹ partitions after fixing one vertex to remove complement symmetry.",
+      "reproduce": "Compare rounded cuts, matched random signs and greedy improvements with the exact reference.",
+      "control": "A nonzero gap exposes a missed optimum. A successful trial on one graph does not generalize.",
+      "implications": "Enumeration certifies these small examples only. No generic speedup is established.",
+      "source": "Gateway section 05 · OscillatorLogic",
+      "demo": "cut",
+      "limitations": "No generic speedup is established."
     }
-  ]
+  ],
+  "results": "verification.json",
+  "provenance": {
+    "Guide": "Yogananden-Dialect (2)(1).html",
+    "PDF": "Genesis-Harmonics(1).pdf",
+    "Listening Lab": "Genesis-Listening-Lab(1).html",
+    "Research report": "First part of prompt for sound of creation build yoga html.txt",
+    "Gateway": "ESCAPE Genesis Gateway V11.1 section 05 alongside Genesis Harmonic Engine section 06",
+    "scope": "Original historical trial-by-trial seeds, a full V11 master edition and independent audio recordings were not part of the four uploaded sources. New test grids are specified separately."
+  }
 }
