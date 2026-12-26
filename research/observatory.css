@@ -264,3 +264,13 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.85rem}
  #study-grid.guided #scripture,#study-grid.guided #geometry,#study-grid.guided #prayer{grid-column:1/-1}
  #study-grid.guided #harmonic-mathematics+#sound,#study-grid.guided #collision-lab{grid-column:1/-1}
 }
+.signed-bins>div{display:grid;grid-template-columns:9em 1fr 6em;gap:12px;align-items:center;font:.94rem var(--mono);margin:10px 0;color:var(--text)}
+.signed-bins span{position:relative;height:26px;background:#061923;border-radius:4px}
+.signed-bins span:before{content:'';position:absolute;left:50%;height:100%;width:1px;background:#a4babb}
+.signed-bins i{position:absolute;top:6px;height:14px;border-radius:2px}
+.signed-bins .left{right:50%;background:var(--gold)}
+.signed-bins .right{left:50%;background:var(--accent)}
+@container(max-width:510px){
+ .signed-bins>div{grid-template-columns:1fr auto;gap:4px;font-size:.81rem}
+ .signed-bins span{grid-row:2;grid-column:1/-1}
+}

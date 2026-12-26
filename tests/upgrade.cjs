@@ -17,6 +17,10 @@ module.exports=async function upgrade(browser){
   const previous='genesis-shell-v0'
   // Use the current asset list in a simulated earlier edition. Only the cache key differs.
   fs.writeFileSync(worker,actual.replace(current,previous))
+  // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
+  // Model two distinct publication times even when the disk writes are milliseconds apart.
+  const older=new Date(Date.now()-60000)
+  fs.utimesSync(worker,older,older)
   const first=await ctx.newPage()
   await first.goto(url)
   await first.evaluate(async()=>{
@@ -25,9 +29,11 @@ module.exports=async function upgrade(browser){
    await navigator.serviceWorker.ready
   })
   await first.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+  const before=await first.evaluate(()=>caches.keys())
+  assert.ok(before.includes(previous)&&!before.includes(current))
   fs.writeFileSync(worker,actual)
   await first.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
-  await first.waitForFunction(async()=>!!(await navigator.serviceWorker.ready).waiting)
+  await first.waitForFunction(async()=>{const reg=await navigator.serviceWorker.ready;return reg.waiting?.state==='installed'})
   const keys=await first.evaluate(()=>caches.keys())
   assert.ok(keys.includes(current)&&keys.includes(previous))
   // No skipWaiting. The old edition remains usable until the last client closes.
@@ -51,4 +57,3 @@ module.exports=async function upgrade(browser){
   fs.rmSync(stage,{recursive:true,force:true})
  }
 }
-

@@ -71,6 +71,8 @@ series.insertAdjacentHTML('beforeend',`<p>Choose a base f₀. Carrier n has freq
 ${live('seq-ratio')}${chart('seq-trace','Signal amplitude over one base period')}<p class="caption">Wave height over one period · Gold shows the result.</p>
 <div class="action-row">${btn('seq-first','Hear first')}${btn('seq-second','Hear second')}${btn('seq-play','Hear result')}${btn('seq-stop','Stop')}${btn('seq-file','Save measurements')}</div>
 <div id="seq-math" class="mathline"></div>
+<div id="signed-bins" class="signed-bins"></div>
+<p class="caption">The center line means zero. Right is positive and left is negative. A negative cosine coefficient flips a wave. Its frequency stays positive. Addition retains the input tones. Multiplication produces the difference and sum.</p>
 <details><summary>Is the sum unusual?</summary><p>Under this chart ten written forms occur in exactly three groups. Only yehi has the additive relation. Move the eleven cuts among the thirty verse boundaries, keeping these three verses separate. The sum survives in 8,492,928 of 40,959,555 choices (20.7%). This tests sensitivity to a design decision after finding a pattern.</p><p>See the Genesis Harmonics report, pages 4–7 and 13, in the source archive. Compare Job 3:4, where the same verb introduces darkness.</p></details>`)
 // Move the verse boundaries and recompute exactly. No pitch is read out of a text.
 const sensitivity=series.querySelector('details'),census=M.grouping()
@@ -116,6 +118,17 @@ function sequence(){
  set('seq-ratio',a*f+' Hz and '+b*f+' Hz · ratio '+a/d+' : '+b/d+' · base period '+(1000/f).toFixed(3)+' ms')
  axes('seq-trace',[seqData.y.concat(seqData.y[0])],-2,2,(1000/f).toFixed(2),'Time (ms)')
  const num=x=>Math.abs(x)<1e-10?'0':x.toFixed(4)
+ const axis=Math.max(1,...seqData.bins.map(b=>Math.round(b.magnitude)))
+ el('signed-bins').replaceChildren(...seqData.bins.map(b=>{
+   const v=mul?b.v:b.u
+   const div=document.createElement('div'),line=document.createElement('span')
+   const bar=document.createElement('i')
+   bar.style.width=(Math.abs(v)/axis*50)+'%'
+   bar.className=v<0?'left':'right'
+   line.append(bar)
+   div.append((b.k?'H'+b.k:'DC')+' · '+b.hz+' Hz',line,(v>0?'+':'−')+Math.abs(v).toFixed(2)+' '+(mul?'cos':'sin'))
+   return div
+ }))
  set('seq-math',(mul?'2 sin(pθ) sin(qθ) = cos((p−q)θ) − cos((p+q)θ)':'sin(pθ) + sin(qθ)')+'\n'+seqData.bins.map(t=>(t.k?'H'+t.k:'DC')+' · '+t.hz+' Hz · sine '+num(t.u)+' · cosine '+num(t.v)).join('\n')+(a===b&&mul?'\nDC is removed in playback.':''))
 }
 function hush(){
@@ -418,6 +431,10 @@ on('plane-step',()=>chooseRoot(indexed.get(M.rotate(roots[n('root')]).join())))
 on('plane-atlas',()=>{el('atlas-root').value=n('root');el('atlas-root').dispatchEvent(new Event('change'));location.hash='atlas'})
 on('plane-tone',()=>{el('encode').click();location.hash='sound'})
 el('root').onchange=rootdraw
+el('geometry').querySelector('.lab-pair').insertAdjacentHTML('afterend',`<details><summary>Why eight rings appear</summary>
+<p>Apply the eight simple reflections in order to obtain R. In this plane one application turns a point through 12 degrees. Start with the first coordinate axis e₁, take its thirty iterates Rᵏe₁, and sum them twice using weights cos(2πk/30) and sin(2πk/30). Normalize these two perpendicular sums. A root’s coordinates here are its dot products with these axes.</p>
+<p>Each point returns after thirty steps. Roots in one orbit share a radius. Counting the radii to eight decimal places gives ${plane.rings.length} rings. The coordinate view below uses a different pair of axes, so visually overlapping points can have different coordinates in space.</p>
+<a href="#prediction">Check the eight-term rule</a> · <a href="#command-lab">Step through reflections</a></details>`)
 
 
 // Distinguish a projection collision from the lossless embedding.
@@ -483,8 +500,12 @@ function layout(){
  document.body.classList.toggle('studying',single)
 }
 const toc=el('contents')
+// Keep the visible spectrum current after presets, root encoding or signed edits.
+const originalMixerDraw=draw
+draw=function(){originalMixerDraw();el('measure-spectrum').click()}
+el('measure-spectrum').click()
 document.querySelector('header nav').addEventListener('click',()=>toc.open=false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toc.open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toc.open){toc.open=false;toc.querySelector('summary').focus()}})
 bar.querySelector('small').setAttribute('role','status')
 picker.addEventListener('change',()=>{layout();if(!picker.value)grid.scrollIntoView()})
 bar.addEventListener('click',layout)
@@ -549,6 +570,11 @@ el('library').querySelector('h2').insertAdjacentHTML('afterend','<p class="capti
 for(const node of document.querySelectorAll('canvas:not([aria-label])'))node.setAttribute('aria-label',node.closest('section')?.querySelector('h2')?.textContent||'Sound diagram')
 for(const c of document.querySelectorAll('button:not([type])'))c.type='button'
 for(const c of document.querySelectorAll('canvas'))c.setAttribute('role','img')
+const sourceNotes=document.createElement('details')
+sourceNotes.innerHTML=`<summary>Source key and what is missing</summary><p>PDF refers to <em>Genesis Harmonics</em>. Guide refers to <em>The Yogananden Dialect</em>. Research report refers to the opening numbered study in the project brief. Listening Lab refers to the original HTML instrument. The Gateway and Engine are project definitions.</p>
+<p>The archive contains these four originals. The full historical quadrature inputs, original trial seeds and independent chant recordings were unavailable. The 108 tests here cover 100, 108 and 216 Hz at 25, 96 and 192 samples with twelve deterministic phase rotations. The results describe this new grid.</p>
+<a href="research/sound-of-creation-original-sources.zip" download>Read the original sources</a></details>`
+discovery.append(sourceNotes)
 const liveInstall=el('install-genesis-status').cloneNode(false)
 liveInstall.id='of-install-status'
 el('of-install').after(liveInstall)

@@ -42,4 +42,3 @@ if options.stage:
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_bytes(z.read(name))
 print("PASS portable ZIP", options.download or "(test build)", len(expected), "files, CRC and byte comparison")
-
