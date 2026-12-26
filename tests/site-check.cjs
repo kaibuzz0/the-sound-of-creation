@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const s=fs.readFileSync('index.html','utf8'),ids=[...s.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length,'Duplicate IDs');
+for(const m of s.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),'Missing element '+m[1]);
+for(const m of s.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),'Broken anchor '+m[1]);
+const scripts=[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.ok(scripts.length>0);
+scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'inline-'+i+'.js'}));
+new vm.Script(fs.readFileSync('sw.js','utf8'));
+console.log('PASS: '+ids.length+' IDs, '+scripts.length+' inline scripts, service worker syntax, literal references and anchors');
