@@ -225,5 +225,37 @@ function audit(X){
  positions:locations.size,checks,ipError,erasures,erasureError,six,hexagons:hex.size,collapsed:flat.size,periods,orbits:seen.size,
  predictions,combinations,subsets,magnitudes:distinct(seq(12,i=>i+1),true),three:distinct([3,5,8]),quad,ampError}
 }
-return {random,samples,mix,sync,recall,corrupt,graph,cut,score,field,exact,encode,reflect,rotate,plane,audit,dot}
+// Count 11 cuts among the 30 internal boundaries of Genesis 1.
+// The three verses must be in distinct groups, so b,c >= 1.
+function grouping(){
+ const choose=(n,k)=>{
+   if(k<0||k>n)return 0
+   let v=1
+   for(let i=1;i<=k;i++)v=v*(n+1-i)/i
+   return v
+ }
+ let total=0,hits=0,triples=0,sums=0
+ for(let a=0;a<=2;a++)for(let b=1;b<=3;b++)for(let c=1;c<=8;c++){
+   const weight=choose(2,a)*choose(3,b)*choose(8,c)*choose(17,11-a-b-c)
+   total+=weight
+   if(1+a===c)hits+=weight
+ }
+ for(let x=1;x<11;x++)for(let y=x+1;y<12;y++)for(let z=y+1;z<=12;z++){
+   triples++
+   if(x+y===z)sums++
+ }
+ return {total,hits,triples,sums}
+}
+function groupAt(cuts){
+ return [3,6,14].map(v=>1+cuts.filter(i=>i<v).length)
+}
+function gram(M){
+ const vectors=seq(24,i=>seq(M,j=>Math.SQRT2*(i<12?sin:cos)(T*(i%12+1)*j/M)))
+ let mismatch=0
+ for(let i=0;i<24;i++)for(let j=0;j<24;j++)mismatch=max(mismatch,abs(dot(vectors[i],vectors[j])/M-Number(i===j)))
+ return mismatch
+}
+
+
+return {grouping,groupAt,gram,random,samples,mix,sync,recall,corrupt,graph,cut,score,field,exact,encode,reflect,rotate,plane,audit,dot}
 })

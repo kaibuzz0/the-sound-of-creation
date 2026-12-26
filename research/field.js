@@ -36,8 +36,13 @@ const scene=panel('Recall a damaged pattern'),optimizer=panel('Find a large grap
 const list=[['sequence','Sequence',series],['sampling','Recovery',sample],['sync','Synchrony',alignment],['memory','Memory',scene],['cut','Max-Cut',optimizer],['findings','22 findings',discovery]]
 const menu=document.createElement('div');menu.className='tabs';menu.setAttribute('role','group');menu.setAttribute('aria-label','Mathematics workspaces')
 p.insertBefore(menu,series)
+const tuning=el('hm-base').parentElement
+menu.after(tuning)
+tuning.append(' Hz · Applies to Sequence and Recovery')
+tuning.classList.add('tuning')
 const more=document.createElement('details');more.innerHTML='<summary>Connections and assumptions</summary>';more.append(related,implications);p.append(more)
 function pane(id,focus=false){
+ tuning.hidden=!['sequence','sampling'].includes(id)
  for(const [key,title,card] of list){
   card.hidden=id!==key;el('tab-'+key).setAttribute('aria-pressed',String(!card.hidden))
  }
@@ -56,16 +61,52 @@ const refs=['1','2','3','4–5','6–8','9–10','11–13','14–19','20–23','
 const assignments=['Initialization','Input and uncertainty','Extraction','Separation','Constraints','Aggregation','Construction','Sequencing','Alternatives','Feasibility','Assumptions and human impact','Integration']
 const harmonic=arr(12,i=>[i+1,'H'+(i+1)]),table=series.querySelector('.hm-table')
 const meta=document.createElement('details');meta.innerHTML='<summary>All twelve assignments at 108 Hz</summary>'
+table.querySelector('thead tr').cells[2].textContent='Interpretation'
 table.querySelector('thead tr').insertAdjacentHTML('beforeend','<th>Genesis</th>')
 table.querySelectorAll('tbody tr').forEach((r,i)=>{r.cells[2].textContent=assignments[i];r.insertAdjacentHTML('beforeend','<td>1:'+refs[i]+'</td>')})
 meta.append(table,el('hm-wave'),el('hm-period'))
 series.querySelector('h3').textContent='From two tones to a spectrum'
-series.insertAdjacentHTML('beforeend',`<p>The same word, <bdi lang="he">יְהִי</bdi> (yehi), appears in Genesis 1:3, 1:6 and 1:14. Our grouping assigns H3, H5 and H8. The sum comes from that grouping. The Hebrew text specifies no frequency.</p>
+series.insertAdjacentHTML('beforeend',`<p>Choose a base f₀. Carrier n has frequency nf₀ and advances n cycles in 1/f₀ seconds. At t = j/(Mf₀), the angle 2πnf₀t reduces to 2πnj/M. The plot stretches in milliseconds when you retune, while samples taken at the same fraction of a cycle keep their values.</p><p>The same word, <bdi lang="he">יְהִי</bdi> (yehi), appears in Genesis 1:3, 1:6 and 1:14. Our grouping assigns H3, H5 and H8. The sum comes from that grouping. The Hebrew text specifies no frequency.</p>
 <div class="rack">${select('seq-p','First',harmonic,2)}${select('seq-q','Second',harmonic,4)}${select('seq-mode','Operation',[['add','Add waves'],['product','Multiply × 2']])}</div>
 ${live('seq-ratio')}${chart('seq-trace','Signal amplitude over one base period')}<p class="caption">Wave height over one period · Gold shows the result.</p>
 <div class="action-row">${btn('seq-first','Hear first')}${btn('seq-second','Hear second')}${btn('seq-play','Hear result')}${btn('seq-stop','Stop')}${btn('seq-file','Save measurements')}</div>
 <div id="seq-math" class="mathline"></div>
 <details><summary>Is the sum unusual?</summary><p>Under this chart ten written forms occur in exactly three groups. Only yehi has the additive relation. Move the eleven cuts among the thirty verse boundaries, keeping these three verses separate. The sum survives in 8,492,928 of 40,959,555 choices (20.7%). This tests sensitivity to a design decision after finding a pattern.</p><p>See the Genesis Harmonics report, pages 4–7 and 13, in the source archive. Compare Job 3:4, where the same verb introduces darkness.</p></details>`)
+// Move the verse boundaries and recompute exactly. No pitch is read out of a text.
+const sensitivity=series.querySelector('details'),census=M.grouping()
+sensitivity.insertAdjacentHTML('beforeend',`<p>Move one cut at a time. Each number marks the last verse of a group. The groups for verses 3, 6 and 14 update as you move the boundaries.</p><div class="cut-grid" id="verse-cuts"></div>${live('verse-out')}<div class="action-row">${btn('verse-default','Original grouping')}${btn('verse-shift','Move a boundary')}${btn('verse-mix','Test this pair')}</div>
+<p>Among ${census.triples} unordered triples of different channel numbers, ${census.sums} give a sum. This is a different question from counting ways to group verses.</p>
+<details><summary>How to repeat the count</summary><p>The four intervals around the three verses contain 2, 3, 8 and 17 gaps. Place a, b, c and d cuts in them. Require a + b + c + d = 11 with b and c positive so the verses stay apart. Their group numbers are 1 + a, 1 + a + b and 1 + a + b + c. The first two add to the third exactly when c = 1 + a.</p><p>For each allowed choice add C(2,a) C(3,b) C(8,c) C(17,d), where C counts ways of choosing gaps. The browser gets ${census.hits.toLocaleString()} matches out of ${census.total.toLocaleString()}. This says how sensitive the result is to grouping. It cannot establish intent.</p></details>`)
+const ends=[1,2,3,5,8,10,13,19,23,25,27]
+let cuts=ends.slice()
+function boundaries(){
+ const [x,y,z]=M.groupAt(cuts)
+ const separate=x<y&&y<z
+ const text=!separate?'Two verses now share a group.':x+y===z?'The sum holds.':'The sum breaks.'
+ set('verse-out',`H${x} + H${y} → ${x+y} · third verse H${z}. ${text}`)
+ el('verse-mix').disabled=!separate
+ cuts.forEach((v,i)=>{
+    const b=el('end-'+i)
+    b.replaceChildren(...arr((cuts[i+1]||31)-(cuts[i-1]||0)-1,j=>{
+      const val=(cuts[i-1]||0)+j+1
+      return new Option(val,val,false,val===v)
+    }))
+ })
+}
+ends.forEach((v,i)=>{
+ el('verse-cuts').insertAdjacentHTML('beforeend',select('end-'+i,'H'+(i+1)+' ends',[v]))
+ on('end-'+i,()=>{cuts[i]=n('end-'+i);boundaries()},'change')
+})
+on('verse-default',()=>{cuts=ends.slice();boundaries()})
+on('verse-shift',()=>{cuts=ends.slice();cuts[6]=14;boundaries()})
+on('verse-mix',()=>{
+ const [x,y]=M.groupAt(cuts)
+ el('seq-p').value=x;el('seq-q').value=y;el('seq-mode').value='product'
+ sequence();pane('sequence',true)
+})
+boundaries()
+
+
 series.append(meta)
 let seqData,ac,player,nonce=0
 function sequence(){
@@ -80,7 +121,7 @@ function sequence(){
 function hush(){
  nonce++
  if(player){try{player.stop();player.disconnect()}catch{}player=null}
- set('front-play','Hear the tone')
+ el('front-play').removeAttribute('data-playing');set('front-play','Hear the tone')
 }
 async function hear(fn,f){
  hush();stop();const token=nonce
@@ -101,14 +142,15 @@ on('play',hush);document.addEventListener('visibilitychange',()=>{if(document.hi
 sample.querySelector('h3').textContent='Recover both parts of a wave'
 el('hm-samples').insertAdjacentHTML('beforeend','<option value="24">24 · Nyquist counterexample</option>')
 el('hm-run').insertAdjacentHTML('beforebegin',`<div class="rack">${select('sample-window','Observed cycles',[1,.85,1.15])}${seed('sample-seed')}</div><p id="noise-label"></p>`)
-el('hm-run').insertAdjacentHTML('afterend',btn('sample-save','Save run')+live('sample-report')+chart('sample-plot','Expected and reconstructed waveform in model units')+'<p class="caption">Gold is the clean signal. The dashed line is the reconstruction. The decoder assumes one cycle. At 24 samples H12 reaches Nyquist and loses its sine component. Under independent uniform noise on [−d,d], matched coefficient variance is d²/(3M). One trial need not improve as M increases.</p>')
+el('hm-run').insertAdjacentHTML('afterend',btn('sample-save','Save run')+live('sample-report')+chart('sample-plot','Expected and reconstructed waveform in model units')+'<p class="caption">Gold is the clean signal. The dashed line is the reconstruction. Gram error is the largest entry of |BᵀB/M − I| for the 24 decoder columns. The decoder assumes one cycle. At 24 samples H12 reaches Nyquist and loses its sine component. Under independent uniform noise on [−d,d], matched coefficient variance is d²/(3M). One trial need not improve as M increases.</p>')
 let run
 function recover(){
  const noise=n('hm-noise'),phase=n('hm-phase')
  run=M.samples({base:n('hm-base'),M:n('hm-samples'),cycles:n('sample-window'),phase,seed:n('sample-seed')>>>0,noise})
  set('noise-label','Uniform noise ±'+noise.toFixed(2)+' · predicted matched variance '+(noise**2/(3*run.M)).toExponential(2))
+ const g=M.gram(run.M)
  const db=run.snr===null?(run.noisePower===0?'no noise':'undefined'):run.snr.toFixed(2)+' dB'
- set('sample-report',`${run.M} samples · ${run.rate.toFixed(1)} Hz sample rate · input SNR ${db} · maximum coefficient error ${run.coefficientError.toExponential(2)} · clean waveform error ${run.cleanError.toExponential(2)}${run.nyquist?'':' · Nyquist condition fails'}`)
+ set('sample-report',`${run.M} samples · ${run.rate.toFixed(1)} Hz sample rate · decoder Gram error ${g.toExponential(2)} · input SNR ${db} · maximum coefficient error ${run.coefficientError.toExponential(2)} · clean waveform error ${run.cleanError.toExponential(2)}${run.nyquist?'':' · Nyquist condition fails'}`)
  const peak=Math.max(1,...run.clean.map(Math.abs),...run.rebuilt.map(Math.abs))
  axes('sample-plot',[run.clean,run.rebuilt],-peak,peak,run.M-1,'Sample index')
  set('hm-result','Maximum amplitude error: '+run.amplitudeError.toExponential(3)+'\n'+run.bins.map((r,i)=>`H${i+1} | expected ${run.amp[i].toFixed(6)} | sine ${r.u.toFixed(6)} | quadrature ${r.magnitude.toFixed(6)} | phase ${r.phase===null?'undefined':(r.phase*180/Math.PI).toFixed(2)+'°'} | cosine ${r.v.toFixed(6)}`).join('\n'))
@@ -116,6 +158,7 @@ function recover(){
 el('hm-run').onclick=recover
 watch('hm-samples hm-phase hm-noise sample-window sample-seed hm-base',recover,'input')
 on('sample-save',()=>save('decoder',run));recover()
+
 
 
 alignment.querySelector('h3').textContent='Do phases align?'
@@ -170,6 +213,8 @@ function recall(){
  memory=M.recall(bank.slice(0,n('mem-size')),cue,i,n('mem-seed')>>>0)
  const h=memory.history
  showBits('mem-ideal',bank[i],true);showBits('mem-cue',cue,true);showBits('mem-output',h.at(-1).state,false)
+ el('mem-output').setAttribute('role','img')
+ el('mem-output').setAttribute('aria-label','Settled pattern by row, 1 positive and 0 negative. '+arr(5,j=>h.at(-1).state.slice(j*5,j*5+5).map(x=>+(x===1)).join('')).join(', '))
  set('mem-note','Requested '+n('mem-noise')+'% · actual difference '+4*h[0].mistakes+'% · '+h[0].mistakes+' of 25 cells. Edit either input grid to run again.')
  set('mem-result',memory.result+' · '+h.at(-1).mistakes+' differences after '+(h.length-1)+' sweeps. Initial distances to stored patterns: '+memory.initialDistances.join(', '))
  set('mem-steps',h.map((s,k)=>`Sweep ${k} · E = ${s.energy} · ${s.changes} flips · ${s.mistakes} different`).join('\n'))
@@ -210,13 +255,14 @@ function runCut(){
  const start=performance.now(),g=graphData=M.cut({n:n('cut-n'),shape:el('cut-shape').value,trials:n('cut-trials'),seed:n('cut-seed')>>>0})
  const best=Math.max(...g.results.map(t=>t.harmonic)),miss=g.results.filter(t=>t.gap>0).length
  g.elapsedMs=performance.now()-start
- set('cut-result',`Exact ${g.optimum.best} from ${g.optimum.count.toLocaleString()} partitions · best phase ${best} · gap ${g.optimum.best-best} · ${miss}/${g.trials} phase trials missed · ${g.elapsedMs.toFixed(1)} ms total`)
+ set('cut-result',`Exact ${g.optimum.best} from ${g.optimum.count.toLocaleString()} partitions · best phase ${best} · gap ${g.optimum.best-best} · ${miss}/${g.trials} phase trials missed · seed ${g.seed} · ${g.elapsedMs.toFixed(1)} ms total`)
  el('cut-pick').innerHTML=options(g.results.map((s,i)=>[i,s.trial]),g.results.findIndex(s=>s.harmonic===best))
  el('cut-table').innerHTML=g.results.map(t=>'<tr>'+[t.trial,t.random,t.greedy,t.harmonic,t.gap].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
  set('cut-edges','D = '+g.D+' · links with weights '+g.edges.map(([i,j,w])=>(i+1)+'–'+(j+1)+' ('+w+')').join(', '));graphView()
 }
 on('cut-pick',graphView,'change');on('cut-method',graphView,'change');on('cut-run',runCut);on('cut-save',()=>save('graph',graphData))
 watch('cut-seed cut-shape cut-n cut-trials',runCut);runCut()
+
 
 
 // The register is read locally, without creating a second copy of the findings.
@@ -226,10 +272,14 @@ discovery.innerHTML=`<h3>Research discovery register</h3><p>Follow a claim from 
 <div class="action-row">${btn('finding-run','Open demonstration')}${btn('finding-save','Save finding')}${btn('run-audit','Run full census')}</div>
 <div id="audit-summary" role="status"></div><div class="action-row">${btn('audit-save','Save my results')}<a href="research/verification.json" download>Reference run</a><a href="research/genesis-register.json" download>Full register</a></div>`
 el('audit-save').disabled=true
+const permalink=document.createElement('a')
+permalink.textContent='Link to this finding'
+el('finding-save').after(permalink)
 let entries=[],auditData,currentEntry
 function finding(){
  const e=currentEntry=entries.find(k=>k.id===el('finding-list').value)
  el('finding-run').disabled=el('finding-save').disabled=!e
+ permalink.hidden=!e;if(e)permalink.href='?finding='+e.id+'#harmonic-mathematics'
  const host=el('finding-body');host.replaceChildren()
  if(!e){host.textContent='No results. Clear the search to see all findings.';return}
  for(const [label,key] of [['Evidence','evidence'],['What it says','explanation'],['Definition','definition'],['Why it works','derivation'],['Repeat it','reproduce'],['Counterexample','control'],['Use and limits','implications'],['Source','source']]){
@@ -246,7 +296,10 @@ function populate(id){
 }
 on('finding-search',populate,'input');on('finding-list',finding,'change')
 on('finding-save',()=>save(currentEntry.id,currentEntry))
-on('finding-run',()=>{const id=currentEntry.demo;if(list.some(([k])=>k===id))pane(id,true);else location.hash=id})
+on('finding-run',()=>{const id=currentEntry.demo;
+ if(currentEntry.id==='G04')el('from-yehi').click()
+ if(currentEntry.id==='G20'){el('hm-noise').value=.3;el('hm-samples').value=25;el('sample-window').value=1;recover()}
+ if(list.some(([k])=>k===id))pane(id,true);else location.hash=id})
 on('run-audit',()=>{
  set('audit-summary','Checking every root and the sampling grid…')
  el('run-audit').disabled=true
@@ -259,7 +312,9 @@ on('run-audit',()=>{
  },30)
 })
 on('audit-save',()=>save('census',auditData))
-let wanted='G04'
+const queryFinding=new URLSearchParams(location.search).get('finding')
+let wanted=/^G(0[1-9]|1[0-9]|2[0-2])$/.test(queryFinding)?queryFinding:'G04'
+if(queryFinding===wanted&&location.hash==='#harmonic-mathematics')pane('findings')
 function openFinding(id){wanted=id;el('finding-search').value='';if(entries.length)populate(id);openStudy('findings')}
 fetch('./research/genesis-register.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{entries=data.entries;populate(wanted)}).catch(()=>{set('finding-body','Open via the installed site or the offline local server to search the register. The JSON download also works directly.')})
 el('research').querySelector('h2').insertAdjacentHTML('afterend',`<div class="research-links"><p><strong>Follow a finding</strong> · 22 entries with evidence, limits and repeatable checks.</p><div class="tabs">${[['G04','3 · 5 · 8'],['G10','Erasure'],['G14','Hexagons'],['G17','Identification'],['G19','Synchrony'],['G21','Recall'],['G22','Optimization']].map(([id,label])=>btn('link-'+id,label)).join('')}</div><a href="research/sound-of-creation-original-sources.zip" download>Four original sources (ZIP)</a> · <a href="research/source-manifest.json">Fingerprints</a> · <a href="research/verification.json" download>Reference results</a></div>`)
@@ -293,10 +348,10 @@ function selectCard(i){
  active=i;hush()
  Array.from(deck.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  const [he,trans,name,q]=notes[i]
- el('front-detail').innerHTML=`<div><small>Genesis 1:${refs[i]} · ${assignments[i]}</small><strong><bdi dir="rtl" lang="he">${he}</bdi> ${trans} · ${name}</strong></div><p>${q}</p>`
+ el('front-detail').innerHTML=`<div><small><a href="https://www.sefaria.org/Genesis.1.${refs[i].replace('–','-')}">Genesis 1:${refs[i]}</a> · ${assignments[i]}</small><strong><bdi dir="rtl" lang="he">${he}</bdi> ${trans} · ${name}</strong></div><p>${q}</p>`
 }
 selectCard(active)
-on('front-play',()=>{if(player){hush();return}const k=active+1;hear(t=>Math.sin(t*k),108);set('front-play','Stop '+k*108+' Hz')})
+on('front-play',()=>{if(el('front-play').hasAttribute('data-playing')){hush();return}const k=active+1;hear(t=>Math.sin(t*k),108);el('front-play').setAttribute('data-playing','');set('front-play','Stop '+k*108+' Hz')})
 on('front-mix',()=>{hush();el('base').value=108;el('base').dispatchEvent(new Event('change'));a.fill(0);a[active]=1;mode='sine';controls();location.hash='sound'})
 on('front-evidence',()=>openFinding('G04'))
 on('front-sequence',()=>{el('seq-p').value=active+1;el('hm-base').value=108;el('hm-base').dispatchEvent(new Event('change'));recover();openStudy('sequence')})
@@ -353,14 +408,54 @@ const originalDraw=rootdraw
 rootdraw=function(){
  originalDraw()
  const i=n('root')
+ redraw()
  constellation(el('plane-view'),i,true)
  set('plane-readout','Root '+(i+1)+' · ring '+(plane.index[i]+1)+' of 8 · '+plane.points[i].map(x=>x.toFixed(4)).join(', '))
 }
-rootdraw();redraw();on('front-all',redraw,'change')
+rootdraw();on('front-all',redraw,'change')
 on('plane-step',()=>chooseRoot(indexed.get(M.rotate(roots[n('root')]).join())))
 on('plane-atlas',()=>{el('atlas-root').value=n('root');el('atlas-root').dispatchEvent(new Event('change'));location.hash='atlas'})
 on('plane-tone',()=>{el('encode').click();location.hash='sound'})
 el('root').onchange=rootdraw
+
+
+// Distinguish a projection collision from the lossless embedding.
+const compare=document.createElement('div')
+compare.className='eo-card'
+compare.innerHTML=`<h3>Two roots in the same place</h3>
+<p>A drawing only shows two numbers at a time. The gold and dashed curves use all eight coordinates. Listen for a change in tone color while the first two coordinates stay fixed.</p>
+${live('shadow-info')}${chart('shadow-plot','Two roots sharing their first two coordinates, encoded as different waveforms')}
+<div class="action-row">${btn('shadow-a','Hear A')}${btn('shadow-b','Hear B')}${btn('shadow-stop','Stop')}${btn('shadow-next','Another pair')}${btn('shadow-triplets','Recover B')}</div>
+<p class="caption">One 108 Hz period in milliseconds. Gold shows A and the dashed curve shows B. Playback applies the same gain to both. Recover B takes its four triples to the erasure experiment.</p>
+<details><summary>Follow the eight numbers into twelve</summary><pre id="shadow-data"></pre>
+<p>The first and second columns of the pair map are (√(2/3), −1/√6, −1/√6) and (0, 1/√2, −1/√2). Each has squared length 1. Their dot product is 0 and each column sums to zero. Four copies preserve every inner product, so two different inputs remain different.</p><p>For a triple (a,b,c), u = √(3/2)a and v = (b−c)/√2. If c alone is missing, use c = −a−b first. If b and c are both unknown, the sum alone leaves v free. Redundancy has a precise limit.</p></details>`
+el('geometry').querySelector('.eo-grid').after(compare)
+const pairs=[]
+roots.forEach((r,i)=>{
+ const j=roots.findIndex((s,j)=>j>i&&r[0]===s[0]&&r[1]===s[1])
+ if(j!==-1)pairs.push([i,j])
+})
+let pair=[4,12],idx=0
+function listenCurve(i){
+ const coeff=M.encode(roots[i])
+ return t=>coeff.reduce((s,c,k)=>s+c*Math.sin((k+1)*t),0)
+}
+function shadows(){
+ const lines=pair.map(i=>{const y=listenCurve(i);return arr(481,j=>y(T*j/480))})
+ const scale=Math.max(...lines.flat().map(Math.abs))
+ axes('shadow-plot',lines,-scale,scale,'9.26','Time (ms)')
+ const [u,v]=pair.map(i=>roots[i])
+ const distance=Math.hypot(...u.map((x,i)=>x-v[i]))
+ set('shadow-info',`A · root ${pair[0]+1} and B · root ${pair[1]+1} both project to (${u.slice(0,2).join(', ')}). Their distance in 8D is ${distance.toFixed(4)}. In this plot of two coordinates it is zero.`)
+ set('shadow-data',pair.map((i,k)=>{
+  const a=M.encode(roots[i])
+  return (k?'B':'A')+' · ('+roots[i].join(', ')+')\n'+arr(4,j=>a.slice(3*j,3*j+3).map(c=>c.toFixed(4)).join('   ')).join('\n')
+ }).join('\n\n'))
+}
+on('shadow-next',()=>{hush();pair=pairs[idx++%pairs.length];shadows()})
+on('shadow-triplets',()=>{hush();chooseRoot(pair[1]);el('rc-load').click();location.hash='recovery'})
+for(const [j,id] of ['shadow-a','shadow-b'].entries())on(id,()=>{const curve=listenCurve(pair[j]);hear(t=>curve(t)/3,108)})
+on('shadow-stop',hush);shadows()
 
 
 // Keep the original twenty destinations, saved journal, bookmark and pathway controls.
@@ -369,6 +464,8 @@ const titles=['Scripture','Language library','Language Nexus','E8 observatory','
 const journal=el('journal')
 chapters.forEach((section,i)=>{
  const title=section.querySelector('h2')
+ const label=section.querySelector(':scope > small')
+ if(label)label.textContent=String(i+1).padStart(2,'0')+' / '+label.textContent.split('/').at(-1).trim()
  title.tabIndex=-1
  const links=document.createElement('div');links.className='steps'
  const next=chapters[(i+1)%20]
@@ -385,7 +482,8 @@ function layout(){
 const toc=el('contents')
 document.querySelector('header nav').addEventListener('click',()=>toc.open=false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toc.open=false})
-picker.addEventListener('change',layout)
+bar.querySelector('small').setAttribute('role','status')
+picker.addEventListener('change',()=>{layout();if(!picker.value)grid.scrollIntoView()})
 bar.addEventListener('click',layout)
 el('path-buttons').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
@@ -399,7 +497,7 @@ function route(){
  }
  if(!target||s||target==='paths'||target==='top')for(const x of el('path-buttons').children)x.removeAttribute('aria-pressed')
  layout()
- if(s){s.scrollIntoView();s.querySelector('h2').focus({preventScroll:true})}
+ if(s){set('path-description','');chapters.forEach(c=>delete c.dataset.step);s.scrollIntoView();s.querySelector('h2').focus({preventScroll:true})}
  if(target==='paths'||target==='top')el(target).scrollIntoView()
 }
 window.addEventListener('hashchange',route);route()
@@ -423,7 +521,7 @@ el('scripture').querySelector('[data-sc-panel="reading"]').insertAdjacentHTML('b
 <div class="script-strips">${[['יְהִ֣י','3','Munah','light'],['יְהִ֥י','6','Merkha','expanse'],['יְהִ֤י','14','Mahapakh','lights']].map(([w,v,a,b])=>`<div><bdi lang="he">${w}</bdi><a href="https://www.sefaria.org/Genesis.1.${v}">1:${v} · ${b}</a><small>${a}</small></div>`).join('')}</div>
 <p>Yehi is a reading aid. The marks guide phrasing and chant within a tradition. They supply no absolute pitch. In the <a href="https://www.die-bibel.de/en/bible/LXX%2CVUL/GEN.1">Greek translation</a>, Γενηθήτω becomes plural Γενηθήτωσαν in verse 14. Compare the same Hebrew verb with the request for darkness in <a href="https://www.sefaria.org/Job.3.4">Job 3:4</a>.</p>
 ${btn('from-yehi','Test H3, H5 and H8')}</details>`)
-on('from-yehi',()=>{el('seq-p').value=3;el('seq-q').value=5;el('seq-mode').value='product';el('hm-base').value=108;sequence();recover();openStudy('sequence')})
+on('from-yehi',()=>{el('seq-p').value=3;el('seq-q').value=5;el('seq-mode').value='product';el('hm-base').value=108;el('hm-base').dispatchEvent(new Event('change'));recover();openStudy('sequence')})
 // A reading aid connects the selected original word to its passage and the other studies.
 const gloss=[
  ['Genesis 1:3','Yehi expresses a command or wish. Compare the result reported by vayehi.','Genesis.1.3'],
@@ -447,5 +545,9 @@ if(selectedWord)selectWord(selectedWord)
 el('library').querySelector('h2').insertAdjacentHTML('afterend','<p class="caption">Search the original spelling or a reading aid without accents. Transliteration helps identify letters. It cannot recover a historic speaker’s pitch.</p>')
 for(const node of document.querySelectorAll('canvas:not([aria-label])'))node.setAttribute('aria-label',node.closest('section')?.querySelector('h2')?.textContent||'Sound diagram')
 for(const c of document.querySelectorAll('button:not([type])'))c.type='button'
+for(const c of document.querySelectorAll('canvas'))c.setAttribute('role','img')
+const liveInstall=el('install-genesis-status').cloneNode(false)
+liveInstall.id='of-install-status'
+el('of-install').after(liveInstall)
+new MutationObserver(()=>{liveInstall.textContent=el('install-genesis-status').textContent}).observe(el('install-genesis-status'),{childList:true,subtree:true})
 })()
-

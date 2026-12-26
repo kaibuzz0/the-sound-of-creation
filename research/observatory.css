@@ -244,3 +244,24 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.85rem}
  button,.cta,.mast a{transition:color .16s,background-color .16s,border-color .16s}
 }
 
+
+.cut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,109px),1fr));gap:7px}
+.cut-grid label{margin:0;display:block;font-size:.88rem}
+.cut-grid select{display:block;width:100%}
+.tuning{color:var(--soft);font-size:.9rem}
+#study-grid #harmonic-mathematics .hm-card{padding:clamp(10px,3cqi,28px);background:#0a212b;border-color:var(--line)}
+#study-grid section :is(.hs-card,.rc-card,.ph-card,.sp-card,.ci-card,.of-card,.el-card,.ea-card){
+ border-color:var(--line);background:#0a212b
+}
+#study-grid section>.steps a:focus-visible{outline-offset:0}
+#study-grid section :is(button[aria-pressed=true],button[aria-pressed=true]:hover){color:#0b232d;background:#edc888;border-color:#edc888}
+#study-grid .bits button.lit[aria-pressed=true]{background:#81daca;color:#123039;border-color:#81daca}
+.bits .lit:after{content:"";width:7px;height:7px;background:#143c42;border-radius:50%}
+.bits button.lit{display:grid;place-items:center}
+#study-grid .sc-hebrew[lang=he]{line-height:1.8}
+#study-grid .steps a:hover,#front-detail a:hover{text-decoration:underline}
+@media(min-width:721px){
+ #study-grid.guided #scripture,#study-grid.guided #geometry,#study-grid.guided #prayer{grid-column:1/-1}
+ #study-grid.guided #harmonic-mathematics+#sound,#study-grid.guided #collision-lab{grid-column:1/-1}
+}
+

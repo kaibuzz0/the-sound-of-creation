@@ -30,3 +30,28 @@ for(let i=0;i<240;i++){
 console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
 
 require('./models.cjs')
+
+const {execFileSync}=require('node:child_process')
+const {createHash}=require('node:crypto')
+const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest'))
+assert.equal(manifest.start_url,'./')
+const chapters=[...s.matchAll(/<section id="([^"]+)"/g)].map(t=>t[1]).sort()
+assert.deepEqual(chapters,'scripture library language-nexus geometry atlas command-lab hex-lab prediction harmonic-mathematics sound phase-lab audio-export recovery collision-lab ear-lab voice-lab geometry-studio prayer research offline'.split(' ').sort())
+const sw=fs.readFileSync('sw.js','utf8')
+const paths=JSON.parse(sw.match(/const assets=(\[[\s\S]+?\]);/)[1])
+const version=sw.match(/const CACHE='([^']+)'/)[1]
+assert.deepEqual(JSON.parse(s.match(/paths=(\[.*?\]);const version/)[1]),paths)
+assert.ok(s.includes("version='"+version+"'"))
+const research=fs.readdirSync('research',{recursive:true}).filter(f=>fs.statSync('research/'+f).isFile())
+assert.deepEqual(paths.slice().sort(),['./','./index.html','./manifest.webmanifest','./icon.svg',...research.map(f=>'./research/'+f)].sort())
+for(const name of paths.slice(1))assert.ok(fs.statSync(name).size>0,name)
+for(const file of ['research/models.js','research/field.js'])new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})
+const assets=fs.readFileSync('research/observatory.css','utf8')
+for(const m of assets.matchAll(/url\(([^)]+)\)/g))assert.ok(paths.includes('./research/'+m[1]),m[1])
+for(const r of require('../research/genesis-register.json').entries)assert.ok(chapters.includes(r.demo)||['sampling','sequence','sync','memory','cut'].includes(r.demo),r.id)
+const meta=require('../research/source-manifest.json'),archive=fs.readFileSync('research/'+meta.archive)
+assert.equal(archive.length,meta.archiveBytes)
+assert.equal(createHash('sha256').update(archive).digest('hex'),meta.archiveSHA256)
+execFileSync('python3',['research/verify-sources.py'],{stdio:'inherit'})
+console.log('PASS',chapters.length,'chapters, manifest, edition cache and',paths.length,'offline resources')
+

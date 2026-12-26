@@ -84,3 +84,20 @@ else {
 }
 console.log('PASS geometry, 108 quadrature cases, 78 products, seeded noise, balanced phases, recall, spurious attractor, finite difference gradients and exact cuts')
 
+
+// Combinatorics of the AFTER-OBSERVATION sensitivity check in the report, page 13.
+assert.deepEqual(M.grouping(),{total:40959555,hits:8492928,triples:220,sums:30})
+assert.deepEqual(M.groupAt([1,2,3,5,8,10,13,19,23,25,27]),[3,5,8])
+assert.deepEqual(M.groupAt([1,2,3,5,8,10,14,19,23,25,27]),[3,5,7])
+for(const n of [25,96,192])assert.ok(M.gram(n)<1e-12)
+assert.ok(M.gram(24)>.99)
+assert.deepEqual(X[4].slice(0,2),X[12].slice(0,2))
+assert.notDeepEqual(Y[4],Y[12])
+assert.equal(a.subsets.filter(k=>[3,5,8].every(v=>k.includes(v))).length,2)
+for(let i=0;i<240;i++){
+ const j=X.findIndex(y=>y.join()===M.rotate(X[i]).join())
+ const [u,v]=p.points[i], [w,z]=p.points[j]
+ assert.ok(Math.abs((u*w+v*z)/(u*u+v*v)-Math.cos(Math.PI/15))<1e-10)
+}
+console.log('PASS grouping sensitivity, Gram identity, projection collision and 12-degree Coxeter rotation')
+
