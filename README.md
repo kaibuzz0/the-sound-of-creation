@@ -15,11 +15,20 @@
 
 The pitch assignments are modern prompts for study. Textual evidence, mathematical identities, measurements from a simulation and devotional interpretation answer different questions. A chant recording would document a particular performance. These files cannot recover an ancient speaker’s voice.
 
+## From a reading to a sound
+
+[Start on word 3, *yehi*](https://kaibuzz0.github.io/the-sound-of-creation/?word=yehi#scripture). KAI’s *Genesis Chapter 1 Decoded*, p. 8, gives a devotional sequence for each word. The eight cue names follow §19 of the project brief in the four-source archive. The separate study notes are credited here and are outside that archive. Read the [verse](https://www.sefaria.org/Genesis.1.3) alongside the [NET translation notes](https://classic.net.bible.org/passage.php?mode=print&passage=Gen+1%3A1-3).
+
+1. Compare **Hear in order** with **Hear together**. Reverse RI and VO. The first sound changes. The second counts occurrences in the fixed coordinate order NA, HA, GE, OR, RI, VO, EL, AM. Both orders give the same two nonzero coordinates, so encoding the counts loses the order.
+2. Open **Follow the numbers**. The two 1s for *yehi* match catalogue root 92. Every pair of distinct cues gives a root. Over all 64 ordered pairs there are 28 such vectors and eight more with a single 2. **Save trial JSON** includes all 64 results.
+3. Hide any signed amplitude. Recover it from the two others in the same triple, then invert the four blocks to recover the eight counts. This works even for the words whose counts fall outside E8. The count rule is a new exercise. The twelve-channel verse chart is a separate mnemonic.
+4. Compare [light in the command](https://kaibuzz0.github.io/the-sound-of-creation/?word=or-command#scripture) with [light in the report](https://kaibuzz0.github.io/the-sound-of-creation/?word=or-result#scripture). The two contexts give the same synthesized sound. The verb supplies information that a single isolated cue lacks.
+
 ## Repeat the comparison
 
 1. From the language library, select a word and choose **Compare readings of this word**. The two prompts are labels only. Until you select a file, the synthetic examples contain tones without any speech.
 2. With permission, record two readings on your device. Open **Compare my recordings** and choose the two files. Use **Follow each pitch** and choose frames in the same steady vowel. Then change the reference while leaving the frame positions untouched.
-3. Inspect the amplitudes and reconstruction errors. For a control, repeat with another word while keeping the speaker, pitch and microphone as similar as possible. A different pitch in two readings is consistent with the same word.
+3. Inspect the amplitudes and reconstruction errors. Open **Compare three readings** in follow mode and pin B. Leave A unchanged and replace B with another word while keeping the speaker, pitch and microphone as similar as possible. The two distances compare the proportions of the twelve fitted amplitudes against the same frame A. This small comparison cannot establish a signature for a language.
 4. Export the selected fits as JSON or the pitch tracks as CSV. To keep a note, choose **Add to journal**, open the journal and choose **Save locally**. Clearing clips discards the in-memory samples. Exports and saved notes remain under your control.
 
 The 50 ms model fits 12 sine/cosine pairs and an offset by QR least squares. Estimated pitch and a chosen fixed base answer different questions. A small residual only describes the selected window. Short recordings, speech transitions, background tones and octave errors can change the result. The files are decoded locally before analysis of the first 15 seconds. Prefer short mono PCM WAV files. Recording names and audio are excluded from exports.
@@ -44,6 +53,7 @@ This is a static site with no runtime package installs. All media synthesis runs
 | [research/field.js](research/field.js) | Soundboard, comparison views, finding links, controls, plots and export |
 | [research/models.js](research/models.js) | Shared browser and Node equations, enumerators and seeded simulations |
 | [research/observatory.css](research/observatory.css) and [assets](research/assets) | Responsive layout, local fonts, license, mark and reduced motion |
+| [Word study](research/word-study.js) | Genesis 1:3 cue assignments, temporal and combined synthesis, pair enumeration and channel erasure |
 | [Voice analysis](research/voice.js) and [controls](research/voice-lab.js) | Local pitch and harmonic measurements, synthetic controls, playback and exports |
 | [Register](research/genesis-register.json) and [run record](research/verification.json) | G01–G22, historical statements, provenance and fresh computations |
 | [Source manifest](research/source-manifest.json) | Names, sizes and SHA-256 fingerprints for the four [originals](research/sound-of-creation-original-sources.zip) |
@@ -59,6 +69,7 @@ Use Node 22 or later and Python 3. Run from the repository root. The browser har
 node tests/site-check.cjs
 # Optional focused run of the voice calibration checks
 node tests/voice.cjs
+node tests/word-study.cjs
 python3 tests/portable-check.py
 npm install --no-save playwright
 npx playwright install --with-deps chromium
