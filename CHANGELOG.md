@@ -1,5 +1,12 @@
 # Release notes
 
+## Voice comparison · 2026-12-27
+
+- Linked the Genesis reading of *yehi* and all 28 library prompts to the existing voice chapter. Compare two selected frames on a shared scale with a pitch estimate per clip or fixed 100, 108 and 216 Hz references.
+- Added fitted playback, individual partials, reconstruction error, JSON measurements and journal notes. Preserved pitch CSV and the changing-pitch example. Each new playback stops any previous laboratory sound.
+- Added a control with H5 omitted, tests of 600 generated frames and independent WAV fixtures. Checked short lags to reject strong high tones such as 440 Hz that previously appeared at half their frequency. Other octave errors remain possible.
+- The v7 service worker includes the two local voice modules. The portable edition includes 27 files. Deployment checks compare the modules and styles with the release.
+
 ## Observatory edition · 2026-12-26
 
 [Pull request 2](https://github.com/kaibuzz0/the-sound-of-creation/pull/2) builds on [c4a6af9](https://github.com/kaibuzz0/the-sound-of-creation/commit/c4a6af9e17bb259b23d4405e3ef9ff8926647dda).
