@@ -305,7 +305,14 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.85rem}
  background:linear-gradient(#22414a 1px,transparent 1px) top/100% 25%}
 #vc-bars i{width:30%;border-radius:2px 2px 0 0;background:var(--accent)}
 #vc-bars i+i{background:repeating-linear-gradient(-45deg,var(--gold),var(--gold) 3px,#8f6835 3px,#8f6835 5px)}
-#vc-inspect{font: .93rem/1.7 var(--mono);color:var(--ink);border-left:2px solid var(--gold);padding-left:14px;white-space:pre-wrap}
+#vc-inspect{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px;font: .9rem/1.7 var(--mono);color:var(--ink);border-left:2px solid var(--gold);padding-left:12px;margin:14px 0}
+#vc-inspect strong{color:var(--gold)}
+#vc-switch{margin:0 0 14px}
+#vc-change{margin-top:0}
+@container(max-width:410px){
+ #vc-inspect{font-size:.82rem}
+ #vc-inspect strong{width:100%}
+}
 #vc-playback,#vc-export-status{color:var(--accent)}
 #vc-solo{max-width:100%}
 @container(max-width:700px){

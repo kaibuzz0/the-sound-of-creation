@@ -30,6 +30,18 @@ module.exports = async function voice(page,viewport,{route,click,txt,choose,down
   assert.equal(await controls.count(),12)
   assert.match(await txt('#vc-inspect'),/H3.*324\.0 Hz.*432\.0 Hz/)
   assert.ok(await $('#vc-stop').isDisabled())
+  await page.waitForFunction(()=>{
+    const c=document.querySelector('#voice-chart')
+    return c.clientHeight>=210 && c.width>=c.clientWidth
+  })
+  const labelPx=await $('#voice-chart').evaluate(c=>parseFloat(c.getContext('2d').font))
+  assert.ok(labelPx>=13,'Pitch labels need readable type at '+viewport.width)
+  await click('#vc-switch')
+  assert.equal(await $('#vc-base').inputValue(),'108')
+  assert.match(await txt('#vc-change'),/H4.*88\.7%/)
+  await click('#vc-switch')
+  assert.equal(await $('#vc-base').inputValue(),'follow')
+  assert.equal(await controls.nth(2).getAttribute('aria-pressed'),'true')
   if (process.env.GITHUB_ACTIONS && [360,1280].includes(viewport.width)) {
     await $('#voice-lab').screenshot({path:'voice-check/'+viewport.width+'.png'})
   }

@@ -151,7 +151,7 @@ const idx=new Map(roots.map((x,i)=>[key(x),i])),origin=[1,0,1,0,0,0,0,0],history
     </div>
    </div>
    <p class="caption">First channel, first 15 seconds, up to 12 MB per file. Processing stays on this device. Choosing a control above replaces the clips. Clearing removes the session data. Your own downloads and journal entries remain.</p>
-   <button id="vc-clear">Clear all recordings</button> <a href="#library">Open word library</a>
+   <div class="action-row"><button id="vc-clear">Clear all recordings</button><a href="#library">Open word library</a></div>
   </details>
   <div class="rack">
    <label>Frequency reference
@@ -171,7 +171,9 @@ const idx=new Map(roots.map((x,i)=>[key(x),i])),origin=[1,0,1,0,0,0,0,0],history
   </div>
   <div id="vc-bars" role="group" aria-label="Select a harmonic. Each pair shows A and B on one amplitude scale."></div>
   <p class="caption" id="vc-scale"></p>
-  <p id="vc-inspect" role="status"></p>
+  <div id="vc-inspect" role="status"></div>
+  <button id="vc-switch">Find 432 Hz on the 108 Hz grid</button>
+  <p id="vc-change" role="status"></p>
   <div class="action-row">
    <label>Listen to <select id="vc-solo"><option value="all">Rebuilt frame</option><option value="one">Selected harmonic</option></select></label>
    <button id="vc-play-a">Hear A</button><button id="vc-play-b">Hear B</button><button id="vc-stop">Stop</button>

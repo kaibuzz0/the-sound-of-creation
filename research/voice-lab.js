@@ -171,7 +171,22 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
       button.setAttribute('aria-pressed',String(channel===i+1))
       button.title = names.join(' · ')
     })
-    show('vc-inspect',summary.length ? 'H'+channel+'   /   '+summary.join('   /   ') : 'No frames selected.')
+    const detail = el('vc-inspect')
+    detail.replaceChildren()
+    if (summary.length) {
+      const label = document.createElement('strong')
+      label.textContent = 'H'+channel
+      detail.append(label)
+      for (const text of summary) {
+        const row = document.createElement('span')
+        row.textContent = text
+        detail.append(row)
+      }
+    } else detail.textContent = 'No frames selected.'
+    el('vc-switch').hidden = kind !== 'pair'
+    show('vc-switch',basis.value==='108' && channel===4 ? 'Follow H3 again' : 'Find 432 Hz on the 108 Hz grid')
+    show('vc-change',kind==='pair' && basis.value==='108' && channel===4 && models[1] ?
+      'B still has a component near 432 Hz. Now it falls at H4. The fixed grid misses much of B, with '+percent(models[1].error)+' relative error.' : '')
     show('vc-scale',(scale ? 'Full height = '+scale.toFixed(4)+' digital amplitude. ' : 'No measurable components. ')+
       (basis.value==='follow' ? 'Each frame uses its own estimated pitch.' : 'Both use multiples of '+basis.value+' Hz. Read the errors above.'))
     if (solo.value === 'one' && models.some(m=>m && m.bins[channel-1].amplitude < .0001)) {
@@ -181,29 +196,42 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
   }
 
   function plot() {
-    const canvas = el('voice-chart'), g = canvas.getContext('2d')
+    const canvas = el('voice-chart')
+    const width = canvas.clientWidth
+    if (!width) return
+    // Keep axes in readable CSS pixels when a chapter changes columns or becomes visible.
+    const height = Math.max(214, Math.round(width*.37))
+    const ratio = Math.min(2, window.devicePixelRatio || 1)
+    const left = 40, right = width-16, top = 30, bottom = height-39
+    canvas.width = Math.round(width*ratio)
+    canvas.height = Math.round(height*ratio)
+    const g = canvas.getContext('2d')
+    g.scale(ratio,ratio)
     const rel = el('voice-mode').value === 'relative', norm = el('vc-axis').value === 'normalized'
     const end = Math.max(.05,...clips.map(c=>c ? c.samples.length/V.rate : 0))
     const lo = rel ? -32 : 70, hi = rel ? 32 : 400
-    const y = v => 30+(hi-v)/(hi-lo)*205
-    g.clearRect(0,0,760,286)
-    g.font = '18px monospace'
+    const y = v => top+(hi-v)/(hi-lo)*(bottom-top)
+    g.font = (width<460 ? '13px' : '16px')+' monospace'
     g.fillStyle = '#bbd6d9'
     for (const v of rel ? [-32,-16,0,16,32] : [70,150,230,310,400]) {
-      g.fillText(v,7,y(v)+5)
-      g.fillStyle = '#294c56';g.fillRect(57,y(v),673,1);g.fillStyle = '#bbd6d9'
+      g.fillText(v,5,y(v)+4)
+      g.fillStyle = '#294c56';g.fillRect(left,y(v),right-left,1);g.fillStyle = '#bbd6d9'
     }
-    g.fillText(rel ? 'semitones' : 'Hz',59,19)
-    g.fillText('0',56,268)
-    g.textAlign = 'center';g.fillText(norm ? 'normalized duration' : 'elapsed seconds',389,268)
-    g.textAlign = 'right';g.fillText(norm ? '100%' : end.toFixed(3),730,268);g.textAlign = 'left'
+    g.fillText(rel ? 'semitones' : 'Hz',left,18)
+    g.fillText('0',left,height-12)
+    const axis = width<410 ? (norm?'duration':'seconds') : (norm?'normalized duration':'elapsed seconds')
+    g.textAlign = 'center'
+    g.fillText(axis,(left+right)/2-10,height-12)
+    g.textAlign = 'right'
+    g.fillText(norm ? '100%' : end.toFixed(3),right,height-12)
+    g.textAlign = 'left'
     clips.forEach((clip,k)=>{
       if (!clip?.count) return
       const {pitches,median,current} = clip
-      const x = i => 57+673*(norm ? (pitches.length>1 ? i/(pitches.length-1) : .5) : V.time(i)/end)
+      const x = i => left+(right-left)*(norm ? (pitches.length>1 ? i/(pitches.length-1) : .5) : V.time(i)/end)
       const value = v => y(rel ? pitchOffset(v,median) : v)
       g.strokeStyle = g.fillStyle = k ? '#ebc384' : '#80dac7'
-      g.setLineDash(k ? [10,6] : []);g.lineWidth = 3;g.beginPath()
+      g.setLineDash(k ? [8,5] : []);g.lineWidth = width<460 ? 2 : 3;g.beginPath()
       pitches.forEach((v,i)=>{
         if (v === null) return
         if (pitches[i-1] == null) {
@@ -302,6 +330,25 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
   }
   el('lib-voice').onclick = () => fromWord(selected())
   el('vc-yehi').onclick = () => fromWord(words[0])
+  el('vc-switch').onclick = () => {
+    const follow = basis.value==='108' && channel===4
+    basis.value = follow ? 'follow' : '108'
+    channel = follow ? 3 : 4
+    basis.dispatchEvent(new Event('change'))
+  }
+  if ('ResizeObserver' in window) {
+    // Observe the card rather than its canvas. Drawing changes intrinsic canvas height.
+    let lastWidth = 0
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === lastWidth) return
+      lastWidth = entry.contentRect.width
+      plot()
+    })
+    observer.observe(el('voice-chart').parentElement)
+  } else {
+    window.addEventListener('resize',plot)
+    window.addEventListener('hashchange',plot)
+  }
   el('vc-stop').disabled = true
   el('vc-stop').onclick = stopSound
   basis.onchange = () => { analyze(0); analyze(1); compare() }
