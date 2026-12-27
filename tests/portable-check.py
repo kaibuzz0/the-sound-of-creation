@@ -14,9 +14,10 @@ if options.write and (options.download or options.stage):
     parser.error("--write only builds from the current working tree")
 core = ["index.html", "icon.svg", "manifest.webmanifest", "sw.js"]
 files = core + sorted(p.relative_to(root).as_posix() for p in (root / "research").rglob("*") if p.is_file())
-# Take the startup text from the production workflow.
-workflow = (root / ".github/workflows/pages.yml").read_text(encoding="utf8")
-start = next(line.split("'")[3] for line in workflow.splitlines() if "printf " in line and "START.txt" in line)
+# The portable edition is built here and checked into the repository for both publishers.
+start = ("Extract all files. Open a terminal in this folder and run "
+         "python -m http.server 8080 --bind 127.0.0.1, then open "
+         "http://127.0.0.1:8080/ in your browser. No internet required.")
 expected = {name: (root / name).read_bytes() for name in files}
 expected["START.txt"] = (start + "\n").encode()
 if options.download:

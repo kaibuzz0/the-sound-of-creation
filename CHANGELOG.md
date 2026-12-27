@@ -15,6 +15,8 @@
 
 Two successful Pages jobs published different file sets after the first merge. The built-in branch publisher finished last without the portable file. The repository now includes the verified ZIP from the custom build. The static check compares all 25 files with the working tree so either publishing route supplies a current download.
 
+The release workflow now respects the configured publisher, names each package by run and attempt, and separates deployment retries from package creation. It checks the public files and ZIP after publication.
+
 ### Reading the results
 
 [Reference run](research/verification.json) · [Register](research/genesis-register.json) · [Source manifest](research/source-manifest.json)
