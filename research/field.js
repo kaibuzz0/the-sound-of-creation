@@ -573,7 +573,9 @@ selectWord=function(w){
  }
 }
 if(selectedWord)selectWord(selectedWord)
-initVoiceLab(GenesisVoice,{words,selected:()=>selectedWord,hear,hush,save})
+const compareVoice=initVoiceLab(GenesisVoice,{words,selected:()=>selectedWord,hear,hush,save})
+initWordStudy(GenesisReading,{encode:M.encode,index:indexed,hear,hush,save,compareVoice,
+ openRoot:i=>{chooseRoot(i);location.hash='geometry'}})
 el('library').querySelector('h2').insertAdjacentHTML('afterend','<p class="caption">Search the original spelling or a reading aid without accents. Transliteration helps identify letters. It cannot recover a historic speaker’s pitch.</p>')
 for(const node of document.querySelectorAll('canvas:not([aria-label])'))node.setAttribute('aria-label',node.closest('section')?.querySelector('h2')?.textContent||'Sound diagram')
 for(const c of document.querySelectorAll('button:not([type])'))c.type='button'

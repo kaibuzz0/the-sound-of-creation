@@ -66,3 +66,25 @@ for(const kind of ['pair','missing','contour'])for(const side of [0,1]){
   }
 }
 console.log('PASS voice analysis, 600 synthetic frames, joint phase recovery, H5 omission, changed reference, silence, noise and out-of-range examples')
+
+// Comparing proportion profiles factors out gain and phase. No distance is defined for silence.
+{
+ const amplitudes = a=>V.profile({bins:a.map(amplitude=>({amplitude}))})
+ const a = amplitudes([3,4])
+ assert.deepEqual(a,[.6,.8])
+ assert.equal(V.distance(a,amplitudes([6,8])),0)
+ assert.equal(V.distance(a,null),null)
+ assert.equal(amplitudes([0,0]),null)
+ assert.equal(amplitudes([NaN,1]),null)
+ near(V.distance(amplitudes([1,0]),amplitudes([0,1])),Math.SQRT2,1e-12)
+ const scan = (kind,k)=>{
+   const samples = V.frame(V.example(kind,k),50)
+   return V.profile(V.fit(samples,V.pitch(samples)))
+ }
+ const reference = scan('pair',0)
+ const original = V.distance(reference,scan('pair',1))
+ const changed = V.distance(reference,scan('missing',1))
+ assert.ok(original<.001)
+ near(changed,Math.sqrt(2-2*Math.sqrt(81/85)),.001)
+ console.log('PASS amplitude distance at different pitches',original,'and after omitting H5',changed)
+}
