@@ -127,5 +127,16 @@
     }
     return audio
   }
-  return {rate, size, hop, limit, frameCount, time, frame, median, pitch, fit, synth, example}
+  function profile(model) {
+    const a = model.bins.map(b=>b.amplitude)
+    const norm = Math.hypot(...a)
+    // Avoid amplifying a nearly silent or non-finite fit into a unit vector.
+    if (!(norm>=.0001 && Number.isFinite(norm))) return null
+    return a.map(v=>v/norm)
+  }
+  function distance(a,b) {
+    if (!a || !b) return null
+    return Math.hypot(...a.map((v,i)=>v-b[i]))
+  }
+  return {rate, size, hop, limit, frameCount, time, frame, median, pitch, fit, synth, example,profile,distance}
 })

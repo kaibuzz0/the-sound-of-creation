@@ -31,6 +31,7 @@ console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
 
 require('./models.cjs')
 require('./voice.cjs')
+require('./word-study.cjs')
 
 const {execFileSync}=require('node:child_process')
 const {createHash}=require('node:crypto')
@@ -47,7 +48,7 @@ const research=fs.readdirSync('research',{recursive:true}).filter(f=>fs.statSync
 assert.deepEqual(paths.slice().sort(),['./','./index.html','./manifest.webmanifest','./icon.svg',...research.map(f=>'./research/'+f)].sort())
 for(const name of paths.slice(1))assert.ok(fs.statSync(name).size>0,name)
 const modules = [...s.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
-assert.deepEqual(modules,['research/models.js','research/voice.js','research/voice-lab.js','research/field.js'])
+assert.deepEqual(modules,['research/models.js','research/voice.js','research/voice-lab.js','research/word-study.js','research/field.js'])
 for(const file of modules){
  assert.ok(paths.includes('./'+file))
  new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})

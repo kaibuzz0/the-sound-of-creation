@@ -1,5 +1,12 @@
 # Release notes
 
+## Genesis 1:3 word study · 2026-12-27
+
+- Added six linked Hebrew word readings within Scripture. Kept the text, KAI’s devotional cues, the new counting rule and actual voice measurements distinct.
+- Added ordered and combined listening, reversal, a check against the full E8 catalogue, selectable single-channel erasure and numerical recovery. Export the selected word with all 64 ordered cue pairs, or add a reflection to the journal.
+- Added a memory-only pinned comparison to Voice study. Both distances use the same current A. Recording labels survive navigation from Scripture or the language library. No recordings or filenames enter the export.
+- Preserved the 20 chapters and storage keys. Added regression checks for 840 erasures, the missing-H5 control, pinned WAV measurements, direct links and offline study. Cache v8 has 27 requests. The portable ZIP contains 28 files including START.txt.
+
 ## Voice comparison · 2026-12-27
 
 - Linked the Genesis reading of *yehi* and all 28 library prompts to the existing voice chapter. Compare two selected frames on a shared scale with a pitch estimate per clip or fixed 100, 108 and 216 Hz references.

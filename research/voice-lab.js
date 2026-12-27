@@ -6,7 +6,7 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
   const sides = ['a','b']
   const clips = [null, null], generation = [0,0]
   const basis = el('vc-base'), solo = el('vc-solo')
-  let kind, channel = 3, playing = false
+  let kind, channel = 3, playing = false, pinned = null
   const hz = value => Number.isFinite(value) ? value.toFixed(1)+' Hz' : 'no pitch'
   const percent = value => value > 0 && value < .0005 ? '<0.1%' : (100*value).toFixed(1)+'%'
   const pitchOffset = (hz,median) => 12*Math.log2(hz/median)
@@ -34,6 +34,7 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
     contour:'Synthetic · changing pitch', files:'Local recordings', empty:'No clips'
   }
   function setKind(id) {
+    if (id==='empty' || (id==='files')!==(kind==='files')) pinned = null
     kind = id
     show('vc-source',sources[id])
     show('vc-guide',guidance[id])
@@ -143,7 +144,44 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
     }
   }
 
+  // Only measurements survive pinning. Recompute both distances against the same current A.
+  function profile(k) {
+    const c = clips[k]?.current
+    if (basis.value!=='follow' || !c?.fit || !c.pitchHz) return null
+    const unit = V.profile(c.fit)
+    if (!unit) return null
+    return {source:kind,prompt:kind==='files'?prompt(sides[k])?.[0] ?? null:null,
+      centerSeconds:c.centerSeconds,pitchHz:c.pitchHz,error:c.fit.error,unit}
+  }
+  function trial() {
+    const reference = profile(0), current = profile(1)
+    return {method:'Euclidean distance between unit-length H1–H12 amplitude vectors at each estimated pitch',
+      reference,pinned,current,
+      pinnedDistance:V.distance(reference?.unit,pinned?.unit),
+      currentDistance:V.distance(reference?.unit,current?.unit)}
+  }
+  function repeat() {
+    const {reference,current,pinnedDistance,currentDistance} = trial()
+    el('vc-pin').disabled = !current
+    el('vc-drop').disabled = !pinned
+    show('vc-pin',pinned?'Replace pinned B':'Pin B')
+    for (const [id,frame,distance] of [['prior',pinned,pinnedDistance],['now',current,currentDistance]]) {
+      show('vc-'+id,distance===null?'—':distance.toFixed(4))
+      show('vc-'+id+'-info',frame ? [frame.prompt || sources[frame.source],hz(frame.pitchHz),
+        frame.centerSeconds.toFixed(4)+' s','fit error '+percent(frame.error)].join(' · ') :
+        id==='prior'?'No measurement pinned':'No pitch profile')
+    }
+    show('vc-dist-hint',basis.value!=='follow' ? 'Switch to Follow each pitch to compare proportions.' :
+      !reference ? 'Choose a steady voiced frame for A.' :
+      !current ? 'Choose a steady voiced frame for B.' :
+      !pinned ? 'Pin B to compare another reading against the same A.' :
+      'Reference A · '+hz(reference.pitchHz)+' at '+reference.centerSeconds.toFixed(4)+' s. Moving A updates both distances.')
+  }
+  el('vc-pin').onclick = ()=>{ pinned = profile(1); repeat(); show('vc-export-status','') }
+  el('vc-drop').onclick = ()=>{ pinned = null; repeat(); show('vc-export-status','') }
+
   function compare() {
+    repeat()
     stopSound()
     clearNotice()
     const models = clips.map(clip => clip?.current.fit)
@@ -275,7 +313,7 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
     })
   }
   function report() {
-    return {method:'Genesis voice comparison v1', source:kind, sampleRate:V.rate, samplesPerFrame:V.size,
+    return {method:'Genesis voice comparison v1', comparison:trial(), source:kind, sampleRate:V.rate, samplesPerFrame:V.size,
       hop:V.hop, reference:basis.value, channel, phaseOrigin:'first sample of frame',
       error:'residual RMS / mean-centered input RMS',
       clips:clips.map((c,k)=>c && ({sample:k?'B':'A',prompt:kind==='files' ? prompt(sides[k])?.[0] ?? null : null,
@@ -304,6 +342,11 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
       lines.push([c.sample,c.prompt,c.centerSeconds.toFixed(4)+' s','Pitch '+hz(c.pitchHz),
         b ? 'H'+channel+' at '+hz(b.hz)+' · amplitude '+b.amplitude.toFixed(4)+' · error '+percent(c.fit.error) : 'No fit'].filter(Boolean).join(' · '))
     }
+    const t = trial()
+    if (t.currentDistance!==null) lines.push('A to B · amplitude distance '+t.currentDistance.toFixed(4))
+    if (pinned) lines.push(['Pinned B',pinned.prompt||sources[pinned.source],pinned.centerSeconds.toFixed(4)+' s',
+      hz(pinned.pitchHz),'error '+percent(pinned.error),t.pinnedDistance===null ? 'distance unavailable' :
+      'distance from A '+t.pinnedDistance.toFixed(4)].join(' · '))
     j.value += (j.value?'\n\n':'')+lines.join('\n')
     j.dispatchEvent(new Event('input'))
     show('vc-export-status','Added to journal. Open it and choose Save locally to keep the entry.')
@@ -316,15 +359,18 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
     const picker = el('vc-word-'+side)
     picker.add(new Option('No word selected',''))
     words.forEach((w,i)=>picker.add(new Option(w[0],i)))
-    picker.onchange = () => {caption(side);show('vc-export-status','')}
+    picker.onchange = () => {caption(side);repeat();show('vc-export-status','')}
   })
   function fromWord(word) {
     if (!word) return
+    let kept = false
     for (const side of sides) {
+      if (kind==='files' && el('voice-'+side).files.length) { kept = true; continue }
       el('vc-word-'+side).value = words.indexOf(word)
       caption(side)
     }
     el('vc-inputs').open = true
+    show('vc-guide',kept?'Selected '+word[0]+'. Existing files keep their labels. Choose prompts manually to relabel them.':guidance[kind])
     show('vc-export-status','')
     location.hash = 'voice-lab'
   }
@@ -359,4 +405,5 @@ function initVoiceLab(V, {words, selected, hear, hush, save}) {
   el('vc-contour').onclick = () => reset('contour')
   el('vc-clear').onclick = () => reset('empty')
   reset('pair')
+  return i=>fromWord(words[i])
 }
