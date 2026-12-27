@@ -30,6 +30,7 @@ for(let i=0;i<240;i++){
 console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
 
 require('./models.cjs')
+require('./voice.cjs')
 
 const {execFileSync}=require('node:child_process')
 const {createHash}=require('node:crypto')
@@ -45,7 +46,12 @@ assert.ok(s.includes("version='"+version+"'"))
 const research=fs.readdirSync('research',{recursive:true}).filter(f=>fs.statSync('research/'+f).isFile())
 assert.deepEqual(paths.slice().sort(),['./','./index.html','./manifest.webmanifest','./icon.svg',...research.map(f=>'./research/'+f)].sort())
 for(const name of paths.slice(1))assert.ok(fs.statSync(name).size>0,name)
-for(const file of ['research/models.js','research/field.js'])new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})
+const modules = [...s.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
+assert.deepEqual(modules,['research/models.js','research/voice.js','research/voice-lab.js','research/field.js'])
+for(const file of modules){
+ assert.ok(paths.includes('./'+file))
+ new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})
+}
 const assets=fs.readFileSync('research/observatory.css','utf8')
 for(const m of assets.matchAll(/url\(([^)]+)\)/g))assert.ok(paths.includes('./research/'+m[1]),m[1])
 for(const r of require('../research/genesis-register.json').entries)assert.ok(chapters.includes(r.demo)||['sampling','sequence','sync','memory','cut'].includes(r.demo),r.id)

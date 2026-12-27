@@ -1,5 +1,5 @@
 // An edition activates only after its complete shell is fetched and old tabs close.
-const CACHE='genesis-shell-v6';
+const CACHE='genesis-shell-v7';
 const assets=[
   "./",
   "./index.html",
@@ -24,7 +24,9 @@ const assets=[
   "./research/sound-of-creation-original-sources.zip",
   "./research/source-manifest.json",
   "./research/verification.json",
-  "./research/verify-sources.py"
+  "./research/verify-sources.py",
+  "./research/voice.js",
+  "./research/voice-lab.js"
 ];
 const urls=new Set(assets.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{

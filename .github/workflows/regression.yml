@@ -25,3 +25,11 @@ jobs:
           python3 -m http.server 8080 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           node tests/browser-check.cjs
+      - name: Keep synthetic comparison views for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-check-${{ github.run_id }}-${{ github.run_attempt }}
+          path: voice-check/*.png
+          if-no-files-found: ignore
+          retention-days: 3

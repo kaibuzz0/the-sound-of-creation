@@ -9,10 +9,20 @@
 
 - **What does the text say?** [Read Genesis 1:3](https://kaibuzz0.github.io/the-sound-of-creation/#scripture) and compare *yehi* in three settings. The [language library](https://kaibuzz0.github.io/the-sound-of-creation/#library) and [prayer workshop](https://kaibuzz0.github.io/the-sound-of-creation/#prayer) can be used without any audio or mathematical assumptions.
 - **What happens to the sound?** [Open G04](https://kaibuzz0.github.io/the-sound-of-creation/?finding=G04#harmonic-mathematics) and choose **Open demonstration**. Compare adding the two tones with multiplying them. Then move a verse boundary. A mathematical identity stays true even when the symbolic correspondence changes.
+- **Does a word have a pitch?** In the [voice lab](https://kaibuzz0.github.io/the-sound-of-creation/#voice-lab), select H3. Signal B has a component near 432 Hz. Set the reference to 108 Hz and choose H4. The same frequency now has a different harmonic number. Check the error before interpreting that result.
 - **What disappears in a drawing?** In the [E8 observatory](https://kaibuzz0.github.io/the-sound-of-creation/#geometry), compare the two roots under “Two roots in the same place”. In an eight-coordinate vector the two roots differ. In one coordinate projection they coincide. The twelve signed coefficients retain enough information to separate them.
 - **What counts as evidence?** Choose a [finding](https://kaibuzz0.github.io/the-sound-of-creation/#research), repeat its check, then try the stated counterexample. Save individual results or the full census as JSON.
 
 The pitch assignments are modern prompts for study. Textual evidence, mathematical identities, measurements from a simulation and devotional interpretation answer different questions. A chant recording would document a particular performance. These files cannot recover an ancient speaker’s voice.
+
+## Repeat the comparison
+
+1. From the language library, select a word and choose **Compare readings of this word**. The two prompts are labels only. Until you select a file, the synthetic examples contain tones without any speech.
+2. With permission, record two readings on your device. Open **Compare my recordings** and choose the two files. Use **Follow each pitch** and choose frames in the same steady vowel. Then change the reference while leaving the frame positions untouched.
+3. Inspect the amplitudes and reconstruction errors. For a control, repeat with another word while keeping the speaker, pitch and microphone as similar as possible. A different pitch in two readings is consistent with the same word.
+4. Export the selected fits as JSON or the pitch tracks as CSV. To keep a note, choose **Add to journal**, open the journal and choose **Save locally**. Clearing clips discards the in-memory samples. Exports and saved notes remain under your control.
+
+The 50 ms model fits 12 sine/cosine pairs and an offset by QR least squares. Estimated pitch and a chosen fixed base answer different questions. A small residual only describes the selected window. Short recordings, speech transitions, background tones and octave errors can change the result. The files are decoded locally before analysis of the first 15 seconds. Prefer short mono PCM WAV files. Recording names and audio are excluded from exports.
 
 ## Use without a network
 
@@ -34,6 +44,7 @@ This is a static site with no runtime package installs. All media synthesis runs
 | [research/field.js](research/field.js) | Soundboard, comparison views, finding links, controls, plots and export |
 | [research/models.js](research/models.js) | Shared browser and Node equations, enumerators and seeded simulations |
 | [research/observatory.css](research/observatory.css) and [assets](research/assets) | Responsive layout, local fonts, license, mark and reduced motion |
+| [Voice analysis](research/voice.js) and [controls](research/voice-lab.js) | Local pitch and harmonic measurements, synthetic controls, playback and exports |
 | [Register](research/genesis-register.json) and [run record](research/verification.json) | G01–G22, historical statements, provenance and fresh computations |
 | [Source manifest](research/source-manifest.json) | Names, sizes and SHA-256 fingerprints for the four [originals](research/sound-of-creation-original-sources.zip) |
 | [sw.js](sw.js) and [manifest](manifest.webmanifest) | Installation, versioned offline files and upgrade behavior |
@@ -46,6 +57,8 @@ Use Node 22 or later and Python 3. Run from the repository root. The browser har
 
 ```sh
 node tests/site-check.cjs
+# Optional focused run of the voice calibration checks
+node tests/voice.cjs
 python3 tests/portable-check.py
 npm install --no-save playwright
 npx playwright install --with-deps chromium

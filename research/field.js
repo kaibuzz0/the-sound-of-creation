@@ -66,7 +66,7 @@ table.querySelector('thead tr').insertAdjacentHTML('beforeend','<th>Genesis</th>
 table.querySelectorAll('tbody tr').forEach((r,i)=>{r.cells[2].textContent=assignments[i];r.insertAdjacentHTML('beforeend','<td>1:'+refs[i]+'</td>')})
 meta.append(table,el('hm-wave'),el('hm-period'))
 series.querySelector('h3').textContent='From two tones to a spectrum'
-series.insertAdjacentHTML('beforeend',`<p>Choose a base f₀. Carrier n has frequency nf₀ and advances n cycles in 1/f₀ seconds. At t = j/(Mf₀), the angle 2πnf₀t reduces to 2πnj/M. The plot stretches in milliseconds when you retune, while samples taken at the same fraction of a cycle keep their values.</p><p>The same word, <bdi lang="he">יְהִי</bdi> (yehi), appears in Genesis 1:3, 1:6 and 1:14. Our grouping assigns H3, H5 and H8. The sum comes from that grouping. The Hebrew text specifies no frequency.</p>
+series.insertAdjacentHTML('beforeend',`<p>Choose a base f₀. Carrier n has frequency nf₀ and advances n cycles in 1/f₀ seconds. At t = j/(Mf₀), the angle 2πnf₀t reduces to 2πnj/M. The plot stretches in milliseconds when you retune, while samples taken at the same fraction of a cycle keep their values.</p><p>The same word, <bdi lang="he">יְהִי</bdi> (yehi), appears in Genesis 1:3, 1:6 and 1:14. Our grouping assigns H3, H5 and H8. The sum comes from that grouping. The Hebrew text specifies no frequency. <a href="#voice-lab">Test the pitches of a recording</a>.</p>
 <div class="rack">${select('seq-p','First',harmonic,2)}${select('seq-q','Second',harmonic,4)}${select('seq-mode','Operation',[['add','Add waves'],['product','Multiply × 2']])}</div>
 ${live('seq-ratio')}${chart('seq-trace','Signal amplitude over one base period')}<p class="caption">Wave height over one period · Gold shows the result.</p>
 <div class="action-row">${btn('seq-first','Hear first')}${btn('seq-second','Hear second')}${btn('seq-play','Hear result')}${btn('seq-stop','Stop')}${btn('seq-file','Save measurements')}</div>
@@ -110,7 +110,7 @@ boundaries()
 
 
 series.append(meta)
-let seqData,ac,player,nonce=0
+let seqData,ac,player,voiceStatus,nonce=0
 function sequence(){
  const a=n('seq-p'),b=n('seq-q'),f=n('hm-base'),mul=el('seq-mode').value==='product'
  seqData=M.mix(a,b,mul,f)
@@ -131,28 +131,35 @@ function sequence(){
  }))
  set('seq-math',(mul?'2 sin(pθ) sin(qθ) = cos((p−q)θ) − cos((p+q)θ)':'sin(pθ) + sin(qθ)')+'\n'+seqData.bins.map(t=>(t.k?'H'+t.k:'DC')+' · '+t.hz+' Hz · sine '+num(t.u)+' · cosine '+num(t.v)).join('\n')+(a===b&&mul?'\nDC is removed in playback.':''))
 }
-function hush(){
+function hush(event){
  nonce++
+ if(voiceStatus){
+   voiceStatus(typeof event==='string'?event:'Stopped')
+   voiceStatus=null
+ }
  if(player){try{player.stop();player.disconnect()}catch{}player=null}
  el('front-play').removeAttribute('data-playing');set('front-play','Hear the tone')
 }
-async function hear(fn,f,front=false){
- hush();stop();const token=nonce
+async function hear(fn,f,front=false,notify=null){
+ beginPlayback(hush)
+ const token=nonce
+ voiceStatus=notify
+ if(notify)notify('Playing')
  if(front){el('front-play').setAttribute('data-playing','');set('front-play','Stop '+(active+1)*108+' Hz')}
  try{
   ac??=new AudioContext();await ac.resume();if(token!==nonce)return
   const sr=ac.sampleRate,L=2*sr,buf=ac.createBuffer(1,L,sr),data=buf.getChannelData(0)
   for(let i=0;i<L;i++)data[i]=.045*fn(T*i*f/sr)*Math.min(1,i/(sr*.035),(L-i-1)/(sr*.06))
   player=ac.createBufferSource();player.buffer=buf;player.connect(ac.destination)
-  player.onended=()=>{if(token===nonce)hush()};player.start()
- }catch{if(token!==nonce)return;hush();set('front-play','Audio unavailable');set('seq-ratio','The browser could not start audio. The plot and spectrum remain available.')}
+  player.onended=()=>{if(token===nonce)hush('Finished')};player.start()
+ }catch{if(token!==nonce)return;hush('Audio unavailable');if(notify)return;set('front-play','Audio unavailable');set('seq-ratio','The browser could not start audio. The plot and spectrum remain available.')}
 }
 on('seq-play',()=>{const {p,q,base,product}=seqData;hear(t=>product?2*Math.sin(p*t)*Math.sin(q*t)-(p===q?1:0):Math.sin(p*t)+Math.sin(q*t),base)})
 on('seq-first',()=>{const k=n('seq-p');hear(t=>Math.sin(k*t),n('hm-base'))})
 on('seq-second',()=>{const k=n('seq-q');hear(t=>Math.sin(k*t),n('hm-base'))})
 on('seq-stop',hush);on('seq-file',()=>save('sequence',seqData))
 watch('hm-base seq-p seq-q seq-mode',()=>{hush();sequence()})
-on('play',hush);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});sequence()
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});sequence()
 sample.querySelector('h3').textContent='Recover both parts of a wave'
 el('hm-samples').insertAdjacentHTML('beforeend','<option value="24">24 · Nyquist counterexample</option>')
 el('hm-run').insertAdjacentHTML('beforebegin',`<div class="rack">${select('sample-window','Observed cycles',[1,.85,1.15])}${seed('sample-seed')}</div><p id="noise-label"></p>`)
@@ -544,7 +551,7 @@ el('scripture').querySelector('[data-sc-panel="reading"]').insertAdjacentHTML('b
 <p>Read <bdi lang="he">יְהִי אוֹר</bdi> (yehi or) before <bdi lang="he">וַיְהִי־אוֹר</bdi> (vayehi or). The noun stays the same. The verb moves from a wish or command to a report. The first “light” ends the major break, the second closes the verse.</p>
 <div class="script-strips">${[['יְהִ֣י','3','Munah','light'],['יְהִ֥י','6','Merkha','expanse'],['יְהִ֤י','14','Mahapakh','lights']].map(([w,v,a,b])=>`<div><bdi lang="he">${w}</bdi><a href="https://www.sefaria.org/Genesis.1.${v}">1:${v} · ${b}</a><small>${a}</small></div>`).join('')}</div>
 <p>Yehi is a reading aid. The marks guide phrasing and chant within a tradition. They supply no absolute pitch. In the <a href="https://www.die-bibel.de/en/bible/LXX%2CVUL/GEN.1">Greek translation</a>, Γενηθήτω becomes plural Γενηθήτωσαν in verse 14. Compare the same Hebrew verb with the request for darkness in <a href="https://www.sefaria.org/Job.3.4">Job 3:4</a>.</p>
-${btn('from-yehi','Test H3, H5 and H8')}</details>`)
+${btn('from-yehi','Test H3, H5 and H8')}${btn('vc-yehi','Compare two readings of yehi')}</details>`)
 on('from-yehi',()=>{el('seq-p').value=3;el('seq-q').value=5;el('seq-mode').value='product';el('hm-base').value=108;el('hm-base').dispatchEvent(new Event('change'));recover();openStudy('sequence')})
 // A reading aid connects the selected original word to its passage and the other studies.
 const gloss=[
@@ -566,6 +573,7 @@ selectWord=function(w){
  }
 }
 if(selectedWord)selectWord(selectedWord)
+initVoiceLab(GenesisVoice,{words,selected:()=>selectedWord,hear,hush,save})
 el('library').querySelector('h2').insertAdjacentHTML('afterend','<p class="caption">Search the original spelling or a reading aid without accents. Transliteration helps identify letters. It cannot recover a historic speaker’s pitch.</p>')
 for(const node of document.querySelectorAll('canvas:not([aria-label])'))node.setAttribute('aria-label',node.closest('section')?.querySelector('h2')?.textContent||'Sound diagram')
 for(const c of document.querySelectorAll('button:not([type])'))c.type='button'
