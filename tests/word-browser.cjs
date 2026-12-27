@@ -80,6 +80,8 @@ module.exports = async function wordStudy(page,viewport,{route,click,txt,choose,
   await fits('expanded scripture and sources')
   await click('#ws-sources>summary')
   if(process.env.GITHUB_ACTIONS && [360,1280].includes(viewport.width)) {
+    // Start at the heading so the sticky chapter toolbar is outside the captured element.
+    await $('#word-study').evaluate(card=>card.scrollIntoView({block:'start'}))
     await $('#word-study').screenshot({path:'voice-check/word-'+viewport.width+'.png'})
   }
   await click('#ws-root')
@@ -90,6 +92,8 @@ module.exports = async function wordStudy(page,viewport,{route,click,txt,choose,
   await click('#ws-note')
   await click('#ws-open')
   await $('#journal').waitFor({state:'visible'})
+  assert.equal(await $('.chapter-tools select').inputValue(),'prayer')
+  assert.equal(await $('[data-pw=journal]').getAttribute('aria-pressed'),'true')
   assert.match(await $('#journal').inputValue(),/Genesis 1:3 · word 3.*Yehi[\s\S]*RI → VO[\s\S]*root 92/)
   console.log('PASS offline Hebrew word links, cue order and playback, E8 transfer, erasure, notes and pinned frame control',viewport.width)
 }
