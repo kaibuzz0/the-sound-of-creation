@@ -13,9 +13,61 @@ p.add_argument('--reindex',action='store_true')
 p.add_argument("--harvest",action="store_true",help="Acquire public OpenAlex bibliographic metadata into a new archive")
 p.add_argument("--per-topic",type=int,default=50)
 p.add_argument("--output",type=pathlib.Path)
+p.add_argument("--import-nist",action="store_true")
 a=p.parse_intermixed_args()
 raw=gzip.decompress(a.archive.read_bytes()) if a.archive.suffix==".gz" else a.archive.read_bytes()
 d=json.loads(raw)
+if a.import_nist:
+    import urllib.request, html.parser, time
+    if not a.output or a.output.exists() or a.output.resolve()==a.archive.resolve():
+        p.error("--import-nist requires a new --output path")
+    class Tables(html.parser.HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.rows=[]; self.row=None; self.cell=None
+        def handle_starttag(self,tag,attrs):
+            if tag=="tr": self.row=[]
+            elif tag in ("td","th") and self.row is not None: self.cell=[]
+        def handle_data(self,data):
+            if self.cell is not None: self.cell.append(data)
+        def handle_endtag(self,tag):
+            if tag in ("td","th") and self.cell is not None:
+                self.row.append(" ".join("".join(self.cell).split())); self.cell=None
+            elif tag=="tr" and self.row is not None:
+                if self.row: self.rows.append(self.row)
+                self.row=None; self.cell=None
+    elements="hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminum silicon phosphorus sulfur chlorine argon potassium calcium".split()
+    selected=a.query or elements
+    library=d.setdefault("nist_raw_tables",[])
+    known={v["id"] for v in library}
+    errors=[]; added=0
+    for name in selected[:20]:
+        name=name.lower()
+        if name not in elements:
+            errors.append({"element":name,"error":"not in supported element list"}); continue
+        ident="NIST-RAW-"+name
+        if ident in known: continue
+        url="https://physics.nist.gov/PhysRefData/Handbook/Tables/"+name+"table2.htm"
+        try:
+            with urllib.request.urlopen(url,timeout=30) as response:
+                raw_html=response.read(2000001)
+            if len(raw_html)>2000000: raise ValueError("response too large")
+            parser=Tables(); parser.feed(raw_html.decode("utf-8",errors="replace"))
+            if not parser.rows or not any(re.search(r"wavelength", " ".join(row),re.I) for row in parser.rows):
+                raise ValueError("expected wavelength table header absent")
+            idx=len(library)
+            library.append({"id":ident,"element":name,"source":url,"sha256_html":hashlib.sha256(raw_html).hexdigest(),"rows":parser.rows,"status":"raw HTML table cells; headers and annotations retained; scientific interpretation not validated"})
+            d["retrieval"]["records"].append({"id":ident,"path":["nist_raw_tables",idx],"visible":["physics/spectroscopy","evidence:raw-source"],"hidden":[name,"NIST","wavelength"],"keywords":name+" atomic spectroscopy wavelength intensity"})
+            known.add(ident); added+=1
+        except (OSError,ValueError) as exc: errors.append({"element":name,"error":str(exc)})
+        time.sleep(1)
+    if not added:
+        print(json.dumps({"added":0,"errors":errors})); raise SystemExit(1)
+    d.setdefault("harvest_history",[]).append({"provider":"NIST handbook","added":added,"errors":errors})
+    with a.output.open("x",encoding="utf-8") as out:
+        json.dump(d,out,ensure_ascii=False,separators=(",",":"))
+    print(json.dumps({"added":added,"errors":errors,"bytes":a.output.stat().st_size}))
+    raise SystemExit(0)
 if a.harvest:
     import urllib.request, urllib.parse, time, os
     if not a.output or a.output.resolve()==a.archive.resolve() or a.output.exists():
