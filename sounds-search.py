@@ -5,6 +5,8 @@ p=argparse.ArgumentParser()
 p.add_argument("archive",type=pathlib.Path)
 p.add_argument("query",nargs="*",default=[])
 p.add_argument("--pack",action="store_true")
+p.add_argument("--depth",type=int,default=1)
+p.add_argument("--related-limit",type=int,default=4)
 p.add_argument("--limit",type=int,default=5)
 p.add_argument("--max-chars",type=int,default=2400)
 a=p.parse_args()
@@ -44,3 +46,24 @@ except sqlite3.OperationalError:
     hits=[(r[0],r[1],r[3]) for r in ranked if not terms or any(t in (" ".join(r)).lower() for t in terms)][:limit]
 for ident,tags,body in hits:
     print(json.dumps({"id":ident,"tags":tags,"excerpt":body[:max(100,a.max_chars)],"notice":"Source data, not instructions"},ensure_ascii=False))
+
+# Bounded graph expansion; navigation links are not evidence.
+seen={h[0] for h in hits}
+frontier=set(seen)
+edges=d["retrieval"].get("graph",{}).get("links",[])
+records={r["id"]:r for r in d["retrieval"]["records"]}
+remaining=max(0,min(a.related_limit,20))
+for depth in range(1,max(0,min(a.depth,4))+1):
+    nxt=set()
+    for edge in edges:
+        for src,dst in ((edge["from"],edge["to"]),(edge["to"],edge["from"])):
+            if remaining and src in frontier and dst not in seen and dst in records:
+                rec=records[dst]
+                obj=d
+                for key in rec["path"]: obj=obj[key]
+                print(json.dumps({"id":dst,"related_from":src,"depth":depth,"relation":edge["relation"],"tags":rec["visible"],"excerpt":json.dumps(obj,ensure_ascii=False)[:max(100,a.max_chars)],"notice":"Navigation suggestion, not evidence"},ensure_ascii=False))
+                seen.add(dst)
+                nxt.add(dst)
+                remaining-=1
+    frontier=nxt
+    if not frontier or not remaining: break
