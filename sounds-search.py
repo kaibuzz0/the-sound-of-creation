@@ -29,7 +29,10 @@ if a.harvest:
         params={"search":topic,"per-page":min(100,max(1,a.per_topic)),"filter":"is_retracted:false","select":"id,doi,display_name,publication_year,open_access,primary_location,topics"}
         url="https://api.openalex.org/works?"+urllib.parse.urlencode(params)
         try:
-            req=urllib.request.Request(url,headers={"User-Agent":"HIVE-Research/1.0","Accept":"application/json"})
+            headers={"User-Agent":"HIVE-Research/1.0","Accept":"application/json"}
+            if os.environ.get("OPENALEX_API_KEY"):
+                headers["Authorization"]="Bearer "+os.environ["OPENALEX_API_KEY"]
+            req=urllib.request.Request(url,headers=headers)
             with urllib.request.urlopen(req,timeout=45) as response:
                 data=json.loads(response.read(8000000))
             for work in data.get("results",[]):
@@ -46,6 +49,7 @@ if a.harvest:
                 added+=1
         except (OSError,ValueError,KeyError,TypeError) as exc:
             errors.append({"topic":topic,"error":str(exc)})
+            if getattr(exc,"code",None) in (401,403,429): break
         time.sleep(1)
     if not added:
         print(json.dumps({"added":0,"errors":errors}))
