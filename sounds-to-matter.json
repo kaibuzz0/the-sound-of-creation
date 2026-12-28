@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "title": "Sounds to Matter — cumulative offline research archive",
-  "revision": 3,
+  "revision": 4,
   "source_website": "https://kaibuzz0.github.io/the-sound-of-creation/",
   "website_sources": [
     {
@@ -989,6 +989,10 @@
     {
       "revision": 3,
       "description": "Added three-pyramid comparative geometry, chamber dimensions, pair distances, acoustic wave and plate models, 215 synthetic cavity modes and harmonic wavelength table."
+    },
+    {
+      "revision": 4,
+      "description": "Added astronomical reference geometry, executed Orion triangle and solar calculations, geodesy controls, truncated acoustic comparison and synthetic crop geometry dataset."
     }
   ],
   "giza_survey": {
@@ -5463,6 +5467,321 @@
       "Compare 108 Hz reference with 100 and 110 Hz using identical normalized excitation",
       "Distinguish redistribution of existing particles from creation of matter",
       "Measure temperature, pressure, microphone response, damping and background noise"
+    ]
+  },
+  "astronomy": {
+    "status": "reference approximations and executed derived calculations; external catalog values not freshly retrieved",
+    "sources": [
+      "https://simbad.cds.unistra.fr/simbad/",
+      "https://ssd.jpl.nasa.gov/astro_par.html",
+      "https://iers-conventions.obspm.fr/",
+      "https://www.iausofa.org/"
+    ],
+    "orion": {
+      "frame": "approximate ICRS J2000 degrees",
+      "stars": [
+        {
+          "name": "Alnitak",
+          "ra_deg": 85.1897,
+          "dec_deg": -1.9426
+        },
+        {
+          "name": "Alnilam",
+          "ra_deg": 84.0534,
+          "dec_deg": -1.2019
+        },
+        {
+          "name": "Mintaka",
+          "ra_deg": 83.0017,
+          "dec_deg": -0.2991
+        }
+      ],
+      "angular_separations_deg": [
+        1.3560324919554512,
+        1.3859682780007716,
+        2.7361059309856817
+      ],
+      "ground_ordered_distances_m": [
+        486.89687819907,
+        453.9340150286163,
+        936.1367421482826
+      ],
+      "normalized_sky": [
+        0.4956067221662506,
+        0.5065477408257643,
+        1
+      ],
+      "normalized_ground": [
+        0.5201129880680896,
+        0.48490139804459664,
+        1
+      ],
+      "limitations": "Not epoch-corrected; proper motion, projection, assignment selection and survey uncertainty must be accounted for. Triangle similarity is not proof of intent."
+    },
+    "solar": {
+      "latitude_deg": 29.979182138888888,
+      "obliquity_deg": 23.44,
+      "model": "ideal geometric solar noon, level horizon, no refraction",
+      "events": [
+        {
+          "event": "winter solstice",
+          "declination_deg": -23.44,
+          "noon_elevation_deg": 36.580817861111115,
+          "shadow_per_unit_height": 1.347443357360463,
+          "daylight_hours": 10.068793480735016
+        },
+        {
+          "event": "equinox",
+          "declination_deg": 0,
+          "noon_elevation_deg": 60.02081786111111,
+          "shadow_per_unit_height": 0.5768659171469058,
+          "daylight_hours": 12
+        },
+        {
+          "event": "summer solstice",
+          "declination_deg": 23.44,
+          "noon_elevation_deg": 83.46081786111111,
+          "shadow_per_unit_height": 0.11462839709314872,
+          "daylight_hours": 13.931206519264984
+        }
+      ]
+    },
+    "geodesy": {
+      "a_m": 6378137,
+      "inverse_flattening": 298.257223563,
+      "formula": "b=a*(1-1/inverse_flattening); e2=1-b^2/a^2",
+      "polar_radius_m": 6356752.314245179,
+      "equatorial_circumference_m": 40075016.68557849,
+      "rotation_period_s": 86164.0905,
+      "equatorial_rotation_m_s": 465.10113961660727,
+      "precession_note": "Approximate 26,000-year cycle is not a constant-rate precision ephemeris. Thuban was near the north celestial pole in the third millennium BCE; use precession matrices and proper motion for exact epoch tests."
+    },
+    "planetary_model_controls": {
+      "spherical_prediction": "celestial pole altitude approximately observer latitude; meridian arc R*delta_lat_rad",
+      "flat_plane_prediction": "for a single finite-height pole object at height H, elevation=atan(H/r); fit H once and test held-out locations",
+      "test": "compare simultaneous calibrated observations at multiple latitudes, southern sky rotation, geodesic distances and horizon dip; do not refit parameters per site"
+    }
+  },
+  "acoustic_controls": {
+    "status": "executed synthetic comparison",
+    "mode_max_hz": 236.05257034137765,
+    "comparisons": [
+      {
+        "base_hz": 100,
+        "rows": [
+          {
+            "target_hz": 100,
+            "mode_hz": 100.11870827174438,
+            "error_hz": 0.11870827174438148
+          },
+          {
+            "target_hz": 200,
+            "mode_hz": 200.8205726014106,
+            "error_hz": 0.8205726014105892
+          }
+        ]
+      },
+      {
+        "base_hz": 108,
+        "rows": [
+          {
+            "target_hz": 108,
+            "mode_hz": 108.30981065605373,
+            "error_hz": 0.3098106560537275
+          },
+          {
+            "target_hz": 216,
+            "mode_hz": 214.31573837049802,
+            "error_hz": 1.6842616295019752
+          }
+        ]
+      },
+      {
+        "base_hz": 110,
+        "rows": [
+          {
+            "target_hz": 110,
+            "mode_hz": 110.07571888339724,
+            "error_hz": 0.07571888339724353
+          },
+          {
+            "target_hz": 220,
+            "mode_hz": 218.7507770704661,
+            "error_hz": 1.249222929533886
+          }
+        ]
+      }
+    ],
+    "limitation": "Only targets within truncated mode range retained; differing target counts preclude fair aggregate ranking. No physical resonance evidence."
+  },
+  "crop_geometry": {
+    "status": "methods and synthetic benchmarks, no measured crop-circle coordinates",
+    "formations": [
+      {
+        "name": "Barbury Castle 2008",
+        "hypothesis": "pi digit encoding"
+      },
+      {
+        "name": "Milk Hill 2001",
+        "hypothesis": "spiral circle packing"
+      },
+      {
+        "name": "Stonehenge 1996",
+        "hypothesis": "fractal-like arrangement"
+      }
+    ],
+    "methods": [
+      "Calibrate image using surveyed ground control points; fit planar homography",
+      "Extract circle centers and radii with residual uncertainty",
+      "Fit Archimedean r=a+b*theta and logarithmic r=a*exp(b*theta) spirals; compare held-out residuals",
+      "Test rotational symmetry by nearest-neighbor distance after rotation",
+      "Compare with human construction controls and penalize model complexity"
+    ],
+    "synthetic_log_spiral": [
+      [
+        2,
+        0
+      ],
+      [
+        1.9935059549104277,
+        0.5341583107248832
+      ],
+      [
+        1.8443704456734378,
+        1.064847773294949
+      ],
+      [
+        1.553983089374207,
+        1.5539830893742068
+      ],
+      [
+        1.1339007802912118,
+        1.9639737622063729
+      ],
+      [
+        0.6056825253299805,
+        2.2604379577881106
+      ],
+      [
+        1.4786773923489844e-16,
+        2.4148634420610042
+      ],
+      [
+        -0.6449596884212911,
+        2.4070223260220525
+      ],
+      [
+        -1.2857309795450178,
+        2.226951381437273
+      ],
+      [
+        -1.8763284760553949,
+        1.876328476055395
+      ],
+      [
+        -2.3713642197595917,
+        1.3691077706248467
+      ],
+      [
+        -2.729324493654772,
+        0.7313202939572798
+      ],
+      [
+        -2.9157827219013606,
+        3.5708039773856584e-16
+      ],
+      [
+        -2.906315109667649,
+        -0.7787447865858165
+      ],
+      [
+        -2.688891739140061,
+        -1.552432369414274
+      ],
+      [
+        -2.265538521062106,
+        -2.2655385210621035
+      ],
+      [
+        -1.6531041517617941,
+        -2.863260381054476
+      ],
+      [
+        -0.8830193211573697,
+        -3.295472970624285
+      ],
+      [
+        -6.467252987815991e-16,
+        -3.520608550056362
+      ],
+      [
+        0.9402811579108415,
+        -3.509177054722962
+      ],
+      [
+        1.8744560875853387,
+        -3.246653180254583
+      ],
+      [
+        2.7354830755469153,
+        -2.735483075546916
+      ],
+      [
+        3.4571914096550573,
+        -1.9960103910044116
+      ],
+      [
+        3.9790586005303807,
+        -1.0661855386482324
+      ],
+      [
+        4.250894440669254,
+        -1.041168854055776e-15
+      ],
+      [
+        4.237091690584894,
+        1.135325296748844
+      ],
+      [
+        3.9201120370239444,
+        2.2632777398292667
+      ],
+      [
+        3.302909037757425,
+        3.302909037757423
+      ],
+      [
+        2.4100462616052223,
+        4.174322573691673
+      ],
+      [
+        1.287346239867864,
+        4.80444157411962
+      ],
+      [
+        6.130147479072298e-15,
+        5.132664790416269
+      ],
+      [
+        -1.3708277769829178,
+        5.115998912126959
+      ],
+      [
+        -2.7327533365720718,
+        4.733267623496212
+      ],
+      [
+        -3.988037143866649,
+        3.9880371438666447
+      ],
+      [
+        -5.0402094892890155,
+        2.9099663054131173
+      ],
+      [
+        -5.801035158429748,
+        1.554382685965801
+      ]
     ]
   }
 }
