@@ -10,9 +10,51 @@ p.add_argument("--related-limit",type=int,default=4)
 p.add_argument("--limit",type=int,default=5)
 p.add_argument("--max-chars",type=int,default=2400)
 p.add_argument('--reindex',action='store_true')
+p.add_argument("--harvest",action="store_true",help="Acquire public OpenAlex bibliographic metadata into a new archive")
+p.add_argument("--per-topic",type=int,default=50)
+p.add_argument("--output",type=pathlib.Path)
 a=p.parse_intermixed_args()
 raw=gzip.decompress(a.archive.read_bytes()) if a.archive.suffix==".gz" else a.archive.read_bytes()
 d=json.loads(raw)
+if a.harvest:
+    import urllib.request, urllib.parse, time, os
+    if not a.output or a.output.resolve()==a.archive.resolve() or a.output.exists():
+        p.error("--harvest requires a new --output path")
+    topics=a.query or ["spectral geometry","quantum error correction","phononic crystals","inverse scattering","atomic spectroscopy","exceptional Lie algebras","nonlinear wave dynamics","crystallography","gravitational wave astronomy","archaeological geophysics"]
+    library=d.setdefault("harvest_library",[])
+    known={v["id"] for v in library}
+    errors=[]
+    added=0
+    for topic in topics[:30]:
+        params={"search":topic,"per-page":min(100,max(1,a.per_topic)),"filter":"is_retracted:false","select":"id,doi,display_name,publication_year,open_access,primary_location,topics"}
+        url="https://api.openalex.org/works?"+urllib.parse.urlencode(params)
+        try:
+            req=urllib.request.Request(url,headers={"User-Agent":"HIVE-Research/1.0","Accept":"application/json"})
+            with urllib.request.urlopen(req,timeout=45) as response:
+                data=json.loads(response.read(8000000))
+            for work in data.get("results",[]):
+                ident="OA-"+work["id"].rsplit("/",1)[-1]
+                if ident in known: continue
+                title=work.get("display_name") or ""
+                tags=[x.get("display_name","") for x in (work.get("topics") or [])[:5]]
+                loc=work.get("primary_location") or {}
+                rec={"id":ident,"title":title,"doi":work.get("doi"),"year":work.get("publication_year"),"source":work["id"],"landing_page":loc.get("landing_page_url"),"open_access":work.get("open_access"),"topics":tags,"query":topic,"status":"bibliographic metadata from OpenAlex; paper contents and claims not verified"}
+                idx=len(library)
+                library.append(rec)
+                d["retrieval"]["records"].append({"id":ident,"path":["harvest_library",idx],"visible":["research/bibliography","evidence:metadata"],"hidden":[topic]+tags,"keywords":title+" "+" ".join(tags)})
+                known.add(ident)
+                added+=1
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            errors.append({"topic":topic,"error":str(exc)})
+        time.sleep(1)
+    if not added:
+        print(json.dumps({"added":0,"errors":errors}))
+        raise SystemExit(1)
+    d.setdefault("harvest_history",[]).append({"added":added,"topics":topics[:30],"errors":errors,"provider":"OpenAlex"})
+    with a.output.open("x",encoding="utf-8") as out:
+        json.dump(d,out,ensure_ascii=False,separators=(",",":"))
+    print(json.dumps({"added":added,"errors":errors,"output":str(a.output),"bytes":a.output.stat().st_size}))
+    raise SystemExit(0)
 if a.pack:
     target=a.archive.with_suffix(a.archive.suffix+".gz")
     packed=gzip.compress(raw,mtime=0)
