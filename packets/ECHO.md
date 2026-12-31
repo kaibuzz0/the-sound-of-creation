@@ -43,11 +43,33 @@ Keep the 16 samples noiseless and shift the incoming cycle to the right by 2.125
 
 At +0.95, root 1 looks closer to root 8 than to itself in the fixed lookup. All 52 errors are outright mismatches. The code treats distances within 10⁻¹⁰ of the minimum as tied. None tied in these trials.
 
-**A limited workaround.** At delay 8 the product scales by (1 + g)³. For positive g the direction stays fixed. Put the two rational components over a shared denominator and divide their signed integer numerators by their greatest common divisor. The catalogue gives 240 distinct directed rays, so direction alone identifies the label in this ideal case. The closest directions are only about 0.000575 radians apart. Noise may confuse them, and a general channel can rotate the product.
+**A limited workaround.** At delay 8 the product scales by (1 + g)³. For positive g the direction stays fixed. Put the two rational components over a shared denominator and divide their signed integer numerators by their greatest common divisor. The catalogue gives 240 distinct directed rays, so direction alone identifies the label in this ideal case. The closest directions are only about 0.000575 radians apart. The closest pair is roots 123 and 211. A general channel can rotate the product. The noise trial below measures this limitation.
 
 ## Reproduce the check
 
 Run `python3 -B packets/echo_check.py` from the repository root. It requires only the standard library. The script also synthesizes the signals and checks the products for all 240 labels at starts 0, 0.5, 4 and 13.71 samples. The five table rows and one further case with gain 0.6 and delay 3.5 give 5,760 waveform checks. Product errors must be below 10⁻¹¹. The finite trial grid tests the implementation. The phase identity above covers continuous starts.
+
+## Does an exact solution survive noise?
+
+Using only the direction of the product removes the strength error in the clean half-cycle example. That also discards a useful clue. Two products can point in almost the same direction and have quite different lengths.
+
+In a separate **simulation**, hold the gain at +0.95 and the delay at 8 samples. Add Gaussian noise of standard deviation 0.05 to each received sample. Give all three receivers exactly the same observations. A correct result means the receiver selected the original label uniquely. No ties occurred with noise in these trials.
+
+| Lookup | Correct without noise, out of 3,840 | Correct with noise, out of 19,200 | Range by seed, out of 3,840 |
+| --- | ---: | ---: | ---: |
+| Fixed gain +1 | 3,008 | 14,856 (77.38%) | 2,946–2,989 |
+| True gain +0.95 | 3,840 | 18,363 (95.64%) | 3,648–3,687 |
+| Direction only | 3,840 | 6,299 (32.81%) | 1,234–1,286 |
+
+The calibrated decoder still made **837 errors**. Direction alone, perfect on the noiseless inputs, performed worst on every noisy seed. These results concern this one channel, noise level and scalar product. They do not settle which complete waveform decoder would work best, how to estimate the echo or what happens in a room.
+
+### Repeat the paired trial
+
+Run `OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_noise.py` with NumPy. The [script](echo_noise.py) checks [per-seed counts](echo_noise.json) recorded with NumPy 2.3.5. A separate calculation using integer reflection matrices and Fourier synthesis and recovery reproduced all 15 noisy counts.
+
+- Use all 240 rotated labels with starts 0.125, 1.125, …, 15.125 samples, in that order for each label. Each transmitted cycle has mean square two. There is no pilot or post-echo normalization.
+- Generate independent standard normal elements in a 240 × 16 × 16 array ordered by label, start and sample, once per PCG64 seed from 9101 through 9105. Multiply by 0.05 and add after the echo. These are five noise draws over a fixed catalogue and start grid.
+- Use the nearest complex product with the tie rule above. For direction only, divide both observed and reference products by their own magnitudes first. A silent input must tie all directions. No parameter fitting or seed selection is involved.
 
 ## Cross-repository checks on 31 December 2026
 

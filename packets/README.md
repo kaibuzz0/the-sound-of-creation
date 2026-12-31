@@ -23,6 +23,7 @@ Setting one BLAS thread avoids overhead from the small matrix products.
 python3 sounds-search.py sounds-to-matter.json --audit
 python3 sounds-search.py sounds-to-matter.json PKT-08 --depth 0
 OPENBLAS_NUM_THREADS=1 python3 -B packets/test_study.py -v
+OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_noise.py
 OPENBLAS_NUM_THREADS=1 python3 -B packets/select_mix.py
 OPENBLAS_NUM_THREADS=1 python3 -B packets/study.py
 ```

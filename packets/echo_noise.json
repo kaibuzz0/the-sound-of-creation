@@ -1,0 +1,133 @@
+{
+  "gain": 0.95,
+  "delay_samples": 8,
+  "noise_sd": 0.05,
+  "starts": [
+    0.125,
+    1.125,
+    2.125,
+    3.125,
+    4.125,
+    5.125,
+    6.125,
+    7.125,
+    8.125,
+    9.125,
+    10.125,
+    11.125,
+    12.125,
+    13.125,
+    14.125,
+    15.125
+  ],
+  "trials_per_seed": 3840,
+  "control": {
+    "fixed": {
+      "correct": 3008,
+      "tied": 0,
+      "wrong": 832
+    },
+    "calibrated": {
+      "correct": 3840,
+      "tied": 0,
+      "wrong": 0
+    },
+    "direction": {
+      "correct": 3840,
+      "tied": 0,
+      "wrong": 0
+    }
+  },
+  "trials": [
+    {
+      "seed": 9101,
+      "fixed": {
+        "correct": 2989,
+        "tied": 0,
+        "wrong": 851
+      },
+      "calibrated": {
+        "correct": 3648,
+        "tied": 0,
+        "wrong": 192
+      },
+      "direction": {
+        "correct": 1241,
+        "tied": 0,
+        "wrong": 2599
+      }
+    },
+    {
+      "seed": 9102,
+      "fixed": {
+        "correct": 2946,
+        "tied": 0,
+        "wrong": 894
+      },
+      "calibrated": {
+        "correct": 3678,
+        "tied": 0,
+        "wrong": 162
+      },
+      "direction": {
+        "correct": 1282,
+        "tied": 0,
+        "wrong": 2558
+      }
+    },
+    {
+      "seed": 9103,
+      "fixed": {
+        "correct": 2988,
+        "tied": 0,
+        "wrong": 852
+      },
+      "calibrated": {
+        "correct": 3687,
+        "tied": 0,
+        "wrong": 153
+      },
+      "direction": {
+        "correct": 1286,
+        "tied": 0,
+        "wrong": 2554
+      }
+    },
+    {
+      "seed": 9104,
+      "fixed": {
+        "correct": 2955,
+        "tied": 0,
+        "wrong": 885
+      },
+      "calibrated": {
+        "correct": 3676,
+        "tied": 0,
+        "wrong": 164
+      },
+      "direction": {
+        "correct": 1256,
+        "tied": 0,
+        "wrong": 2584
+      }
+    },
+    {
+      "seed": 9105,
+      "fixed": {
+        "correct": 2978,
+        "tied": 0,
+        "wrong": 862
+      },
+      "calibrated": {
+        "correct": 3674,
+        "tied": 0,
+        "wrong": 166
+      },
+      "direction": {
+        "correct": 1234,
+        "tied": 0,
+        "wrong": 2606
+      }
+    }
+  ]
+}
