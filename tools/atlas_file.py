@@ -33,15 +33,19 @@ def build():
     if hashlib.sha256(data[0]).hexdigest() != json.loads(data[1])["archive_sha256"]:
         raise ValueError("Archive checksum mismatch")
     html = (UI / "index.html").read_text(encoding="utf-8")
-    css = (UI / "style.css").read_text(encoding="utf-8")
+    styles = re.findall(r'<link rel="stylesheet" href="([^"]+)">', html)
+    if styles != ["style.css", "share.css"]:
+        raise ValueError("Check stylesheet order before embedding")
+    css = "\n".join((UI / path).read_text(encoding="utf-8") for path in styles)
     css = re.sub(r"url\((.+?)\)", inline_font, css)
     # File URLs are local to one device. Record exports remain available.
     css += "\n#copy{display:none}\n"
     html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>")
+    html = html.replace('<link rel="stylesheet" href="share.css">', "")
     for link in ("../icon.svg", "../research/assets/mark.svg"):
         html = html.replace(link, asset(UI / link, "image/svg+xml"))
     scripts = re.findall(r'<script defer src="([^"]+)"></script>', html)
-    if scripts != ["data.js", "lab.js", "themes.js", "map.js", "map-ui.js", "app.js"]:
+    if scripts != ["data.js", "lab.js", "themes.js", "map.js", "map-ui.js", "app.js", "qr.js", "share.js"]:
         raise ValueError("Check script order before embedding")
     html = re.sub(r'\s*<script defer src="[^"]+"></script>', "", html)
     html = html.replace('href="../sounds-to-matter.json" download', 'download="sounds-to-matter.json"')

@@ -1,5 +1,5 @@
 // An edition activates only after its complete shell is fetched and old tabs close.
-const CACHE='genesis-shell-v13';
+const CACHE='genesis-shell-v14';
 const assets=[
   "./",
   "./index.html",
@@ -38,6 +38,9 @@ const assets=[
   "./explore/lab.js",
   "./explore/map-ui.js",
   "./explore/map.js",
+  "./explore/qr.js",
+  "./explore/share.css",
+  "./explore/share.js",
   "./explore/style.css",
   "./explore/themes.js"
 ];

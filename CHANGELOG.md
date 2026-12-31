@@ -1,5 +1,10 @@
 # Release notes
 
+## Share by QR code
+
+- The Share button opens a QR code at the top of the observatory and research atlas. Copy a public link, save a PNG or use the device share menu when available.
+- The v14 cache includes 42 routes and the portable ZIP contains 43 files. Sharing works in the standalone atlas too.
+
 ## 3D research map · 2026-12-31
 
 - Explore all 1,000 records in 3D from the home page, research chapter, atlas or record reader. Isolate one of three themes, search, rotate with touch or keyboard, and follow a path between any two records.
