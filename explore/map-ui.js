@@ -258,7 +258,7 @@ function create(db,{esc,icon,num,label}){
     $('guide-count').textContent=num(guides)
     for(const a of document.querySelectorAll('.map-walks a')){
       const [,start,end]=a.hash.split('/')
-      a.hash=locationOf(start,end)
+      a.setAttribute('href',locationOf(start,end))
     }
   }
   $('themes').onclick=e=>{

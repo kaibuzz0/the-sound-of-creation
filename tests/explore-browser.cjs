@@ -25,6 +25,7 @@ module.exports = async function atlas(page, viewport, {click, txt, choose, fits,
   }
   await page.context().setOffline(true)
   await page.goto('http://127.0.0.1:8080/')
+  assert.equal(await $('.welcome .map-entry').getAttribute('href'),'explore/index.html#map')
   await click('.welcome .atlas-entry')
   await wait('.hit')
   await page.evaluate(()=>document.fonts.ready)
@@ -215,6 +216,7 @@ module.exports = async function atlas(page, viewport, {click, txt, choose, fits,
   await $('#map-guides').uncheck()
   assert.match(await txt('#map-path'),/No archive path/)
   assert.match(page.url(),/TTV-09\/archive-only$/)
+  assert.equal(await $('.map-walks a').first().getAttribute('href'),'#map/STM-009/LEV-08/archive-only')
   if(viewport.width===390){
     await page.reload()
     await wait('#map-path')
