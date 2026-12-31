@@ -47,6 +47,10 @@ The pitch assignments are modern prompts for study. Textual evidence, mathematic
 
 The 50 ms model fits 12 sine/cosine pairs and an offset by QR least squares. Estimated pitch and a chosen fixed base answer different questions. A small residual only describes the selected window. Short recordings, speech transitions, background tones and octave errors can change the result. The files are decoded locally before analysis of the first 15 seconds. Prefer short mono PCM WAV files. Recording names and audio are excluded from exports.
 
+## Phone edition
+
+Run `python3 tools/atlas_file.py` once to build **Sounds-to-Matter-Atlas.html**. Open that file in a JavaScript-enabled browser. The reader embeds the archive, search, both signal experiments, all four study lists and fonts. No server is needed. The chapter links open the full online observatory. Bookmark persistence depends on browser support for local files. The copy-link control is hidden because each device has its own file path.
+
 ## Use without a network
 
 On the [offline page](https://kaibuzz0.github.io/the-sound-of-creation/#offline), choose **Enable offline access**, reload online and check cached resources. A new worker waits until existing tabs close. Export your journal before clearing site data or changing browsers. Journals and bookmarks use the existing local keys `hive-reflection` and `genesis-bookmark`. They do not travel with the ZIP.

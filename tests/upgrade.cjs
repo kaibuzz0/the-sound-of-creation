@@ -3,6 +3,7 @@ const {execFileSync}=require('node:child_process')
 const fs=require('node:fs'),path=require('node:path')
 const assert=require('node:assert/strict')
 module.exports=async function upgrade(browser){
+ await require('./atlas-file.cjs')(browser)
  const stage=fs.mkdtempSync(path.join(process.cwd(),'test-edition-'))
  const url='http://127.0.0.1:8080/'+path.basename(stage)+'/'
  const ctx=await browser.newContext({viewport:{width:390,height:844}})

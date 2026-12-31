@@ -412,11 +412,18 @@ function route(){
 }
 async function boot(){
   const paths=[archiveURL,'../catalog/navigation.json','../catalog/chapters.json','../catalog/tools.json']
-  const data=await Promise.all(paths.map(async path=>{
-    const response=await fetch(path)
-    if(!response.ok)throw new Error('Archive file unavailable')
-    return response.arrayBuffer()
-  }))
+  const embedded=$('archive-payload')
+  let data
+  if(embedded){
+    data=JSON.parse(embedded.textContent).map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)
+    $('download').href=URL.createObjectURL(new Blob([data[0]],{type:'application/json'}))
+  }else{
+    data=await Promise.all(paths.map(async path=>{
+      const response=await fetch(path)
+      if(!response.ok)throw new Error('Archive file unavailable')
+      return response.arrayBuffer()
+    }))
+  }
   const [archive,nav,chapters,tools]=data.map(bytes=>JSON.parse(new TextDecoder().decode(bytes)))
   if(window.crypto?.subtle){
     const digest=await crypto.subtle.digest('SHA-256',data[0])
