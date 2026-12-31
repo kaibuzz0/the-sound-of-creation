@@ -15,12 +15,12 @@ module.exports=async function upgrade(browser){
   execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
   const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
   const current=actual.match(/const CACHE='([^']+)'/)[1]
-  const previous='genesis-shell-v12'
-  // Simulate an older installation without the map modules.
-  const mapFiles=['./explore/themes.js','./explore/map.js','./explore/map-ui.js']
+  const previous='genesis-shell-v13'
+  // Simulate the map edition before QR sharing was added.
+  const shareFiles=['./explore/qr.js','./explore/share.js','./explore/share.css']
   const assets=actual.match(/const assets=(\[[\s\S]+?\]);/)[1]
-  const priorAssets=JSON.parse(assets).filter(file=>!mapFiles.includes(file))
-  assert.equal(priorAssets.length,36)
+  const priorAssets=JSON.parse(assets).filter(file=>!shareFiles.includes(file))
+  assert.equal(priorAssets.length,39)
   fs.writeFileSync(worker,actual.replace(current,previous).replace(assets,JSON.stringify(priorAssets)))
   // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
   // Model two distinct publication times even when the disk writes are milliseconds apart.
@@ -41,22 +41,22 @@ module.exports=async function upgrade(browser){
   // Read from the worker's scope and wait for both the newly installed
   // worker and its completed cache transaction. Opening a cache by name
   // before installation can create an empty cache and hide a missing one.
-  const ready=await first.evaluate(async ({current,previous,mapFiles})=>{
+  const ready=await first.evaluate(async ({current,previous,shareFiles})=>{
    const reg=await navigator.serviceWorker.ready
    const deadline=performance.now()+11000
    let snapshot
    do{
     const keys=await caches.keys()
-    const files=await Promise.all(mapFiles.map(file=>caches.match(
+    const files=await Promise.all(shareFiles.map(file=>caches.match(
       new URL(file,reg.scope).href,{cacheName:current})))
     const count=keys.includes(current)?(await (await caches.open(current)).keys()).length:0
     snapshot={state:reg.waiting?.state,old:keys.includes(previous),count,files:files.map(r=>r?.ok)}
-    if(snapshot.state==='installed'&&count===39&&snapshot.files.every(Boolean))break
+    if(snapshot.state==='installed'&&count===42&&snapshot.files.every(Boolean))break
     await new Promise(resolve=>setTimeout(resolve,75))
    }while(performance.now()<deadline)
    return snapshot
-  },{current,previous,mapFiles})
-  assert.deepEqual(ready,{state:'installed',old:true,count:39,files:[true,true,true]})
+  },{current,previous,shareFiles})
+  assert.deepEqual(ready,{state:'installed',old:true,count:42,files:[true,true,true]})
   // No skipWaiting. The old edition remains usable until the last client closes.
   // Observe from a same-origin page outside the nested worker's scope. Reopening
   // the app during client teardown can give the old worker another active tab.

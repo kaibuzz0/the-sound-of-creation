@@ -20,6 +20,10 @@ module.exports = async function testAtlasFile(browser) {
     await page.goto(pathToFileURL(destination).href+'#map/AST-Earth')
     await page.waitForSelector('#map')
     await page.waitForFunction(()=>document.querySelector('#map-selected-id')?.textContent==='AST-Earth')
+    await page.locator('#share-page').tap()
+    assert.equal(await page.locator('#share-url').inputValue(),'https://kaibuzz0.github.io/the-sound-of-creation/explore/#map/AST-Earth')
+    assert.ok(await page.locator('#share-qr').isVisible())
+    await page.locator('#share-close').tap()
     // Pick a real projected point well away from overlapping ones. A tap
     // should select the ID, and dragging should rotate without selecting.
     const model=require('../explore/map.js')

@@ -7,6 +7,8 @@
 
 [Explore the research index](catalog/README.md) · [Browse the 20 chapters, open questions, tools and sources](catalog/DIRECTORY.md) · [Compare earlier editions](catalog/HISTORY.md)
 
+Use **Share** at the top of the site or atlas to show a QR code, save it as a PNG or copy the link. Compatible phones also offer **Send…**. Even from an offline copy, the QR opens the published page and preserves map endpoints and guide mode. A new device needs an internet connection to open it. The [encoder](explore/qr.js) runs locally and includes the license notices for Kazuhiko Arase’s QRCode for JavaScript as distributed in qrcode-terminal 0.12.0.
+
 ## [3D research map](https://kaibuzz0.github.io/the-sound-of-creation/explore/#map)
 
 Start with [acoustic modes, Chladni patterns and tracked particles](https://kaibuzz0.github.io/the-sound-of-creation/explore/#map/STM-009/LEV-08). This three-record example crosses all three themes through two archive links. Open any step to inspect its evidence. Choose **Locate in 3D map** on a record to start a new route from it.
@@ -30,7 +32,7 @@ Try [root 92 in the observatory](https://kaibuzz0.github.io/the-sound-of-creatio
 - **Trace a path.** Open `CLK-11` and enter `TTV-09` as the destination. The guide connects two groups by a sampling analogy. Select **Original links only** to see the gap. The [directory](catalog/README.md) explains the 1,903 archive links and 26 separate guide links.
 - **Study guide** connects 20 chapters, 15 research questions, 46 tools and 13 source identities. Search tools by name or record ID and filter by evidence status. External literature and project links need a network.
 
-The [historical review](catalog/HISTORY.md) describes earlier packages. The 40-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 39 routes including the root. The launch instructions in the ZIP use a local server.
+The [historical review](catalog/HISTORY.md) describes earlier packages. The 43-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 42 routes including the root. The launch instructions in the ZIP use a local server.
 
 ## Begin with a question
 

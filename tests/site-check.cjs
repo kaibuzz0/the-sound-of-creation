@@ -35,6 +35,22 @@ require('./word-study.cjs')
 require('./lab.cjs')
 require('./explore-data.cjs')
 require('./map.cjs')
+const publicLink=require('../explore/share.js')
+const qr=require('../explore/qr.js')
+const origin='https://kaibuzz0.github.io/the-sound-of-creation/'
+for(const [local,atlas,path] of [
+ ['file:///private/Atlas.html#map/PKT-09/LEV-08/archive-only',true,'explore/#map/PKT-09/LEV-08/archive-only'],
+ ['http://localhost:8080/?unrelated=value#top',false,''],
+ ['http://localhost:8080/?root=240#geometry',false,'?root=240#geometry'],
+ ['https://example.com/?finding=G18#harmonic-mathematics',false,'?finding=G18#harmonic-mathematics'],
+ ['file:///folder/my.html#record/STM-009',true,'explore/#record/STM-009']
+]){
+ const link=publicLink(new URL(local),atlas)
+ assert.equal(link,origin+path)
+ const matrix=qr(link)
+ assert.ok(matrix.length>=21 && matrix.every(row=>row.length===matrix.length && row.every(x=>typeof x==='boolean')))
+}
+console.log('PASS local QR encoding and public share URLs')
 
 const {execFileSync}=require('node:child_process')
 const {createHash}=require('node:crypto')
