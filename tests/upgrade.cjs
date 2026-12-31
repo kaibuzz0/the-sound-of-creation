@@ -15,12 +15,13 @@ module.exports=async function upgrade(browser){
   execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
   const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
   const current=actual.match(/const CACHE='([^']+)'/)[1]
-  const previous='genesis-shell-v13'
-  // Simulate the map edition before QR sharing was added.
+  const previous='genesis-shell-v14'
+  // The previous edition already contained the QR encoder and dialog.
   const shareFiles=['./explore/qr.js','./explore/share.js','./explore/share.css']
   const assets=actual.match(/const assets=(\[[\s\S]+?\]);/)[1]
-  const priorAssets=JSON.parse(assets).filter(file=>!shareFiles.includes(file))
-  assert.equal(priorAssets.length,39)
+  const priorAssets=JSON.parse(assets)
+  assert.equal(priorAssets.length,42)
+  assert.ok(shareFiles.every(file=>priorAssets.includes(file)))
   fs.writeFileSync(worker,actual.replace(current,previous).replace(assets,JSON.stringify(priorAssets)))
   // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
   // Model two distinct publication times even when the disk writes are milliseconds apart.

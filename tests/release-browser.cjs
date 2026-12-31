@@ -159,7 +159,7 @@ module.exports=async function(page,assert,viewport){
  assert.equal(await $('#of-assets li').count(),42)
  assert.equal(await $('#of-assets').getAttribute('aria-busy'),'false')
  const keys=await page.evaluate(()=>caches.keys())
- assert.deepEqual(keys.filter(key=>/^genesis-shell-v\d+$/.test(key)),['genesis-shell-v14'])
+ assert.deepEqual(keys.filter(key=>/^genesis-shell-v\d+$/.test(key)),['genesis-shell-v15'])
  assert.ok(keys.includes('other-application'))
  await page.context().setOffline(true)
  await page.goto('http://127.0.0.1:8080/?finding=G14#harmonic-mathematics')
