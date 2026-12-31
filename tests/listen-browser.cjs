@@ -27,7 +27,22 @@ module.exports = async function checkEntry(browser) {
             peak = Math.max(peak,Math.abs(v))
             if (v>0 && samples[i-1]<=0) crossings++
           })
-          window.played.push({peak,crossings,length:this.buffer.duration})
+          // A cosine starts positive. Fading up from a zero sample then
+          // creates an extra sign crossing. Check actual samples instead.
+          const rate=this.buffer.sampleRate
+          const matches=[]
+          for (const [kind,hz,gain] of [['cos',216,2*Math.SQRT2],['cos',432,2*Math.SQRT2],
+            ['sin',216,1],['sin',432,1],['sin',324,1],['sin',324,0],['sin',432,2]]) {
+            let error=0
+            for(let i=0;i<samples.length;i++){
+              const env=Math.min(1,i/(.035*rate),(samples.length-i-1)/(.06*rate))
+              const expected=.045*gain*Math[kind](2*Math.PI*hz*i/rate)*env
+              error=Math.max(error,Math.abs(samples[i]-expected))
+              if (error>1e-7) break
+            }
+            if (error<=1e-7) matches.push(kind+hz+'x'+gain.toFixed(3))
+          }
+          window.played.push({peak,crossings,length:this.buffer.duration,matches})
           return start.apply(this,args)
         }
       })
@@ -84,7 +99,8 @@ module.exports = async function checkEntry(browser) {
       await click('#dot-pair button:last-child')
       await page.waitForFunction(()=>window.played.length===8)
       assert.match(await at('#dot-note').innerText(),/Different spots. Same sound/)
-      assert.deepEqual(await page.evaluate(()=>window.played.slice(4).map(p=>Math.round(p.crossings/2))),[216,432,216,216])
+      assert.deepEqual(await page.evaluate(()=>window.played.slice(4).map(p=>p.matches)),
+        [['cos216x2.828'],['cos432x2.828'],['cos216x2.828'],['cos216x2.828']])
       await click('#dot-stop')
       await page.goBack()
       await at('#listen').waitFor()
@@ -96,7 +112,8 @@ module.exports = async function checkEntry(browser) {
         await screenshot('cancel')
         await page.waitForFunction(()=>!document.querySelector('#show-demo').hasAttribute('data-running'))
         const demo=await page.evaluate(()=>window.played.slice(8))
-        assert.deepEqual(demo.map(p=>Math.round(p.crossings/2)),[216,432,324,0,432])
+        assert.deepEqual(demo.map(p=>p.matches),[['sin216x1.000'],['sin432x1.000'],
+          ['sin324x1.000'],['sin324x0.000'],['sin432x2.000']])
         assert.equal(demo[3].peak,0)
         assert.ok(await at('#add-echo').isChecked())
         assert.equal(await at('#tone-hz').innerText(),'432 Hz')

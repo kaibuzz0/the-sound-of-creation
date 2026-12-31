@@ -177,7 +177,9 @@
     const panel = home ? get('top') : single || (study ? grid : get(id))
     const heading = home ? get('start').querySelector('h1')
       : (group ? get(group[3][0]) : panel).querySelector('h2')
-    panel.scrollIntoView({block:'start'})
+    // Focused pages start below the masthead. Keep the top menu fully visible.
+    if (single || !study) window.scrollTo(0,0)
+    else panel.scrollIntoView({block:'start'})
     if (heading) {
       heading.tabIndex = -1
       heading.focus({preventScroll:true})

@@ -1,4 +1,5 @@
 const { chromium }=require('playwright');const assert=require('node:assert/strict');(async()=>{const browser=await chromium.launch({headless:true});try{
+await require('./phone-file.cjs')(browser)
 await require('./listen-browser.cjs')(browser)
 await require('./share-selection.cjs')(browser)
 for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:390,height:844},{width:360,height:800}]){const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8080/')
