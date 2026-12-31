@@ -9,7 +9,7 @@ const assert = require('node:assert/strict')
 module.exports = async function testAtlasFile(browser) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-'))
   const destination = path.join(directory, 'Atlas file.html')
-  const context = await browser.newContext({viewport:{width:390, height:844}, offline:true})
+  const context = await browser.newContext({viewport:{width:390, height:844}, hasTouch:true, offline:true})
   try {
     execFileSync('python3',['tools/atlas_file.py',destination],{stdio:'inherit'})
     const page = await context.newPage()
@@ -20,6 +20,30 @@ module.exports = async function testAtlasFile(browser) {
     await page.goto(pathToFileURL(destination).href+'#map/AST-Earth')
     await page.waitForSelector('#map')
     await page.waitForFunction(()=>document.querySelector('#map-selected-id')?.textContent==='AST-Earth')
+    // Pick a real projected point well away from overlapping ones. A tap
+    // should select the ID, and dragging should rotate without selecting.
+    const model=require('../explore/map.js')
+    const db=require('../explore/data.js').build(require('../sounds-to-matter.json'),
+      require('../catalog/navigation.json'),require('../catalog/chapters.json'),require('../catalog/tools.json'))
+    const canvas=page.locator('#map-canvas')
+    await canvas.evaluate(el=>document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(el.width)))))
+    const box=await canvas.boundingBox()
+    const points=model.build(db).nodes.map(node=>({
+      ...model.project(node,model.camera(),box.width,box.height),id:node.id}))
+    const candidate=points.find(p=>p.id!=='AST-Earth' && p.y>60 && p.y<box.height-60 &&
+      points.every(q=>p===q || Math.hypot(p.x-q.x,p.y-q.y)>7))
+    assert.ok(candidate)
+    await page.touchscreen.tap(box.x+candidate.x,box.y+candidate.y)
+    await page.waitForFunction(id=>document.querySelector('#map-selected-id').textContent===id,candidate.id)
+    const pixels=()=>canvas.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>resolve(el.toDataURL()))))
+    const before=await pixels()
+    await page.mouse.move(box.x+95,box.y+140)
+    await page.mouse.down()
+    await page.mouse.move(box.x+170,box.y+155,{steps:4})
+    await page.mouse.up()
+    assert.ok(before!==await pixels(),'Pointer drag must redraw the standalone map')
+    assert.equal(await page.locator('#map-selected-id').textContent(),candidate.id)
+    console.log('PASS single-file touch selection and drag rotation')
     await page.locator('#tab-archive').click()
     await page.waitForSelector('#query')
     assert.equal(await page.locator('#total').innerText(),'1,000 records')

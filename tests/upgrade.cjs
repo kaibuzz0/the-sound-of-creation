@@ -38,19 +38,37 @@ module.exports=async function upgrade(browser){
   assert.ok(before.includes(previous)&&!before.includes(current))
   fs.writeFileSync(worker,actual)
   await first.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
-  await first.waitForFunction(async()=>{const reg=await navigator.serviceWorker.ready;return reg.waiting?.state==='installed'})
-  const keys=await first.evaluate(()=>caches.keys())
-  assert.ok(keys.includes(current)&&keys.includes(previous))
-  const cached=await first.evaluate(async ({current,mapFiles})=>{
-   const cache=await caches.open(current)
-   return Promise.all(mapFiles.map(async file=>(await cache.match(file))?.ok))
-  },{current,mapFiles})
-  assert.deepEqual(cached,[true,true,true])
+  // Read from the worker's scope and wait for both the newly installed
+  // worker and its completed cache transaction. Opening a cache by name
+  // before installation can create an empty cache and hide a missing one.
+  const ready=await first.evaluate(async ({current,previous,mapFiles})=>{
+   const reg=await navigator.serviceWorker.ready
+   const deadline=performance.now()+11000
+   let snapshot
+   do{
+    const keys=await caches.keys()
+    const files=await Promise.all(mapFiles.map(file=>caches.match(
+      new URL(file,reg.scope).href,{cacheName:current})))
+    const count=keys.includes(current)?(await (await caches.open(current)).keys()).length:0
+    snapshot={state:reg.waiting?.state,old:keys.includes(previous),count,files:files.map(r=>r?.ok)}
+    if(snapshot.state==='installed'&&count===39&&snapshot.files.every(Boolean))break
+    await new Promise(resolve=>setTimeout(resolve,75))
+   }while(performance.now()<deadline)
+   return snapshot
+  },{current,previous,mapFiles})
+  assert.deepEqual(ready,{state:'installed',old:true,count:39,files:[true,true,true]})
   // No skipWaiting. The old edition remains usable until the last client closes.
   const next=await ctx.newPage()
   await first.close()
   await next.goto(url+'#offline')
-  await next.waitForFunction(async old=>!(await caches.keys()).includes(old),previous)
+  await next.evaluate(async old=>{
+   await navigator.serviceWorker.ready
+   const deadline=performance.now()+11000
+   while(await caches.has(old)){
+    if(performance.now()>deadline)throw Error('Previous cache survived activation')
+    await new Promise(resolve=>setTimeout(resolve,75))
+   }
+  },previous)
   await next.waitForFunction(()=>navigator.serviceWorker.controller!==null)
   await ctx.setOffline(true)
   await next.reload()

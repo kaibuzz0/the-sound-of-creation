@@ -20,8 +20,8 @@ button:hover:not(:disabled){color:var(--ink)}
 :focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [tabindex="-1"]:focus{outline:0}
 ::selection{background:var(--gold);color:var(--base)}
-.skip{position:fixed;top:-100px;z-index:5;padding:12px;background:var(--sheet)}
-.skip:focus{top:5px}
+.skip{position:fixed;top:0;transform:translateY(-110%);z-index:5;padding:12px;background:var(--sheet)}
+.skip:focus{top:5px;transform:none}
 i[data-icon]{display:inline-flex;flex-shrink:0;font-style:normal}
 i svg{width:18px;height:18px;display:block}
 .wrap{max-width:1376px;padding-inline:clamp(20px,5.2vw,76px);margin-inline:auto}
@@ -316,7 +316,7 @@ body.mapping .hero p{margin-left:auto;font-size:14px;color:var(--soft)}
 #map-selection .micro,#map-hits button span,#map-neighbors button span,#map-path a span{color:var(--tone)}
 #map-title{margin:8px 0;font-size:clamp(25px,2.3vw,33px);line-height:1.08;letter-spacing:-.012em}
 #map-status{color:var(--soft);font-size:12px}
-#map-summary{font-size:14px;margin-top:9px;line-height:1.52;max-height:6.1em;overflow:auto}
+#map-summary{font-size:14px;margin-top:9px;line-height:1.52;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .map-actions{gap:8px}
 .map-actions a,.map-actions button,#map-trace{min-height:42px;padding:0 12px;font-size:13px}
 .map-actions a{flex:1;background:var(--aqua);color:var(--base);font-weight:700}
@@ -363,7 +363,7 @@ body.mapping .hero p{margin-left:auto;font-size:14px;color:var(--soft)}
  #map-title{font-size:29px}
  #map-path,#map-neighbors{max-height:310px;min-height:0}
  #map-selection{display:flex;flex-direction:column}
- #map-summary{max-height:9.1em}
+ #map-summary{-webkit-line-clamp:6}
  .map-walks{grid-template-columns:1fr}
  .map-walks a{padding:15px}
  .map-actions button,.map-actions a,#map-trace{min-height:45px;font-size:14px}

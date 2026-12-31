@@ -214,7 +214,15 @@ module.exports = async function atlas(page, viewport, {click, txt, choose, fits,
   await fits('map guide path')
   await $('#map-guides').uncheck()
   assert.match(await txt('#map-path'),/No archive path/)
+  assert.match(page.url(),/TTV-09\/archive-only$/)
+  if(viewport.width===390){
+    await page.reload()
+    await wait('#map-path')
+    assert.equal(await $('#map-guides').isChecked(),false)
+    assert.match(await txt('#map-path'),/No archive path/)
+  }
   await $('#map-guides').check()
+  assert.match(page.url(),/TTV-09$/)
   await wait(steps)
   assert.match(await txt('#map-path'),/Guide/)
   assert.deepEqual(await pathIds(),guided)

@@ -490,7 +490,7 @@ function activate(group,view){
 }
 let mapView
 function route(){
-  const [part,arg,n]=location.hash.slice(1).split('/')
+  const [part,arg,n,mode]=location.hash.slice(1).split('/')
   const tab=['guide','lab','map'].includes(part)?part:'archive'
   const id=part==='record'?db.lookup(arg):null
   if(part==='record'&&!id)flash('Record not found. Showing the archive.')
@@ -515,7 +515,7 @@ function route(){
   document.title=(id?id+' · ':'' )+$('pageTitle').textContent+' · The Sound of Creation'
   if(tab==='map'){
     if(!mapView)mapView=SoundMapUI.create(db,{esc,icon,num,label})
-    mapView.open(arg,n)
+    mapView.open(arg,n,mode)
     if(!wasMap)scrollTo(0,0)
     return
   }

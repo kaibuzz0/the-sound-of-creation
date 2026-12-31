@@ -27,6 +27,7 @@ for (const node of nodes) {
   assert.ok(xyz(node).every(Number.isFinite), node.id);
 }
 assert.equal(new Set(nodes.map(n => xyz(n).join(','))).size, nodes.length, 'Coincident positions');
+for (const node of nodes) assert.equal(db.search(node.id)[0]?.id, node.id);
 assert.ok(new Set(nodes.map(n => n.z)).size > 1, 'Map needs depth');
 assert.deepEqual(positions(nodes), positions(build(db).nodes), 'Unstable layout');
 assert.deepEqual(db.records.map(r => [r.id, r.domain, r.evidence, r.section]), source);
@@ -65,6 +66,10 @@ for (const target of [origin, ...Object.values(centers)]) {
 for (const node of nodes) {
   const p = screen(node);
   assert.ok([...xyz(p), p.scale].every(Number.isFinite) && p.scale > 0, node.id);
+  for (const [w,h] of [[290,330],[330,330],[718,420],[730,445],[1170,525]]) {
+    const {x,y} = project(node,camera,w,h);
+    assert.ok(x>0 && x<w && y>0 && y<h, node.id+' outside overview');
+  }
 }
 const side = {...origin, x: 1}, front = {...origin, z: 1};
 assert.ok(distance(screen(side, {zoom: 2})) > distance(screen(side)));

@@ -87,8 +87,8 @@
 
   function paint(ctx,graph,view,w,h,state){
     const projectPoint = projection(view,w,h)
-    const {selected,hover,theme,guides,path} = state
-    const pathIds = new Set(path||[]), near = new Set(), hot = []
+    const {selected,hover,theme,guides,path,disconnected} = state
+    const pathIds = new Set(path||disconnected||[]), near = new Set(), hot = []
     const points = [], screen = new Map()
     const small = w<500
     const focus = hover||selected
@@ -128,8 +128,8 @@
       if(e.guide&&!guides) continue
       const a = screen.get(e.from), b = screen.get(e.to)
       if(!a||!b) continue
-      const trace = pathIds.has(a.id)&&pathIds.has(b.id)
-      if(trace || (!path && (a.id===focus || b.id===focus))){
+      const trace = path && pathIds.has(a.id)&&pathIds.has(b.id)
+      if(trace || (!pathIds.size && (a.id===focus || b.id===focus))){
         near.add(a.id)
         near.add(b.id)
         hot.push({a,b,guide:e.guide})
@@ -137,7 +137,7 @@
       }
       const same = a.node.theme===b.node.theme
       ctx.strokeStyle = e.guide?'#ffcd88':same?colors[a.node.theme]:'#afd7e9'
-      ctx.globalAlpha = (path?.22:1)*(e.guide?.44:same?.21:.105)
+      ctx.globalAlpha = (pathIds.size ? .22 : 1)*(e.guide ? .44 : same ? .21 : .105)
       if(e.guide) ctx.setLineDash([4,5])
       ctx.beginPath()
       ctx.moveTo(a.x,a.y)
@@ -151,8 +151,8 @@
       const bright = near.has(p.id)||pathIds.has(p.id)||p.id===focus||p.id===selected
       const power = Math.min(1,Math.log2(p.node.degree+1)*.18)
       const r = bright?(small?3.5:4.2):(.75+power*2.35)*p.scale*p.scale*(small?.71:1)*Math.min(1.55,Math.sqrt(view.zoom))
-      if(bright || (!path && power>.45)) glow(p.x,p.y,r*(bright?5:4),color,bright?.62:.23)
-      ctx.globalAlpha = bright?1:path?.28:Math.min(1,.78+.36*p.z+power*.24)
+      if(bright || (!pathIds.size && power>.45)) glow(p.x,p.y,r*(bright?5:4),color,bright ? .62 : .23)
+      ctx.globalAlpha = bright ? 1 : pathIds.size ? .28 : Math.min(1,.78+.36*p.z+power*.24)
       ctx.fillStyle = color
       circle(p,r,true)
       if(bright||power>.67){

@@ -14,7 +14,7 @@ function create(db,{esc,icon,num,label}){
   const color = id=>M.colors[graph.byId.get(id).theme]
   const small = matchMedia('(max-width:800px)')
   const notice = message=>{$('notice').textContent=message}
-  const locationOf = (id,end='')=>'#map/'+id+(end?'/'+end:'')
+  const locationOf = (id,end='')=>'#map/'+id+(end?'/'+end+(state.guides?'':'/archive-only'):'')
   function schedule(){
     if(active && !document.hidden && !frame) frame=requestAnimationFrame(draw)
   }
@@ -96,7 +96,7 @@ function create(db,{esc,icon,num,label}){
     const start=tracing?state.selected:id, end=tracing?id:''
     const hash=locationOf(start,end)
     pending=source
-    if(location.hash===hash) open(start,end)
+    if(location.hash===hash) open(start,end,state.guides?'':'archive-only')
     else location.hash=hash
   }
   function locate(e){
@@ -256,6 +256,10 @@ function create(db,{esc,icon,num,label}){
     }
     $('archive-count').textContent=num(archive)
     $('guide-count').textContent=num(guides)
+    for(const a of document.querySelectorAll('.map-walks a')){
+      const [,start,end]=a.hash.split('/')
+      a.hash=locationOf(start,end)
+    }
   }
   $('themes').onclick=e=>{
     const btn=e.target.closest('button')
@@ -268,6 +272,10 @@ function create(db,{esc,icon,num,label}){
   }
   $('guides').onchange=()=>{
     state.guides=$('guides').checked
+    // Preserve an archive-only result (including a disconnected pair) on
+    // reload or copy without adding a browser history entry for each toggle.
+    if(destination) history.replaceState(history.state,'',locationOf(state.selected,destination))
+    layer()
     inspect()
     schedule()
   }
@@ -287,9 +295,10 @@ function create(db,{esc,icon,num,label}){
     $('path').hidden=!destination
     $('neighbors').hidden=!!destination
     $('trace').hidden=!!destination
-    state.path=destination?db.path(id,destination,!state.guides):null
+    const path=destination?db.path(id,destination,!state.guides):null
+    state.path=path
+    state.disconnected=destination&&!path?[id,destination]:null
     if(destination){
-      const path=state.path
       const heading=path?path.length===1?'Same record':(path.length-1)+' link'+(path.length===2?'':'s'):'No archive path'
       let html='<div class="map-row"><strong>'+heading+'</strong><a id="map-clear" href="'+locationOf(id)+'">Clear path</a></div>'
       if(!path) html+='<p>'+esc(id)+' to '+esc(destination)+' needs a reading guide. Turn on guides to connect them.</p>'
@@ -317,7 +326,7 @@ function create(db,{esc,icon,num,label}){
     const button=e.target.closest('[data-node]')
     if(button) go(button.dataset.node)
   }
-  function open(arg,end){
+  function open(arg,end,mode){
     const source=pending
     pending=''
     const entering=!active
@@ -328,6 +337,8 @@ function create(db,{esc,icon,num,label}){
     const a=arg&&db.lookup(arg),b=end&&db.lookup(end)
     state.selected=a||'PLT-09'
     destination=a&&b||''
+    if(destination) state.guides=mode!=='archive-only'
+    $('guides').checked=state.guides
     notice((arg&&!a)||(end&&!b)?'Unknown record ID. Showing a single record.':'')
     if(source!=='theme' && (source!=='point'||destination)) state.theme=''
     if(source!=='point'||destination) reset()
