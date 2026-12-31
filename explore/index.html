@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081b24">
+  <title>Research atlas · The Sound of Creation</title>
+  <meta name="description" content="Explore the Sounds to Matter archive. Trace connections between 900 records, test harmonic timing and compare the original evidence.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to content</a>
+<header>
+  <div class="bar wrap">
+    <a class="brand" href="../index.html"><img src="../research/assets/mark.svg" alt="" width="43" height="43">The Sound of Creation</a>
+    <nav aria-label="Research atlas">
+      <a href="#archive" id="tab-archive"><i data-icon="archive"></i>Archive</a>
+      <a href="#lab" id="tab-lab"><i data-icon="wave"></i>Signal lab</a>
+      <a href="#guide" id="tab-guide"><i data-icon="book"></i>Study guide</a>
+    </nav>
+    <a class="home" href="../index.html#paths" aria-label="Return to observatory"><i data-icon="arrow"></i>Observatory</a>
+  </div>
+</header>
+<main id="workspace" tabindex="-1" class="wrap">
+  <div class="banner">
+    <div class="art" aria-hidden="true"></div>
+    <div class="hero">
+      <div class="eyebrow"><span></span> Sounds to Matter <b> / </b> Rev. 82</div>
+      <h1 id="pageTitle">Research <em>atlas</em></h1>
+      <p id="description">900 records <b>·</b> 13 fields <b>·</b> 1,613 original links</p>
+    </div>
+  </div>
+  <p id="loading" role="status">Opening the research archive…</p>
+  <noscript>This explorer needs JavaScript. The JSON archive is also available in the download below.</noscript>
+  <section id="archive" aria-label="Archive" hidden>
+    <div class="filters">
+      <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="Search topics, keywords or record ID" aria-label="Search the archive" autocomplete="off"><kbd>/</kbd></label>
+      <label class="select"><i data-icon="field"></i><select id="domain" aria-label="Research field"><option value="">All fields</option></select></label>
+      <label class="select"><i data-icon="evidence"></i><select id="evidence" aria-label="Evidence"><option value="">All evidence</option></select></label>
+      <button class="line" id="saved" aria-pressed="false" title="Show bookmarks saved in this browser"><i data-icon="bookmark"></i><span>Saved</span></button>
+    </div>
+    <div class="split">
+      <div class="shelf">
+        <div class="shelftop"><strong id="total" aria-live="polite"></strong>
+          <button id="reset" class="text" hidden>Clear filters</button>
+          <label class="sort"><select id="order" aria-label="Record order"><option value="featured">Featured first</option><option value="original">Archive order</option><option value="title">Title A–Z</option><option value="id">Record ID</option></select></label>
+        </div>
+        <div id="results" role="region" aria-label="Search results"></div>
+        <div id="pager"></div>
+      </div>
+      <article id="record" tabindex="-1" aria-label="Selected record"></article>
+    </div>
+  </section>
+  <section id="lab" aria-label="Signal lab" hidden>
+    <div class="subnav" id="experiments">
+      <a href="#lab" data-view="timing">E8 timing</a>
+      <a href="#lab/sampling" data-view="sampling">Channel recovery</a>
+    </div>
+    <article class="panel" id="experiment"></article>
+  </section>
+  <section id="guide" aria-label="Study guide" hidden>
+    <div class="subnav" id="collections">
+      <a href="#guide" data-view="chapters">Chapters <span>20</span></a>
+      <a href="#guide/questions" data-view="questions">Questions <span>15</span></a>
+      <a href="#guide/tools" data-view="tools">Tools <span>36</span></a>
+      <a href="#guide/sources" data-view="sources">Sources <span>13</span></a>
+    </div>
+    <div id="guideBody"></div>
+  </section>
+</main>
+<footer class="wrap">
+  <div><b id="integrity">Sounds to Matter</b><br>Evidence labels follow the original archive.</div>
+  <div><a href="../index.html#offline">Offline access</a><a id="download" href="../sounds-to-matter.json" download>Archive JSON <i data-icon="download"></i></a></div>
+</footer>
+<p id="notice" role="status" hidden></p>
+</body>
+</html>

@@ -14,7 +14,7 @@ module.exports=async function upgrade(browser){
   execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
   const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
   const current=actual.match(/const CACHE='([^']+)'/)[1]
-  const previous='genesis-shell-v0'
+  const previous='genesis-shell-v8'
   // Use the current asset list in a simulated earlier edition. Only the cache key differs.
   fs.writeFileSync(worker,actual.replace(current,previous))
   // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
@@ -50,6 +50,23 @@ module.exports=async function upgrade(browser){
   await next.locator('.chapter-tools select').selectOption('harmonic-mathematics')
   await next.locator('#tab-cut').click()
   assert.match(await next.locator('#cut-result').textContent(),/Exact 37/)
+  // Serve both entry points under a nested project prefix without a network fallback.
+  const explorer=fs.readFileSync(path.join(stage,'explore/index.html'))
+  for(const entry of ['explore/index.html','explore/','explore']){
+   const response=await next.goto(url+entry+'?offline-test=1')
+   assert.ok(response.ok()&&response.fromServiceWorker(),entry)
+   assert.deepEqual(await response.body(),explorer,entry)
+   assert.equal(new URL(next.url()).pathname,new URL(entry==='explore'?'explore/':entry,url).pathname)
+  }
+  await next.waitForFunction(()=>document.querySelector('#record')?.textContent.trim().length>0)
+  const fetched=await next.evaluate(async()=>{
+   const files=['sounds-to-matter.json','catalog/chapters.json','catalog/navigation.json','catalog/tools.json']
+   return Promise.all(files.map(async file=>{
+    const response=await fetch('../'+file)
+    return response.ok&&!!(await response.json())
+   }))
+  })
+  assert.deepEqual(fetched,[true,true,true,true])
   assert.deepEqual(errors,[])
   console.log('PASS extracted portable edition, waiting worker activation, offline experiments and journal migration')
  }finally{

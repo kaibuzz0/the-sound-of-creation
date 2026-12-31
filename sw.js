@@ -1,5 +1,5 @@
 // An edition activates only after its complete shell is fetched and old tabs close.
-const CACHE='genesis-shell-v8';
+const CACHE='genesis-shell-v9';
 const assets=[
   "./",
   "./index.html",
@@ -27,9 +27,19 @@ const assets=[
   "./research/verify-sources.py",
   "./research/voice.js",
   "./research/voice-lab.js",
-  "./research/word-study.js"
+  "./research/word-study.js",
+  "./sounds-to-matter.json",
+  "./catalog/chapters.json",
+  "./catalog/navigation.json",
+  "./catalog/tools.json",
+  "./explore/app.js",
+  "./explore/data.js",
+  "./explore/index.html",
+  "./explore/lab.js",
+  "./explore/style.css"
 ];
 const urls=new Set(assets.map(path=>new URL(path,self.registration.scope).href));
+const explorer=new URL('./explore/',self.registration.scope);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})));
@@ -42,7 +52,14 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const u=new URL(event.request.url);
+  // Keep relative links correct even for a bare /explore request on a nested Pages site.
+  if(event.request.mode==='navigate'&&u.origin===explorer.origin&&u.pathname+'/'===explorer.pathname){
+    u.pathname=explorer.pathname;
+    event.respondWith(Response.redirect(u.href,302));
+    return;
+  }
   u.search='';u.hash='';
+  if(u.href===explorer.href)u.pathname+='index.html';
   if(!urls.has(u.href))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);

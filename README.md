@@ -7,6 +7,17 @@
 
 [Explore the research index](catalog/README.md) · [Browse the 20 chapters, open questions, tools and sources](catalog/DIRECTORY.md) · [Compare earlier editions](catalog/HISTORY.md)
 
+## Research atlas
+
+This development branch includes the [atlas entry point](explore/index.html). Open **Research atlas** on the home page of the running edition. The public observatory and download links above follow the published branch.
+
+- Search 900 records by ID or keywords. Try `G18`, `SI-c` or `PKT-09`. Filter by field and evidence. Bookmark IDs on this browser, copy a link or export one record with its provenance.
+- Under **Trace a path**, enter `TTV-09` from `CLK-11`. The guide joins two groups by a sampling analogy. Select **Original links only** to see that the archive kept them separate.
+- In **Signal lab**, shift one of 240 root signals and test 540, 648 and 756 Hz. **Channel recovery** compares 24, 25 and 64 samples and a shorter window. The two labs use separate noiseless models. They require no microphone.
+- **Study guide** connects 20 chapters, 15 research questions, 36 tools and 13 source identities. External literature and project links need a network.
+
+The [historical review](catalog/HISTORY.md) and [directory](catalog/README.md) document the earlier package. This edition adds the validated archive and three catalogue tables, with a browser reader and numerical checks. The source archive is unchanged. The download includes 37 files. A service worker caches 36 routes including the root. The launch instructions in the ZIP use a local server.
+
 ## Begin with a question
 
 - **What if a cycle starts halfway through?** The [Sounds to Matter packet study](packets/README.md) reproduces the ten timing and reconstruction records from revision 82. Try the original four-tone signal, a 540 Hz reference and an encoding that keeps the labels distinct without a reference. The [offline archive](sounds-to-matter.json) retains its original 900 records.
@@ -62,7 +73,7 @@ This is a static site with no runtime package installs. All media synthesis runs
 | [Source manifest](research/source-manifest.json) | Names, sizes and SHA-256 fingerprints for the four [originals](research/sound-of-creation-original-sources.zip) |
 | [sw.js](sw.js) and [manifest](manifest.webmanifest) | Installation, versioned offline files and upgrade behavior |
 
-When changing a cached file after a release, bump the cache version in the worker, the offline diagnostic in the HTML and the version expectation in the browser test. Keep the worker asset list and diagnostic list identical. Add runtime assets under `research/` so Pages packages them. Run `python3 tests/portable-check.py --write` after editing packaged files and include the refreshed ZIP in the same commit. The static job rejects stale builds.
+When changing a cached file after a release, bump the cache version in the worker, the offline diagnostic in the HTML and the version expectation in the browser test. Keep the worker asset list and diagnostic list identical. Keep runtime assets under `research/` or `explore/` and update the explicit data list in both the packaging test and Pages staging when adding a dataset. Run `python3 tests/portable-check.py --write` after editing packaged files and include the refreshed ZIP in the same commit. The static job rejects stale builds.
 
 ## Reproduce the checks
 
