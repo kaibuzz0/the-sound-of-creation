@@ -7,6 +7,7 @@
 
 ## Begin with a question
 
+- **What if a cycle starts halfway through?** The [Sounds to Matter packet study](packets/README.md) reproduces the ten timing and reconstruction records from revision 82. Try the original four-tone signal, a 540 Hz reference and an encoding that keeps the labels distinct without a reference. The [offline archive](sounds-to-matter.json) retains its original 900 records.
 - **What does the text say?** [Read Genesis 1:3](https://kaibuzz0.github.io/the-sound-of-creation/#scripture) and compare *yehi* in three settings. The [language library](https://kaibuzz0.github.io/the-sound-of-creation/#library) and [prayer workshop](https://kaibuzz0.github.io/the-sound-of-creation/#prayer) can be used without any audio or mathematical assumptions.
 - **What happens to the sound?** [Open G04](https://kaibuzz0.github.io/the-sound-of-creation/?finding=G04#harmonic-mathematics) and choose **Open demonstration**. Compare adding the two tones with multiplying them. Then move a verse boundary. A mathematical identity stays true even when the symbolic correspondence changes.
 - **Does a word have a pitch?** In the [voice lab](https://kaibuzz0.github.io/the-sound-of-creation/#voice-lab), select H3. Signal B has a component near 432 Hz. Set the reference to 108 Hz and choose H4. The same frequency now has a different harmonic number. Check the error before interpreting that result.
