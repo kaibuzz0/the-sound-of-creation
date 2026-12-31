@@ -20,6 +20,9 @@ assert.equal(window.SoundLab.census(roots, 5).classes, 240)
 assert.throws(() => lab.signal(roots[0], 4), RangeError)
 assert.throws(() => lab.signal(roots[0], 5, 0.5), RangeError)
 assert.throws(() => lab.census(roots.slice(1)), RangeError)
+assert.throws(() => lab.signal(roots[0], 0, 0, 2.5, 1), RangeError)
+assert.throws(() => lab.census(roots, 0, 1, Infinity), RangeError)
+assert.throws(() => lab.signal(roots[0], 5, 0, 2, NaN), RangeError)
 
 // PKT-07 checks actual label substitutions rather than just orbit counts.
 const labels = new Map(roots.map((x, i) => [key(lab.signal(x)), i]))
@@ -36,6 +39,7 @@ const bare = record('PKT-08')
 for (const [pilot, invariant, classes, largest] of
     [[0, 16, bare.classes, bare.class_size], ...record('PKT-09').rows]) {
   const result = lab.census(roots, pilot)
+  assert.deepEqual(lab.census(roots, pilot, 8, 0), result)
   assert.equal(result.classes, classes)
   assert.equal(result.groups.length, 240)
   assert.equal(Math.max(...result.groups.map(g => g.length)), largest)
@@ -43,6 +47,7 @@ for (const [pilot, invariant, classes, largest] of
   assert.equal(shifts.length, invariant)
   roots.forEach((root, i) => {
     const actual = lab.signal(root, pilot)
+    assert.deepEqual(lab.signal(root, pilot, 0, 2, 0), actual)
     near(actual.reduce((sum, v) => sum + v*v, 0) / 16, pilot ? 2.0625 : 2)
     const expected = new Set()
     for (const shift of shifts) {
@@ -54,6 +59,42 @@ for (const [pilot, invariant, classes, largest] of
   if (!pilot) for (const group of bare.first_four_classes_zero_based) {
     assert.deepEqual(result.groups[group[0]], group.map(i => i+1))
   }
+}
+
+// ECH-01 compares rows at the same known start. A two-step echo removes H4.
+const profiles = new Map()
+for (const root of roots) {
+  const samples = lab.signal(root, 0, 0, 2, 1)
+  const name = key(samples)
+  profiles.set(name, (profiles.get(name) || 0) + 1)
+  const noFourth = root.slice(0, 6).concat(0, 0)
+  const original = lab.signal(noFourth)
+  const reflected = lab.signal(noFourth, 0, 2)
+  samples.forEach((v, j) => near(v, original[j] + reflected[j]))
+}
+const notch = {distinct: profiles.size, unique: [...profiles.values()].filter(n => n === 1).length,
+  dark: profiles.get(key(Array(16).fill(0)))}
+assert.deepEqual(notch, {distinct: 137, unique: 60, dark: 4})
+
+// ECH-02 allows every start. The half-cycle echo removes H1, H3 and H5.
+const half = lab.census(roots, 0, 8, 1)
+const halfWithPilot = lab.census(roots, 5, 8, 1)
+assert.equal(half.classes, 13)
+assert.deepEqual(halfWithPilot, half)
+assert.equal(window.SoundLab.census(roots, 5, 8, 1).classes, 13)
+for (const root of roots) {
+  const even = root.map((x, j) => j % 4 >= 2 ? 2*x : 0)
+  const expected = lab.signal(even, 0, 3)
+  const echoed = lab.signal(root, 5, 3, 8, 1)
+  echoed.forEach((v, j) => near(v, expected[j]))
+  const shifted = lab.signal(root, 5, -3)
+  const copy = lab.signal(root, 5, -5)
+  lab.signal(root, 5, -3, -18, -.25).forEach((v, j) => near(v, shifted[j] - .25*copy[j]))
+}
+if (archive.echo_path_tests) {
+  const entry = id => archive.echo_path_tests.find(r => r.id === id).results
+  assert.deepEqual(entry('ECH-01'), notch)
+  assert.deepEqual(entry('ECH-02'), {bare: half.classes, pilot: halfWithPilot.classes})
 }
 
 // QUAD-01–03 and the 0.85-cycle control. Orthogonality depends on the window.
@@ -84,4 +125,39 @@ for (const [base, rate] of record('QUAD-03').rows) {
 assert.throws(() => lab.sampleTrial(108, 0), RangeError)
 assert.throws(() => lab.sampleTrial(NaN), RangeError)
 assert.throws(() => lab.sampleTrial(108, 64, 0), RangeError)
-console.log('PASS browser and Node exports, PKT-07–09, QUAD-01–03 and short windows')
+console.log('PASS browser and Node exports, PKT-07–09, ECH-01–02, QUAD-01–03 and short windows')
+
+// Compare the independent browser solver with the archived Python runs and
+// a separate quadrature over time. Only grid midpoints are counted in PAT-03.
+const cap = archive.ripple_dispersion.map(row=>row.results)
+const pat = archive.ripple_interference.map(row=>row.results)
+for(const [i,hz] of cap[0].surface_hz.entries())
+  near(lab.ripple(hz).wavelengthMm,cap[0].wavelength_mm[i],1e-7)
+for(const [i,h] of cap[2].depth_mm.entries())
+  near(lab.ripple(108,2,h).wavelengthMm,cap[2].wavelength_mm[i],1e-7)
+const direct=lab.ripple(), halfSpeed=window.SoundLab.ripple(432,2)
+near(direct.wavelengthMm, cap[1].direct_mm,1e-7)
+near(halfSpeed.wavelengthMm, cap[1].half_frequency_mm,1e-7)
+assert.equal(halfSpeed.surfaceHz,216)
+const nGrid=pat[2].grid
+for(const [i,degrees] of pat[2].phase_deg.entries()){
+  const field=lab.rippleField(lab.ripple(432,1,5,90,degrees))
+  const coordinate=i=>direct.wavelengthMm*(i+.5)/nGrid
+  let zeros=0
+  for(let x=0;x<nGrid;x++)for(let y=0;y<nGrid;y++)
+    if(field(coordinate(x),coordinate(y))<1e-10)zeros++
+  assert.equal(zeros,pat[2].zeros[i])
+}
+for (const a of [15,30,60,90]) for (const p of [0,15,90,180]){
+  const trial=lab.ripple(432,2,5,a,p),x=1.4,y=-.63,r=Math.PI/180,k=2*Math.PI/trial.wavelengthMm
+  let squared=0
+  for(let i=0;i<36;i++){
+    const t=i*10*r
+    const z=(Math.cos(k*x)*Math.cos(t)+Math.cos(k*(x*Math.cos(a*r)+y*Math.sin(a*r)))*Math.cos(t+p*r))/2
+    squared+=z*z
+  }
+  near(lab.rippleField(trial)(x,y),Math.sqrt(squared/36))
+}
+for(const params of [[0],[Infinity],[1,3],[100,1,0],[200,2,5,0],[432,1,1,10,NaN]])
+  assert.throws(()=>lab.ripple(...params),RangeError)
+console.log('PASS surface dispersion, 4 nodal grids and 16 time-domain checks')

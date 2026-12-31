@@ -11,17 +11,21 @@
   const dot = (a, b) => a.reduce((sum, x, j) => sum + x * b[j], 0)
 
   /**
-   * signal(root, pilot=0, delay=0) -> 16 samples at 1728 Hz.
+   * signal(root, pilot=0, delay=0, echoDelay=0, gain=0) -> 16 samples at 1728 Hz.
    * PKT-07–09 use four cosine/sine pairs above a 108 Hz base. A nonzero
    * pilot adds a cosine with coefficient 0.25 without rescaling the payload.
    * Positive integer delays shift the entire packet right, wrapping at 16.
+   * The reflected copy carries the same pilot and payload. Its signed gain
+   * is relative to the direct signal, with no normalization after addition.
    */
-  function signal(root, pilot = 0, delay = 0) {
+  function signal(root, pilot = 0, delay = 0, echoDelay = 0, gain = 0) {
     if (!Array.isArray(root) || root.length !== 8 || !Array.from(root).every(Number.isFinite))
       throw new TypeError('Expected eight finite coordinates')
     if (![0, 5, 6, 7].includes(pilot)) throw new RangeError('Pilot must be 0, 5, 6 or 7')
     if (!Number.isSafeInteger(delay)) throw new RangeError('Expected an integer sample delay')
-    return sequence(16, j => {
+    if (!Number.isSafeInteger(echoDelay)) throw new RangeError('Expected an integer echo delay')
+    if (!Number.isFinite(gain)) throw new RangeError('Expected a finite echo gain')
+    const direct = sequence(16, j => {
       const phase = tau * ((j - delay % 16 + 16) % 16) / 16
       let value = pilot ? 0.25 * Math.cos(pilot * phase) : 0
       for (let k = 1; k <= 4; k++) {
@@ -29,14 +33,16 @@
       }
       return Math.SQRT2 * value
     })
+    if (gain === 0) return direct
+    return direct.map((sample, j) => sample + gain * direct[(j - echoDelay % 16 + 16) % 16])
   }
 
   /**
-   * census(archive.e8_reproduction.roots, pilot=0) -> {classes, groups}.
+   * census(roots, pilot=0, echoDelay=0, gain=0) -> {classes, groups}.
    * classes is the count of distinct cyclic orbits. groups[i] lists all
    * one-based catalogue IDs compatible with row i, including i+1.
    */
-  function census(roots, pilot = 0) {
+  function census(roots, pilot = 0, echoDelay = 0, gain = 0) {
     if (!Array.isArray(roots) || roots.length !== 240)
       throw new RangeError('Expected the 240 archived rows')
     const orbits = new Map()
@@ -44,7 +50,7 @@
     for (const [i, root] of roots.entries()) {
       // The same minimum string labels all rotations. Rounding to nine
       // decimals removes arithmetic noise in the synthetic waveforms.
-      const row = signal(root, pilot).map(x => Math.round(x * 1e9))
+      const row = signal(root, pilot, 0, echoDelay, gain).map(x => Math.round(x * 1e9))
       const doubled = row.concat(row)
       let key = row.join(',')
       for (let j = 1; j < 16; j++) {
@@ -110,5 +116,41 @@
     }
   }
 
-  return Object.freeze({signal, census, sampleTrial})
+  // Finite-depth, inviscid gravity–capillary waves. Frequencies are in Hz.
+  // The two possible response frequencies are imposed, not inferred.
+  function ripple(driveHz=432, divisor=1, depthMm=5, angleDeg=90, phaseDeg=0) {
+    if (![driveHz,depthMm,angleDeg,phaseDeg].every(Number.isFinite) ||
+        driveHz < 1 || driveHz > 1000 || ![1,2].includes(divisor) ||
+        depthMm < .1 || depthMm > 100 || angleDeg < 1 || angleDeg > 90 ||
+        phaseDeg < 0 || phaseDeg > 180) throw new RangeError('Invalid ripple parameters')
+    const g=9.81, rho=1000, tension=.072
+    const wavelength = f => {
+      const square = k => (g*k+tension/rho*k**3)*Math.tanh(k*depthMm/1000)
+      const target=(tau*f)**2
+      let lo=0,hi=1
+      while(square(hi)<target)hi*=2
+      for(let i=0;i<64;i++){
+        const mid=(lo+hi)/2
+        if(square(mid)<target)lo=mid
+        else hi=mid
+      }
+      return 1000*tau/((lo+hi)/2)
+    }
+    const directMm=wavelength(driveHz), halfMm=wavelength(driveHz/2)
+    const wavelengthMm=divisor===1?directMm:halfMm
+    return {driveHz, divisor, surfaceHz:driveHz/divisor, depthMm, angleDeg, phaseDeg,
+      gravityMps2:g, densityKgM3:rho, tensionNm:tension, directMm, halfMm, wavelengthMm,
+      nodeSpacingMm:wavelengthMm/2, widthMm:12, heightMm:7.5}
+  }
+  // RMS over a full surface cycle for equal standing waves of amplitude 1/2.
+  function rippleField({wavelengthMm,angleDeg,phaseDeg}) {
+    const k=tau/wavelengthMm, a=angleDeg*tau/360, p=phaseDeg*tau/360
+    const ca=Math.cos(a), sa=Math.sin(a), cp=Math.cos(p), sp=Math.sin(p)
+    return (x,y)=>{
+      const u=Math.cos(k*x),v=Math.cos(k*(x*ca+y*sa))
+      return Math.sqrt(((u+v*cp)**2+(v*sp)**2)/8)
+    }
+  }
+
+  return Object.freeze({signal, census, sampleTrial, ripple, rippleField})
 })

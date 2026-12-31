@@ -106,11 +106,69 @@
     check(expected === id, 'Mismatched ID ' + id);
   }
 
+  // This edition appends ten series to the original 900 records and 1,613 links.
+  const series = [
+    ['e8_graph_geometry', 'NBR', 'geometry'], ['e8_plane_stability', 'PLN', 'geometry'],
+    ['e8_anchor_readout', 'ANC', 'geometry'], ['stiff_string_modes', 'STF', 'materials'],
+    ['viscoelastic_response', 'VSL', 'materials'], ['rayleigh_surface_waves', 'RYL', 'materials'],
+    ['echo_path_tests', 'ECH', 'signals'], ['window_calibration', 'WIN', 'signals'],
+    ['ripple_dispersion', 'CAP', 'ripples'], ['ripple_interference', 'PAT', 'ripples']
+  ];
+  function checkExtension(archive, records, links, connected) {
+    const ext = archive.extension_83, defaults = ext?.ripple_defaults;
+    check(ext?.parent_revision === 82 &&
+      ext.parent_sha256 === '0cae0793e16f29504b35131ca733554aafc4e8819a5a3c5df1c22e738dc0b15d' &&
+      ext.records === 100 && ext.navigation_links === 290 &&
+      ext.evidence === 'Generated numerical studies. No new measurements.' &&
+      Array.isArray(ext.sections) && ext.sections.length === series.length &&
+      defaults?.gravity_m_s2 === 9.81 && defaults.density_kg_m3 === 1000 &&
+      defaults.tension_N_m === 0.072 && defaults.depth_m === 0.005, 'Invalid extension_83 metadata');
+    check(connected.size === 854, 'Unexpected parent graph');
+    let row = 900, edge = 1613;
+    const titles = new Set();
+    for (const [i, [section, prefix, moduleName]] of series.entries()) {
+      const group = archive[section];
+      check(ext.sections[i] === section && Array.isArray(group) && group.length === 10,
+        'Invalid extension_83 section ' + section);
+      for (const [j, v] of group.entries()) {
+        const r = records[row++], id = prefix + '-' + String(j+1).padStart(2, '0');
+        check(r.id === id && r.value === v && r.path.length === 2 && r.section === section &&
+          r.path[1] === j && !r.links.length, 'Invalid study position ' + id);
+        const words = r.hidden.filter(tag => tag.startsWith('keyword:')).map(tag => tag.slice(8));
+        check([v.topic, v.finding, v.method, v.limits].every(text) && !titles.has(v.topic) &&
+          words.length && words.every(text) && r.keywords === [v.topic, ...words].join(' '),
+          'Invalid study text ' + id);
+        titles.add(v.topic);
+        check(v.replay === 'studies/' + moduleName + '.py' && v.status === 'synthetic-executed' &&
+          r.evidence === v.status, 'Invalid study replay or evidence ' + id);
+        const values = v.results && typeof v.results === 'object' && !Array.isArray(v.results)
+          ? Object.values(v.results) : [];
+        check(values.flat().some(Number.isFinite) && values.every(x => typeof x === 'boolean' ||
+          Number.isFinite(x) || (Array.isArray(x) && x.length && x.every(Number.isFinite))),
+          'Invalid study results ' + id);
+        if (v.sources !== undefined || ['materials','ripples'].includes(moduleName)) {
+          check(Array.isArray(v.sources) && v.sources.length &&
+            v.sources.every(url => text(url) && /^https:\/\/[^\s]+$/.test(url)), 'Invalid study sources ' + id);
+        }
+        check(Array.isArray(v.refs) && v.refs.length === 2 && v.refs[0] !== v.refs[1] &&
+          v.refs.every(ref => connected.has(ref)), 'Invalid study references ' + id);
+        function expectLink(to, relation) {
+          const link = links[edge++];
+          check(link?.from === id && link.to === to && link.relation === relation &&
+            link.status === 'navigation only', 'Invalid study link ' + id);
+        }
+        v.refs.forEach(ref => expectLink(ref, 'related-topic'));
+        if (j) expectLink(group[j-1].id, 'previous-in-series');
+      }
+    }
+    check(row === records.length && edge === links.length, 'Incomplete extension_83');
+  }
+
   function build(archive, navigation, chapters, tools) {
-    check(archive?.schema === 1 && navigation?.schema === 1 && archive.revision === 82 &&
+    check(archive?.schema === 1 && navigation?.schema === 1 && archive.revision === 83 &&
       navigation.archive_revision === archive.revision, 'Unexpected archive edition');
     const rows = archive.retrieval?.records;
-    check(Array.isArray(rows) && rows.length === 900, 'Expected 900 records');
+    check(Array.isArray(rows) && rows.length === 1000, 'Expected 1000 records');
     const byId = new Map(), ids = new Map(), paths = new Set(), aliases = new Map();
     function register(name, id) {
       check(text(name) && /^[\w.-]+$/.test(name) && !ids.has(fold(name)), 'Invalid or duplicate ID ' + name);
@@ -151,7 +209,7 @@
 
     // Traverse links in either direction while retaining the source orientation.
     const links = archive.retrieval.graph?.links;
-    check(Array.isArray(links) && links.length === 1613 && navigation.bridges?.length === 26,
+    check(Array.isArray(links) && links.length === 1903 && Array.isArray(navigation.bridges) && navigation.bridges.length === 26,
       'Incomplete navigation links');
     const seen = new Set();
     function connect(edge, guide) {
@@ -165,9 +223,6 @@
       a.links.push({...info, id: to});
       b.links.push({...info, id: from});
     }
-    links.forEach(edge => connect(edge, false));
-    navigation.bridges.forEach(edge => connect(edge, true));
-
     function walk(start, end, originalOnly) {
       const queue = [start], parents = new Map([[start, null]]);
       for (let i = 0; i < queue.length && !parents.has(end); i++) {
@@ -180,6 +235,11 @@
       }
       return parents;
     }
+    // Study references must reach the original core before any new edge or guide is added.
+    links.slice(0,1613).forEach(edge => connect(edge, false));
+    checkExtension(archive, records, links, walk('PKT-09'));
+    links.slice(1613).forEach(edge => connect(edge, false));
+    navigation.bridges.forEach(edge => connect(edge, true));
     check(walk(records[0].id).size === records.length, 'Disconnected navigation graph');
     function path(start, end, originalOnly = false) {
       const a = lookup(start), b = lookup(end);
@@ -232,7 +292,8 @@
     }
 
     const index = records.map(r => fold([r.id, r.alias, r.title, r.summary, r.keywords, ...r.visible,
-      ...r.hidden, r.section, r.value.definition, r.value.method, r.value.limits, r.source?.title]
+      ...r.hidden, r.section, r.value.topic, r.value.finding, r.value.definition, r.value.method,
+      r.value.limits, r.source?.title]
       .filter(text).join(' ')));
     function selection(value) {
       const list = Array.isArray(value) || value instanceof Set ? [...value] : [value];

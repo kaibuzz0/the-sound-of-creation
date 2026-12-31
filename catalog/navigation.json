@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "archive_revision": 82,
-  "archive_sha256": "0cae0793e16f29504b35131ca733554aafc4e8819a5a3c5df1c22e738dc0b15d",
+  "archive_revision": 83,
+  "archive_sha256": "75ff505488ed820dae9d86ccc55300e1e9518e50f323d35db0440be09b335d0b",
   "reviewed": "2026-12-31",
   "bridges": [
     {

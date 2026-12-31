@@ -226,3 +226,38 @@ footer a+a{margin-left:22px}
 /* Preserve case-sensitive scientific identifiers such as SI-c and AST-Earth. */
 .id,.hit .tag,.related .micro{text-transform:none}
 .hit .tag span{text-transform:uppercase}
+
+.edition,.edition label,.edition div,.scale,.echo{display:flex;align-items:center}
+.edition{margin:9px 0 -9px;gap:6px 22px;flex-wrap:wrap;justify-content:space-between;font-size:13px}
+.edition label,.edition div{gap:18px}
+.edition label span,.echo{color:var(--gold)}
+.edition select,.edition a{min-height:38px}
+.edition select{padding:0 5px;color:var(--body)}
+.edition a{gap:5px}
+.edition svg{width:14px;height:14px}
+.echo{gap:10px;min-height:38px;cursor:pointer}
+.echo input{margin:0;width:18px;height:18px;flex:none}
+#tank{display:block;width:100%;height:auto;border-radius:5px;margin:12px 0}
+.scale{gap:9px;font:12px var(--mono)}
+.scale span{width:clamp(80px,12vw,156px);height:7px;border-radius:4px;background:linear-gradient(90deg,#051022,#0f3550,#156e83,#5cc1b6,#e4e0a3,#ffb85e)}
+.tankselect{display:grid;grid-template-columns:1fr 1fr}
+.tankselect label{flex-direction:column;align-items:flex-start}
+.tankselect select{min-width:0}
+.pane output{color:var(--gold);font-family:var(--mono)}
+.measurements table{white-space:normal;overflow-wrap:anywhere}
+.measurements td:first-child{width:38%}
+@media(max-width:800px){
+ body.reading .edition{display:none}
+ .edition{margin-bottom:-12px}
+}
+@media(max-width:600px){
+ .edition label{justify-content:space-between;width:100%;gap:6px}
+ .edition select{max-width:65%}
+ .edition div{width:100%;justify-content:space-between}
+ .edition{gap:0}
+ #experiments{justify-content:space-between;gap:0 6px}
+ .scale{margin-bottom:6px}
+}
+@media(max-width:355px){
+ #experiments a{font-size:12px}
+}

@@ -20,9 +20,9 @@ const context = {window: {}};
 vm.runInNewContext(fs.readFileSync(require.resolve('../explore/data.js'), 'utf8'), context);
 assert.equal(context.window.SoundData.build(...args).search('g04')[0].id, 'WEB-G04');
 assert.deepEqual(ids(db.records), ids(archive.retrieval.records));
-assert.equal(db.byId.size, 900);
+assert.equal(db.byId.size, 1000);
 assert.equal(new Set(db.records.map(r => r.domain)).size, 13);
-assert.equal(new Set(db.records.map(r => r.section)).size, 92);
+assert.equal(new Set(db.records.map(r => r.section)).size, 102);
 assert.equal(db.aliases.size, 22);
 assert.equal(db.tools.length, tools.length);
 assert.deepEqual(db.questions.map(q => q.question), archive.research_queue);
@@ -69,9 +69,33 @@ assert.deepEqual(ids(db.search('Muography GIZA', ['geophysics','archaeology'],
     r.id === 'STM-004' || r.id === 'ARC-VOID' || r.id.startsWith('MUO-'))));
 assert.deepEqual(db.search('no-such-record-99999'), []);
 
+// Every new record exposes its full study text and keeps a direct link to both earlier records.
+const extension = archive.extension_83;
+const studies = db.records.slice(900);
+assert.equal(studies.length, 100);
+assert.deepEqual([...new Set(studies.map(r => r.section))], extension.sections);
+assert.equal(extension.sections.length, 10);
+for (const r of studies) {
+  const {topic, finding, method, limits, refs, replay, status} = r.value;
+  assert.equal(r.title, topic);
+  assert.equal(r.summary, finding);
+  assert.equal(status, 'synthetic-executed');
+  assert.match(replay, /^studies\/(geometry|materials|signals|ripples)\.py$/);
+  for (const field of [topic, finding, method, limits, r.keywords]) {
+    assert.ok(db.search(field, r.domain, status).includes(r), r.id + ' · ' + field);
+  }
+  for (const ref of refs) assert.deepEqual(db.path(r.id, ref, true), [r.id, ref]);
+}
+assert.deepEqual(ids(db.search('multipath')), ['ECH-03', 'ECH-06']);
+assert.equal(db.search('ripple tank', 'physics', 'synthetic-executed').length, 20);
+assert.deepEqual(db.path('ech-02','ech-01',true), ['ECH-02','ECH-01']);
+
 // Preserve all parallel links, their direction and their layer. Routes are undirected.
 const originalLinks = archive.retrieval.graph.links;
-assert.equal(db.records.reduce((sum,r) => sum + r.links.length, 0), 2 * (1613 + 26));
+assert.equal(originalLinks.length, 1903);
+assert.equal(originalLinks.slice(1613).filter(e => e.relation === 'related-topic').length, 200);
+assert.equal(originalLinks.slice(1613).filter(e => e.relation === 'previous-in-series').length, 90);
+assert.equal(db.records.reduce((sum,r) => sum + r.links.length, 0), 2 * (1903 + 26));
 for (const edge of [...originalLinks, ...nav.bridges]) {
   const guide = nav.bridges.includes(edge);
   for (const [a,b] of [[edge.from,edge.to], [edge.to,edge.from]]) {
@@ -96,13 +120,34 @@ function reject(change, pattern) {
   assert.throws(() => build(...copy), pattern);
 }
 reject(a => a.revision++, /edition/);
-reject(a => a.retrieval.records.pop(), /900/);
+reject(a => a.retrieval.records.pop(), /1000/);
 reject(a => a.retrieval.records[1].id = 'stm-001', /duplicate/i);
 reject(a => a.retrieval.records[1].path = ['seed', 'missing'], /Broken path/);
 reject(a => a.retrieval.records[1].path = ['seed', 'geometry'], /Duplicate/);
 reject(a => a.retrieval.records[1].visible.pop(), /category/);
 reject(a => a.harmonic_packet_tests[0].id = 'PKT-02', /Mismatched/);
 reject(a => a.retrieval.graph.links[0].from = 'missing', /Invalid link/);
+reject(a => delete a.extension_83, /extension_83/);
+reject(a => a.extension_83.parent_sha256 = '0'.repeat(64), /extension_83/);
+reject(a => a.extension_83.navigation_links--, /extension_83/);
+reject(a => a.extension_83.ripple_defaults.depth_m = 5, /extension_83/);
+reject(a => a.extension_83.sections.reverse(), /section/);
+reject(a => a.retrieval.records.reverse(), /position/);
+reject(a => a.retrieval.records[900].keywords += ' bogus', /study text/);
+reject(a => a.echo_path_tests[0].method = '', /study text/);
+reject(a => delete a.window_calibration[3].limits, /study text/);
+reject(a => a.ripple_dispersion[2].replay = 'studies/signals.py', /replay/);
+reject(a => a.e8_plane_stability[1].status = 'measured', /evidence/);
+reject(a => a.retrieval.records[999].visible[1] = 'evidence:reported', /evidence/);
+reject(a => a.stiff_string_modes[4].results = {}, /results/);
+reject(a => a.e8_graph_geometry[3].results = {invalid: [1, NaN]}, /results/);
+reject(a => a.ripple_interference[3].sources = ['bad'], /study sources/);
+reject(a => a.echo_path_tests[0].refs = ['PKT-01','PKT-01'], /references/);
+reject(a => a.echo_path_tests[0].refs[0] = 'ECH-02', /references/);
+reject(a => a.echo_path_tests[0].refs[0] = 'STM-005', /references/);
+reject(a => a.retrieval.graph.links[1613].status = 'measured', /study link/);
+reject(a => a.retrieval.graph.links[1902].to = 'PAT-08', /study link/);
+reject(a => a.retrieval.graph.links[1902].relation = 'related-topic', /study link/);
 reject((a,n) => n.bridges[0].reason = '', /Invalid link/);
 reject((a,n) => n.bridges[0] = n.bridges[1], /Duplicate/);
 reject((a,n) => n.queue[0].records = ['unknown'], /pointers/);
@@ -110,4 +155,4 @@ reject((a,n) => n.sources[0].id = 'PKT-01', /source/);
 reject((a,n,c) => c[0].records = ['unknown'], /pointers/);
 reject((a,n,c,t) => t[0].records = ['unknown'], /pointers/);
 reject((a,n,c,t) => t[0].id = 'g01', /Invalid tool/);
-console.log('SoundData passed · 900 records · 22 aliases · 1,613 archive links · 26 guide links');
+console.log('SoundData passed · 1,000 records · 102 sections · 22 aliases · 1,903 archive links · 26 guide links');

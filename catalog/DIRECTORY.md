@@ -2,7 +2,24 @@
 
 [How to use this directory](README.md)
 
-Generated from revision 82 and the dated companion files. IDs point to the original archive.
+Revision 83 covers 1,000 records in 102 sections.
+
+## New numerical studies
+
+Each series adds ten numerical experiments. These results come from models and calculations. Run `python3 -B -m studies.release` from the repository root to reproduce all 100 and verify the earlier archive.
+
+| Series | Opening study | Replay code |
+|---|---|---|
+| NBR-01 to NBR-10 | How far apart are the roots in graph steps? | [studies/geometry.py](../studies/geometry.py) |
+| PLN-01 to PLN-10 | Angular ties in the Coxeter plane | [studies/geometry.py](../studies/geometry.py) |
+| ANC-01 to ANC-10 | Ambiguity from one root as a reference | [studies/geometry.py](../studies/geometry.py) |
+| STF-01 to STF-10 | When a partial leaves a five-cent harmonic window | [studies/materials.py](../studies/materials.py) |
+| VSL-01 to VSL-10 | When does a held strain reach its relaxed stress? | [studies/materials.py](../studies/materials.py) |
+| RYL-01 to RYL-10 | Which Rayleigh speed survives the free-surface condition? | [studies/materials.py](../studies/materials.py) |
+| ECH-01 to ECH-10 | A reflection can erase one E8 coordinate pair | [studies/signals.py](../studies/signals.py) |
+| WIN-01 to WIN-10 | One gain correction cannot calibrate tone and noise | [studies/signals.py](../studies/signals.py) |
+| CAP-01 to CAP-10 | Does quadrupling the frequency quarter the ripple spacing? | [studies/ripples.py](../studies/ripples.py) |
+| PAT-01 to PAT-10 | A stationary node repeats before the signed wave does | [studies/ripples.py](../studies/ripples.py) |
 
 ## Website chapters
 
@@ -152,7 +169,11 @@ Counts follow the first key of each retrieval path. The two IDs are examples in 
 | `diffraction_ambiguity` | 10 | DIF-01 | DIF-10 |
 | `dirac_spectrum` | 1 | QM-SIM-01 | QM-SIM-01 |
 | `dynamics_inference` | 10 | LAW-01 | LAW-10 |
+| `e8_anchor_readout` | 10 | ANC-01 | ANC-10 |
+| `e8_graph_geometry` | 10 | NBR-01 | NBR-10 |
+| `e8_plane_stability` | 10 | PLN-01 | PLN-10 |
 | `e8_reproduction` | 1 | STM-008 | STM-008 |
+| `echo_path_tests` | 10 | ECH-01 | ECH-10 |
 | `eclipse_observations` | 10 | ECL-01 | ECL-10 |
 | `emergent_datasets` | 4 | EM-SIM-1 | EM-SIM-8 |
 | `emergent_library` | 16 | EM-1 | EM-16 |
@@ -192,12 +213,15 @@ Counts follow the first key of each retrieval path. The two IDs are examples in 
 | `quadrature_trials` | 10 | QUAD-01 | QUAD-10 |
 | `quantum_geometry_tests` | 1 | QG-TEST-01 | QG-TEST-01 |
 | `quantum_matter_library` | 9 | QM-1 | QM-9 |
+| `rayleigh_surface_waves` | 10 | RYL-01 | RYL-10 |
 | `reconstruction_benchmark` | 1 | BEN-ORTH-01 | BEN-ORTH-01 |
 | `rectangular_cavity_tests` | 10 | CAV-01 | CAV-10 |
 | `research_bibliography` | 13 | REF-1 | REF-13 |
 | `research_queue` | 1 | STM-014 | STM-014 |
 | `resonant_chain_tests` | 10 | BRG-01 | BRG-10 |
 | `ringdown_tests` | 10 | RNG-01 | RNG-10 |
+| `ripple_dispersion` | 10 | CAP-01 | CAP-10 |
+| `ripple_interference` | 10 | PAT-01 | PAT-10 |
 | `science_library` | 31 | SI-c | PHY-10 |
 | `sea_horizon_tests` | 10 | HOR-01 | HOR-10 |
 | `seed` | 5 | STM-001 | STM-005 |
@@ -208,10 +232,13 @@ Counts follow the first key of each retrieval path. The two IDs are examples in 
 | `spectral_probes` | 9 | GEO-01 | GEO-09 |
 | `spectral_series` | 6 | SPEC-1 | SPEC-6 |
 | `spiral_calibration` | 10 | CRO-01 | CRO-10 |
+| `stiff_string_modes` | 10 | STF-01 | STF-10 |
 | `tidal_constituents` | 10 | TID-01 | TID-10 |
 | `tone_discrimination` | 10 | PCH-01 | PCH-10 |
 | `transit_timing` | 10 | TTV-01 | TTV-10 |
 | `vacuum_modes` | 10 | VAC-01 | VAC-10 |
 | `vibration_inference` | 10 | VEX-01 | VEX-10 |
 | `vibrational_atlas` | 16 | VIB-KEY | VIB-NF3 |
+| `viscoelastic_response` | 10 | VSL-01 | VSL-10 |
 | `website_sources` | 25 | WEB-G01 | WEB-SOURCE-3 |
+| `window_calibration` | 10 | WIN-01 | WIN-10 |

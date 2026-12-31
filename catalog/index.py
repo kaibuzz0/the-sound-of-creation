@@ -1,4 +1,4 @@
-"""Offline, read-only companion to Sounds to Matter revision 82. Python 3.9+."""
+"""Offline, read-only companion to Sounds to Matter revision 83. Python 3.9+."""
 import argparse
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
@@ -65,7 +65,7 @@ class Catalog:
         self.digest = sha256(raw).hexdigest()
         check(self.digest == nav["archive_sha256"], "Archive checksum changed")
         d = json.loads(raw)
-        check(nav["schema"] == 1 and nav["archive_revision"] == d["revision"] == 82, "Unexpected edition")
+        check(nav["schema"] == 1 and nav["archive_revision"] == d["revision"] == 83, "Unexpected edition")
         self.rows = {}
         self.sections = defaultdict(list)
         self.aliases = {}
@@ -79,7 +79,19 @@ class Catalog:
             self.rows[key] = row
             self.sections[path[0]].append(key)
             self.domains[row["visible"][0].split("/")[0]] += 1
-        check(len(self.rows) == 900, "Expected 900 record IDs")
+        check(len(self.rows) == 1000 and len(self.sections) == 102, "Expected 1,000 IDs in 102 sections")
+        self.series = {}
+        extension = d["extension_83"]
+        check(len(set(extension["sections"])) == len(extension["sections"]) == 10, "Study sections")
+        for name in extension["sections"]:
+            group = d[name]
+            keys = self.sections.get(name)
+            check(len(group) == 10 and [item["id"] for item in group] == keys, f"Study IDs in {name}")
+            replay = group[0]["replay"]
+            check(re.fullmatch(r"studies/[a-z_]+\.py", replay) and
+                  all(item["status"] == "synthetic-executed" and item["replay"] == replay
+                      for item in group), f"Study metadata in {name}")
+            self.series[name] = (keys[0], keys[-1], group[0]["topic"], replay)
         register = read(HERE.parent / "research/genesis-register.json")
         for entry in register["entries"]:
             alias = entry["id"]
@@ -96,11 +108,13 @@ class Catalog:
         self.links = d["retrieval"]["graph"]["links"]
         connect(self.graph, self.links, "archive")
         original = components(self.graph)
-        check(original == [854, 21] + [1]*25 and len(self.links) == 1613, "Unexpected original graph")
         original_pairs = pair_count(self.graph)
+        check(original == [954, 21] + [1]*25 and len(self.links) == 1903 and
+              original_pairs == 1788, "Unexpected original graph")
         self.bridges = nav["bridges"]
         connect(self.graph, self.bridges, "guide")
-        check(len(self.bridges) == len(original)-1 and components(self.graph) == [900], "Disconnected guide")
+        check(len(self.bridges) == len(original)-1 and components(self.graph) == [len(self.rows)],
+              "Disconnected guide")
 
         self.sources = nav["sources"]
         source_ids = {r["id"] for r in d["research_bibliography"]}
@@ -130,7 +144,7 @@ class Catalog:
                 check((HERE / url).is_file(), url)
             else:
                 check(re.fullmatch(r"https://github.com/kaibuzz0/[\w.-]+/blob/[a-f0-9]{40}/[\w./-]+", url), url)
-        self.report = dict(revision=82, sha256=self.digest, reviewed=nav["reviewed"],
+        self.report = dict(revision=d["revision"], sha256=self.digest, reviewed=nav["reviewed"],
                            records=len(self.rows), sections=len(self.sections), domains=dict(self.domains),
                            chapters=len(self.chapters), website_matches=len(self.aliases), archive_links=len(self.links),
                            archive_pairs=original_pairs, archive_components=len(original),
@@ -186,10 +200,16 @@ class Catalog:
 
     def guide(self):
         lines = ["# Research directory", "", "[How to use this directory](README.md)", "",
-                 "Generated from revision 82 and the dated companion files. IDs point to the original archive.",
-                 "", "## Website chapters", "",
+                 f"Revision {self.report['revision']} covers {len(self.rows):,} records in {len(self.sections)} sections.",
+                 "", "## New numerical studies", "",
+                 "Each series adds ten numerical experiments. These results come from models and calculations. "
+                 "Run `python3 -B -m studies.release` from the repository root to reproduce all 100 and verify the earlier archive.",
+                 "", "| Series | Opening study | Replay code |", "|---|---|---|"]
+        for first, last, title, replay in self.series.values():
+            lines.append(f"| {first} to {last} | {title} | [{replay}](../{replay}) |")
+        lines.extend(["", "## Website chapters", "",
                  "Chapter links open the current observatory. The table records research associations as of the review.",
-                 "", "| Chapter | Context | Question | Related IDs |", "|---|---|---|---|"]
+                 "", "| Chapter | Context | Question | Related IDs |", "|---|---|---|---|"])
         for c in self.chapters:
             url = "https://kaibuzz0.github.io/the-sound-of-creation/#" + c["anchor"]
             lines.append(f"| [{c['title']}]({url}) | {c['context']} | {c['question']} | {', '.join(c['records'])} |")

@@ -1,5 +1,5 @@
 // An edition activates only after its complete shell is fetched and old tabs close.
-const CACHE='genesis-shell-v9';
+const CACHE='genesis-shell-v10';
 const assets=[
   "./",
   "./index.html",

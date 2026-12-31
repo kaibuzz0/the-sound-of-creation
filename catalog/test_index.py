@@ -20,8 +20,9 @@ class CatalogTests(unittest.TestCase):
         output = json.loads(json.dumps(self.cat.export()))
         self.assertEqual(output["records"], raw["retrieval"]["records"])
         self.assertEqual(output["archive_links"], raw["retrieval"]["graph"]["links"])
-        self.assertEqual(len(self.cat.sections), 92)
-        self.assertEqual(sum(len(s) for s in self.cat.sections.values()), 900)
+        self.assertEqual(output["audit"]["revision"], 83)
+        self.assertEqual(len(self.cat.sections), 102)
+        self.assertEqual(sum(len(s) for s in self.cat.sections.values()), 1000)
         self.assertEqual(len(self.cat.domains), 13)
         self.assertEqual(len(self.cat.tools), 36)
         self.assertEqual(len(self.cat.sources), 13)
@@ -37,6 +38,26 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(found["chapters"])
         self.assertEqual(len(self.cat.chapters), 20)
 
+    def test_new_series(self):
+        raw = read(ARCHIVE)
+        self.assertEqual(len(self.cat.series), 10)
+        guide = self.cat.guide()
+        for name, (first, last, title, replay) in self.cat.series.items():
+            self.assertTrue((HERE.parent / replay).is_file())
+            self.assertIn(f"| {first} to {last} | {title} | [{replay}](../{replay}) |", guide)
+            ids = self.cat.sections[name]
+            self.assertEqual(ids, [first[:-2]+f"{i:02}" for i in range(1, 11)])
+            for i, key in enumerate(ids):
+                row, = self.cat.find(key.lower())["records"]
+                self.assertEqual(row["path"], [name, i])
+                targets = raw[name][i]["refs"] + ids[max(0, i-1):i]
+                outgoing = [link["to"] for edges in self.cat.graph[key].values() for link in edges
+                            if link["from"] == key and link["layer"] == "archive"]
+                self.assertCountEqual(outgoing, targets)
+        # Earlier editions also used this evidence label.
+        matches = self.cat.find("synthetic-executed")["records"]
+        self.assertEqual(sum(row["path"][0] in self.cat.series for row in matches), 100)
+
     def test_metadata_search(self):
         self.assertEqual(self.cat.find("ast-earth")["records"][0]["id"], "AST-Earth")
         self.assertEqual(self.cat.canonical("SI-C"), "SI-c")
@@ -46,8 +67,12 @@ class CatalogTests(unittest.TestCase):
         self.assertFalse(any(self.cat.find("no-such-tool-598724").values()))
 
     def test_graph(self):
-        self.assertEqual(self.cat.report["archive_pairs"], 1498)
-        self.assertEqual(self.cat.report["combined_pairs"], 1524)
+        self.assertEqual(self.cat.report["archive_links"], 1903)
+        self.assertEqual(self.cat.report["archive_pairs"], 1788)
+        self.assertEqual(self.cat.report["archive_components"], 27)
+        self.assertEqual(self.cat.report["isolated"], 25)
+        self.assertEqual(self.cat.report["guide_joins"], 26)
+        self.assertEqual(self.cat.report["combined_pairs"], 1814)
         self.assertEqual(self.cat.path("G12", "WEB-G12")["steps"], [])
         for e in self.cat.bridges:
             self.assertRaisesRegex(ValueError, "No path", self.cat.path, e["from"], e["to"], True)

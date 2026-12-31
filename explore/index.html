@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#081b24">
   <title>Research atlas · The Sound of Creation</title>
-  <meta name="description" content="Explore the Sounds to Matter archive. Trace connections between 900 records, test harmonic timing and compare the original evidence.">
+  <meta name="description" content="Explore the Sounds to Matter archive. Trace connections between 1,000 records, test harmonic timing and compare the original evidence.">
   <link rel="icon" href="../icon.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
@@ -29,9 +29,9 @@
   <div class="banner">
     <div class="art" aria-hidden="true"></div>
     <div class="hero">
-      <div class="eyebrow"><span></span> Sounds to Matter <b> / </b> Rev. 82</div>
+      <div class="eyebrow"><span></span> Sounds to Matter <b> / </b> Rev. 83</div>
       <h1 id="pageTitle">Research <em>atlas</em></h1>
-      <p id="description">900 records <b>·</b> 13 fields <b>·</b> 1,613 original links</p>
+      <p id="description">1,000 records <b>·</b> 13 fields <b>·</b> 1,903 archive links</p>
     </div>
   </div>
   <p id="loading" role="status">Opening the research archive…</p>
@@ -42,6 +42,12 @@
       <label class="select"><i data-icon="field"></i><select id="domain" aria-label="Research field"><option value="">All fields</option></select></label>
       <label class="select"><i data-icon="evidence"></i><select id="evidence" aria-label="Evidence"><option value="">All evidence</option></select></label>
       <button class="line" id="saved" aria-pressed="false" title="Show bookmarks saved in this browser"><i data-icon="bookmark"></i><span>Saved</span></button>
+    </div>
+    <div class="edition">
+      <label><span>New studies</span><select id="series" aria-label="Filter by new study series">
+        <option value="">All records</option><option value="new">All 100 new studies</option>
+      </select></label>
+      <div><a href="#lab/echo">Echo test <i data-icon="out"></i></a><a href="#lab/ripples">Ripple tank <i data-icon="out"></i></a></div>
     </div>
     <div class="split">
       <div class="shelf">
@@ -59,6 +65,7 @@
     <div class="subnav" id="experiments">
       <a href="#lab" data-view="timing">E8 timing</a>
       <a href="#lab/sampling" data-view="sampling">Channel recovery</a>
+      <a href="#lab/ripples" data-view="ripples">Ripple tank</a>
     </div>
     <article class="panel" id="experiment"></article>
   </section>

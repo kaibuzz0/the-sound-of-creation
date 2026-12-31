@@ -15,7 +15,7 @@ module.exports=async function upgrade(browser){
   execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
   const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
   const current=actual.match(/const CACHE='([^']+)'/)[1]
-  const previous='genesis-shell-v8'
+  const previous='genesis-shell-v9'
   // Use the current asset list in a simulated earlier edition. Only the cache key differs.
   fs.writeFileSync(worker,actual.replace(current,previous))
   // SimpleHTTPServer honors If-Modified-Since with one-second resolution.

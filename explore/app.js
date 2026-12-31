@@ -32,7 +32,9 @@ const ink='#85e0d1',gold='#f0c681'
 const mobile=matchMedia('(max-width:800px)')
 const folder='https://github.com/kaibuzz0/the-sound-of-creation/blob/4a2a2cdd54db321ea0cc073f00d2f7933db8a12b/catalog/'
 const archiveURL='../sounds-to-matter.json'
-const topPicks=['PKT-09','WEB-G18','LEV-01','MUO-02','QUAD-02','TTV-09','FRA-02','RNG-01','VIB-KEY','ORI-09','CLK-11','STM-002','WEB-G10','PCH-01','PKT-08']
+const topPicks=['PKT-09','ECH-02','CAP-02','PLN-05','WEB-G18','RYL-05','LEV-01','MUO-02','QUAD-02','TTV-09','FRA-02','RNG-01','VIB-KEY','ORI-09','CLK-11','STM-002']
+const seriesTitles=['E8 graph geometry','E8 plane stability','E8 probes','Stiff strings','Viscoelasticity','Rayleigh waves','Echo paths','Window calibration','Ripple spacing','Ripple interference']
+const newSeries=new Set()
 const palette={
   physics:['wave',ink],geometry:['pyramid',gold],mathematics:['spectral',gold],astronomy:['orbit','#bbaffc'],
   geophysics:['pyramid','#f2ad86'],chemistry:['molecule','#a7cefa'],website:['nodes','#a9b7ff'],spectroscopy:['spectral','#fad18b']
@@ -40,9 +42,10 @@ const palette={
 const pageSize=16, savedKey='soc-atlas-bookmarks-v1'
 let db, roots, matches=[], page=0, current, savedOnly=false, saved=new Set(), timeout, lastScroll=0
 const census=new Map()
-const getCensus=p=>{
-  if(!census.has(p)) census.set(p,SoundLab.census(roots,p))
-  return census.get(p)
+const getCensus=(p,echo=false)=>{
+  const key=p+'-'+echo
+  if(!census.has(key)) census.set(key,SoundLab.census(roots,p,8,Number(echo)))
+  return census.get(key)
 }
 function flash(text){
   $('notice').textContent=text
@@ -129,11 +132,13 @@ function drawList(){
 }
 function refresh(){
   const q=$('query').value, domain=$('domain').value, evidence=$('evidence').value
-  const active=Boolean(q||domain||evidence||savedOnly)
+  const series=$('series').value
+  const active=Boolean(q||domain||evidence||savedOnly||series)
   $('saved').setAttribute('aria-pressed',String(savedOnly))
   $('saved').setAttribute('aria-label',savedOnly?'Show all records':'Show saved records')
   $('reset').hidden=!active
   matches=db.search(q,domain,evidence).filter(r=>!savedOnly||saved.has(r.id))
+  if(series)matches=matches.filter(r=>series==='new'?newSeries.has(r.section):r.section===series)
   const order=$('order').value
   if(order==='featured'){
     const rank=r=>topPicks.includes(r.id)?topPicks.indexOf(r.id):Infinity
@@ -149,7 +154,7 @@ function refresh(){
   drawList()
 }
 function reset(){
-  for(const id of ['query','domain','evidence']) $(id).value=''
+  for(const id of ['query','domain','evidence','series']) $(id).value=''
   $('order').value='featured'
   savedOnly=false
   refresh()
@@ -249,6 +254,8 @@ function showRecord(r){
   const limit=v.limits||v.limitations||v.limit||v.limitation
   const write=(title,body)=>typeof body==='string'&&body!==r.summary?'<div class="area"><h3>'+title+'</h3><p>'+esc(body)+'</p></div>':''
   const preview=/^PKT-0[789]$/.test(r.id)?comparison():
+    r.id==='ECH-02'?'<div class="controls"><a class="btn" href="#lab/echo">Test the half-cycle echo '+icon('arrow')+'</a></div>':
+    /^(CAP|PAT)-/.test(r.id)?'<div class="controls"><a class="btn" href="#lab/ripples">Open the ripple tank '+icon('arrow')+'</a></div>':
     r.id.startsWith('PKT-')?'<div class="controls"><a class="btn" href="#lab">Test the timing model '+icon('arrow')+'</a></div>':
     r.id.startsWith('QUAD-')||['WEB-G02','WEB-G03','WEB-G05'].includes(r.id)?'<div class="controls"><a class="btn" href="#lab/sampling">Try channel recovery '+icon('arrow')+'</a></div>':''
   el.innerHTML='<a class="back prev" href="#archive">'+icon('arrow')+' Back to results</a>'+
@@ -256,16 +263,19 @@ function showRecord(r){
     '<div class="actions">'+act('mark','Bookmark this record','bookmark')+act('copy','Copy record link','link')+act('export','Download this record','download')+'</div></div>'+
     '<h2>'+esc(r.title)+'</h2><p class="lead">'+esc(r.summary)+'</p>'+preview+
     write('How it works',method)+write('What to watch for',limit)+write('Control',v.control)+
+    (newSeries.has(r.section)?'<details class="measurements"><summary>Numerical results</summary>'+
+      table(['Quantity','Model output'],Object.entries(v.results).map(([k,x])=>[k.replaceAll('_',' '),x]))+
+      '<p class="small">Reproduce with '+esc(v.replay)+' in the revision 83 source files.</p></details>':'')+
     (v.columns&&v.rows?table(v.columns,v.rows):'')+
     '<div class="area"><h3>Related records</h3><p class="muted">Follow a topic in either direction. Guide links add reading suggestions to the archive.</p>'+related(r.links)+'</div>'+
     '<details id="walk"><summary>Trace a path to another record</summary><form id="routeForm" class="controls"><input type="text" aria-label="Destination record ID" placeholder="Try TTV-09" required id="target" maxlength="80"><button class="solid">Find path</button><label><input type="checkbox" id="original">Original links only</label></form><div id="routeResult" class="small" role="status"></div></details>'+
     (extras?'<div class="area"><h3>Sources &amp; further study</h3>'+extras+'</div>':'')+
-    '<details id="raw"><summary>Full record &amp; provenance</summary><p>Revision 82 · '+esc(r.path.join(' / '))+'<br>Original evidence label · '+esc(r.evidence)+'</p><pre tabindex="0"></pre></details>'
+    '<details id="raw"><summary>Full record &amp; provenance</summary><p>Revision 83 · '+esc(r.path.join(' / '))+'<br>Original evidence label · '+esc(r.evidence)+'</p><pre tabindex="0"></pre></details>'
   $('routeForm').onsubmit=findPath
   $('raw').ontoggle=()=>{if($('raw')?.open&&r===current)$('raw').querySelector('pre').textContent=JSON.stringify(r.value,null,2)}
   $('mark').setAttribute('aria-pressed',String(saved.has(r.id)))
   $('mark').onclick=mark
-  $('export').onclick=()=>download('sounds-'+r.id+'.json',{revision:82,id:r.id,path:r.path,evidence:r.evidence,value:r.value,links:r.links})
+  $('export').onclick=()=>download('sounds-'+r.id+'.json',{revision:83,id:r.id,path:r.path,evidence:r.evidence,value:r.value,links:r.links})
   $('copy').onclick=async()=>{
     const url=new URL(recordHash(r.id),location.href).href
     try{await navigator.clipboard.writeText(url);flash('Record link copied')}
@@ -300,33 +310,37 @@ const metric=(n,title)=>'<span><b class="number">'+esc(n)+'</b>'+esc(title)+'</s
 const shell=(title,lead,controls,extra)=>'<h2>'+title+'</h2><p class="lead">'+lead+'</p><div class="labgrid"><figure class="plot" id="figure"></figure><div class="pane">'+controls+'</div></div><div id="readouts" class="readouts" aria-live="polite"></div><p id="why" class="labnote"></p>'+extra+'<div class="controls">'+resultButton+'</div>'
 const range=n=>Array.from({length:n},(_,i)=>i+1)
 const graphCaption='<figcaption>Horizontal axis · sample number &nbsp; / &nbsp; Vertical axis · relative amplitude</figcaption>'
-function timing(){
+function timing(preset=false){
   $('experiment').innerHTML=shell('Can you identify a root by sound?',
     'Each of 240 E8 roots gives four pairs of signed coefficients. These drive tones at 108, 216, 324 and 432 Hz. Shift the start of a cycle and try adding a timing reference.',
     '<div><label class="eyetitle" for="root">Root number</label><div class="filtersmall">'+selector('root','',range(240),1,n=>'Root '+n)+'</div></div>'+
     '<div><span class="eyetitle" id="pilots">Timing reference</span><div class="switch" role="group" aria-labelledby="pilots">'+[0,5,6,7].map(n=>'<button data-pilot="'+n+'">'+(n?n*108+' Hz':'None')+'</button>').join('')+'</div></div>'+
-    '<label>Start offset · <output id="offset"></output> samples<input type="range" id="delay" min="0" max="15" step="1" value="4"></label><div id="coordinates" class="muted"></div>',
-    '<div id="candidates" class="chips"></div><p class="small">Select a candidate above to inspect its signal. The model compares all 16 integer rotations of a single noiseless cycle. Timing references add bandwidth and power. A real microphone would require a separate test.</p>'+idLinks(['PKT-01','PKT-07','PKT-08','PKT-09','PKT-10']))
-  let pilot=0
+    '<label>Start offset · <output id="offset"></output> samples<input type="range" id="delay" min="0" max="15" step="1" value="4"></label>'+
+    '<label class="echo"><input type="checkbox" id="echo"> Add an equal half-cycle echo</label><div id="coordinates" class="muted"></div>',
+    '<div id="candidates" class="chips"></div><p class="small">Select a candidate above to inspect its signal. The model compares all 16 integer rotations of a single noiseless cycle. Timing references add bandwidth and power. A real microphone would require a separate test.</p>'+idLinks(['PKT-01','PKT-07','PKT-08','PKT-09','PKT-10','ECH-02']))
+  $('echo').checked=preset
+  let pilot=preset?5:0
   function update(){
     const root=Number($('root').value),delay=Number($('delay').value)
     $('offset').textContent=delay
-    const {classes,groups}=getCensus(pilot)
+    const echo=$('echo').checked
+    const {classes,groups}=getCensus(pilot,echo)
     const matches=groups[root-1]
-    const values=SoundLab.signal(roots[root-1],pilot,delay)
-    const aligned=SoundLab.signal(roots[root-1],pilot,0)
+    const values=SoundLab.signal(roots[root-1],pilot,delay,8,Number(echo))
+    const aligned=SoundLab.signal(roots[root-1],pilot,0,8,Number(echo))
     document.querySelectorAll('[data-pilot]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.pilot)===pilot)))
     $('coordinates').textContent='Root coordinates · '+roots[root-1].join(', ')
     $('figure').innerHTML='<div class="legend"><span>Aligned</span><span style="--color:'+ink+'">Shifted by '+delay+'</span></div>'+
       waveform([{values:aligned,color:gold,dashed:true},{values,color:ink}],'Aligned and shifted synthetic samples for root '+root)+graphCaption
     $('readouts').innerHTML=metric(classes+' / 240','Distinct timing groups')+metric(matches.length,'Compatible labels')+metric(pilot?pilot*108+' Hz':'None','Pilot tone')
-    $('why').textContent=!pilot?'Four labels can produce this same signal at different start times. The offset changes the samples, but it leaves the size of the group unchanged.':
+    $('why').textContent=echo?'A copy delayed by 8 of 16 samples cancels the odd harmonics, including any 540 or 756 Hz pilot. Even harmonics double. Turn off the echo to compare with the direct signal.':
+      !pilot?'Four labels can produce this same signal at different start times. The offset changes the samples, but it leaves the size of the group unchanged.':
       pilot===6?'A half-cycle delay leaves the sixth harmonic unchanged. For this particular signal, '+(matches.length===1?'only one label fits.':'two labels still fit.'):
       'The reference distinguishes all 16 possible starting positions. Each label now has its own group.'
     $('candidates').innerHTML=matches.map(n=>'<button data-root="'+n+'" aria-pressed="'+(n===root)+'">Root '+n+'</button>').join('')
-    $('trialDownload').onclick=()=>download('e8-timing.json',{record:'PKT-09',revision:82,model:'noiseless circular shifts',baseHz:108,root,coordinates:roots[root-1],pilotHarmonic:pilot,pilotCoefficient:pilot ? 0.25 : 0,delay,classes,candidates:matches,aligned,values})
+    $('trialDownload').onclick=()=>download('e8-timing.json',{record:echo?'ECH-02':'PKT-09',revision:83,model:'noiseless circular shifts',baseHz:108,root,coordinates:roots[root-1],pilotHarmonic:pilot,pilotCoefficient:pilot ? 0.25 : 0,echoDelay:8,echoGain:Number(echo),delay,classes,candidates:matches,aligned,values})
   }
-  $('delay').oninput=$('root').onchange=update
+  $('delay').oninput=$('root').onchange=$('echo').onchange=update
   $('candidates').onclick=e=>{
     if(e.target.dataset.root){$('root').value=e.target.dataset.root;update();$('root').focus({preventScroll:true})}
   }
@@ -350,9 +364,72 @@ function sampling(){
       samples===24?'At 24 samples the twelfth sine is zero at every sample. Even the combined reader misses that coefficient.':
       'The combined reader recovers all coefficients to numerical precision. The sine-only reader loses the cosine components, including harmonics 4 and 10.'
     $('levels').innerHTML=table(['Harmonic','Hz','Input','Sine','Sine + cosine'],channels.map(c=>[c.n,c.hz,...[c.expected,c.sine,c.quadrature].map(x=>x.toFixed(4))]))
-    $('trialDownload').onclick=()=>download('channel-recovery.json',{revision:82,record:'QUAD-02',model:'normalized transpose projection',...result})
+    $('trialDownload').onclick=()=>download('channel-recovery.json',{revision:83,record:'QUAD-02',model:'normalized transpose projection',...result})
   }
   for(const id of ['base','samples','fraction']) $(id).onchange=update
+  update()
+}
+
+// Every pixel represents a point on a fixed 12 × 7.5 mm patch of the surface.
+function renderField(trial){
+  const canvas=$('tank'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+  const output=ctx.createImageData(w,h),pixels=output.data
+  const stops=[[5,16,34],[15,53,80],[21,110,131],[92,193,182],[228,224,163],[255,184,94]]
+  const colors=Array.from({length:256},(_,i)=>{
+    const t=i*(stops.length-1)/255,j=Math.min(Math.floor(t),stops.length-2)
+    return stops[j].map((c,d)=>Math.round(c+(t-j)*(stops[j+1][d]-c)))
+  })
+  const field=SoundLab.rippleField(trial)
+  let at=0
+  for(let y=0;y<h;y++){
+    const mmY=(.5-(y+.5)/h)*trial.heightMm
+    for(let x=0;x<w;x++){
+      const rms=field(((x+.5)/w-.5)*trial.widthMm,mmY)
+      const color=colors[Math.min(255,Math.round(255*Math.SQRT2*rms))]
+      pixels[at++]=color[0]
+      pixels[at++]=color[1]
+      pixels[at++]=color[2]
+      pixels[at++]=255
+    }
+  }
+  ctx.putImageData(output,0,0)
+  canvas.setAttribute('aria-label','RMS displacement over a 12 by 7.5 millimetre area. Two waves of wavelength '+
+    trial.wavelengthMm.toFixed(3)+' millimetres cross at '+trial.angleDeg+' degrees with a phase lag of '+trial.phaseDeg+' degrees.')
+}
+function ripples(){
+  $('experiment').innerHTML=shell('One drive, two ripple patterns',
+    'How far apart would the crests be if the surface moved at half the drive frequency? Switch the response, then change the angle or phase of two standing waves.',
+    '<div class="tankselect filtersmall">'+selector('drive','Drive',[54,108,216,324,432],432,n=>n+' Hz')+
+    selector('depth','Depth',[.25,.5,1,2,5,20],5,n=>n+' mm')+'</div>'+
+    '<div><span id="modes" class="eyetitle">Surface response</span><div class="switch" role="group" aria-labelledby="modes">'+
+    '<button data-divisor="1">Same frequency</button><button data-divisor="2">Half frequency</button></div></div>'+
+    '<label>Crossing angle · <output id="angleValue"></output><input id="angle" type="range" min="15" max="90" step="5" value="90"></label>'+
+    '<label>Phase lag · <output id="phaseValue"></output><input id="phase" type="range" min="0" max="180" step="5" value="0"></label>',
+    '<details><summary>How the tank works</summary><p>Colors show root mean square (RMS) height over one cycle. The two waves each have peak amplitude 0.5. The same scale is used for every setting. Dark areas move least. Each wave on its own has nodes half a wavelength apart.</p>'+
+    '<p>The solver finds the positive wavenumber k for (2πf)² = (gk + σk³/ρ) tanh(kh). It assumes small waves, density 1,000 kg/m³, surface tension 0.072 N/m and gravity 9.81 m/s². It omits walls, viscosity and the onset of instability. Both responses are hypotheses.</p></details>'+
+    idLinks(['CAP-01','CAP-02','CAP-03','PAT-01','PAT-02','PAT-03','PAT-10']))
+  $('figure').innerHTML='<div class="row"><span class="eyetitle">RMS height</span><span class="muted">12 × 7.5 mm</span></div>'+
+    '<canvas id="tank" role="img" width="640" height="400"></canvas>'+
+    '<figcaption><div class="scale">0<span></span>0.707</div><span id="response"></span></figcaption>'
+  let divisor=1
+  function update(){
+    const trial=SoundLab.ripple(Number($('drive').value),divisor,Number($('depth').value),Number($('angle').value),Number($('phase').value))
+    const {surfaceHz,angleDeg,phaseDeg,wavelengthMm,nodeSpacingMm,directMm,halfMm}=trial
+    $('angleValue').textContent=angleDeg+'°'
+    $('phaseValue').textContent=phaseDeg+'°'
+    for(const button of document.querySelectorAll('[data-divisor]'))button.setAttribute('aria-pressed',String(Number(button.dataset.divisor)===divisor))
+    $('response').textContent=surfaceHz+' Hz surface wave'
+    renderField(trial)
+    $('readouts').innerHTML=metric(wavelengthMm.toFixed(3)+' mm','Wavelength')+metric(nodeSpacingMm.toFixed(3)+' mm','Single-wave node spacing')+
+      metric('+'+((halfMm/directMm-1)*100).toFixed(1)+'%','Wavelength change at half frequency')
+    $('why').textContent='At this depth, the model gives '+directMm.toFixed(3)+' mm at the drive frequency and '+halfMm.toFixed(3)+' mm at half frequency. '+
+      (phaseDeg===0||phaseDeg===180?'The waves cancel along dark lines. Try a phase lag of 90° to isolate the crossings.':'Only points where both individual waves have a node stay still throughout the cycle.')
+    $('trialDownload').onclick=()=>download('ripple-tank.json',{revision:83,record:'CAP-02',model:'inviscid gravity-capillary waves',...trial,
+      amplitudes:[.5,.5],grid:[640,400],origin:'center, x right and y up, pixel centers in mm',centerRms:SoundLab.rippleField(trial)(0,0)})
+  }
+  for(const id of ['drive','depth']) $(id).onchange=update
+  for(const id of ['angle','phase']) $(id).oninput=update
+  document.querySelectorAll('[data-divisor]').forEach(b=>b.onclick=()=>{divisor=Number(b.dataset.divisor);update()})
   update()
 }
 
@@ -375,8 +452,8 @@ function route(){
     else $('tab-'+key).removeAttribute('aria-current')
   }
   const [title,desc]={
-    archive:['Research <em>atlas</em>','900 records <b>·</b> 13 fields <b>·</b> 1,613 original links'],
-    lab:['Signal <em>lab</em>','Test timing and reconstruction on synthetic signals.'],
+    archive:['Research <em>atlas</em>','1,000 records <b>·</b> 13 fields <b>·</b> 1,903 archive links'],
+    lab:['Signal <em>lab</em>','Explore timing, reconstruction and surface waves.'],
     guide:['Study <em>guide</em>','Browse chapters, open questions, tools and sources.']
   }[tab]
   $('pageTitle').innerHTML=title
@@ -395,10 +472,10 @@ function route(){
     return
   }
   if(tab==='lab'){
-    const sample=arg==='sampling'
-    activate('experiments',sample?'sampling':'timing')
-    if(sample)sampling()
-    else timing()
+    activate('experiments',['sampling','ripples'].includes(arg)?arg:'timing')
+    if(arg==='sampling')sampling()
+    else if(arg==='ripples')ripples()
+    else timing(arg==='echo')
   }
   if(tab==='archive'&&previous){
     if(!matches.includes(current))showRecord(matches[0])
@@ -429,10 +506,14 @@ async function boot(){
     const digest=await crypto.subtle.digest('SHA-256',data[0])
     const actual=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
     if(actual!==nav.archive_sha256)throw new Error('Archive checksum mismatch')
-    $('integrity').textContent='Revision 82 · Archive checksum matched'
+    $('integrity').textContent='Revision 83 · Archive checksum matched'
   }
   db=SoundData.build(archive,nav,chapters,tools)
   roots=archive.e8_reproduction.roots
+  archive.extension_83.sections.forEach((section,i)=>{
+    newSeries.add(section)
+    $('series').add(new Option(seriesTitles[i]+' · 10',section))
+  })
   try{
     const list=JSON.parse(localStorage.getItem(savedKey)||'[]')
     if(Array.isArray(list))saved=new Set(list.filter(id=>db.byId.has(id)))
@@ -440,7 +521,7 @@ async function boot(){
   populate('domain','domain')
   populate('evidence','evidence')
   $('query').oninput=refresh
-  for(const id of ['domain','evidence','order']) $(id).onchange=refresh
+  for(const id of ['domain','evidence','order','series']) $(id).onchange=refresh
   $('reset').onclick=reset
   $('saved').onclick=()=>{savedOnly=!savedOnly;refresh()}
   window.addEventListener('keydown',e=>{
