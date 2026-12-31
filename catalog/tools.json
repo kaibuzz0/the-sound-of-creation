@@ -382,10 +382,132 @@
     "id": "TOOL-36",
     "name": "Cross-project research notes",
     "state": "reviewed",
-    "url": "https://github.com/kaibuzz0/Github-gold/blob/a8fc598652a029aa797df4fbfb10f83db333a5aa/research/2026-12-31-sounds-research.md",
+    "url": "https://github.com/kaibuzz0/Github-gold/blob/07eeb2757c650c37e220fa631faa489263992ecf/research/2026-12-31-sounds-research.md",
     "purpose": "Review the tested projects and separate them from three candidate dependencies.",
     "records": [
       "STM-014"
+    ]
+  },
+  {
+    "id": "TOOL-37",
+    "name": "Revision 83 replay",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/studies/release.py",
+    "purpose": "Recompute the 100 new studies and recover the exact earlier 900-record file.",
+    "records": [
+      "NBR-01",
+      "ECH-02",
+      "CAP-02"
+    ]
+  },
+  {
+    "id": "TOOL-38",
+    "name": "E8 graph, planes and probes",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/studies/geometry.py",
+    "purpose": "Compare graph distance with projected separation and test how many probes distinguish all roots.",
+    "records": [
+      "NBR-03",
+      "PLN-03",
+      "ANC-03"
+    ]
+  },
+  {
+    "id": "TOOL-39",
+    "name": "Material response models",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/studies/materials.py",
+    "purpose": "Measure how bending stiffness, relaxation and depth affect three ideal mechanical systems.",
+    "records": [
+      "STF-01",
+      "VSL-02",
+      "RYL-05"
+    ]
+  },
+  {
+    "id": "TOOL-40",
+    "name": "Echo and window experiments",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/studies/signals.py",
+    "purpose": "Separate loss due to reflections from changes introduced by spectral windows.",
+    "records": [
+      "ECH-01",
+      "ECH-02",
+      "WIN-01"
+    ]
+  },
+  {
+    "id": "TOOL-41",
+    "name": "Ripple dispersion and sampling",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/studies/ripples.py",
+    "purpose": "Solve for wavelength, count stationary points and test the effects of frame rate and exposure.",
+    "records": [
+      "CAP-02",
+      "CAP-10",
+      "PAT-03",
+      "PAT-08"
+    ]
+  },
+  {
+    "id": "TOOL-42",
+    "name": "Browser signal experiments",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/explore/lab.js",
+    "purpose": "Run the timing census, channel recovery and ripple model in JavaScript.",
+    "records": [
+      "ECH-02",
+      "CAP-02",
+      "PAT-02",
+      "QUAD-02"
+    ]
+  },
+  {
+    "id": "TOOL-43",
+    "name": "Offline atlas reader",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/explore/data.js",
+    "purpose": "Validate study metadata, search exact IDs and trace paths across the archive and reading guide.",
+    "records": [
+      "PKT-09",
+      "ECH-02",
+      "TTV-09"
+    ]
+  },
+  {
+    "id": "TOOL-44",
+    "name": "Single-file atlas builder",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/tools/atlas_file.py",
+    "purpose": "Bundle the archive, reader, experiments and typefaces into a single offline HTML file.",
+    "records": [
+      "PKT-09",
+      "ECH-02",
+      "PAT-03"
+    ]
+  },
+  {
+    "id": "TOOL-45",
+    "name": "Independent root graph check",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/advanced-geometry/blob/10208727f82143f0f784d674e505a54e685384b2/audit_graph.py",
+    "purpose": "Recreate the neighborhood studies from the geometry package’s own coordinates.",
+    "records": [
+      "NBR-01",
+      "NBR-02",
+      "NBR-03"
+    ]
+  },
+  {
+    "id": "TOOL-46",
+    "name": "Independent echo census",
+    "state": "checked",
+    "url": "https://github.com/kaibuzz0/e8-mathematical-engine/blob/29cf27c536023cef3c14b52d7cfae38cc2d4e671/e8_echo.py",
+    "purpose": "Check which root coordinates survive an equal half-cycle echo and compare the surviving timing groups.",
+    "records": [
+      "ECH-02",
+      "PKT-07",
+      "PKT-09"
     ]
   }
 ]

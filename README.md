@@ -17,7 +17,7 @@ Open **Research atlas** in the running edition. The [atlas files](explore/index.
 - **Test an echo.** In [E8 timing](explore/index.html#lab), the 540 Hz reference separates 240 labels for clean cycles with unknown integer shifts. The [echo preset](explore/index.html#lab/echo) adds an equally strong copy delayed by half a cycle. Toggle **Add an equal half-cycle echo** to see why only 13 groups survive in that model.
 - **Explore sampling and ripples.** [Channel recovery](explore/index.html#lab/sampling) compares 24, 25 and 64 samples and a shorter window. The [ripple experiment](explore/index.html#lab/ripples) compares possible surface responses and interference patterns. These simulations need no microphone. Export a trial as JSON to preserve its settings.
 - **Trace a path.** Open `CLK-11` and enter `TTV-09` as the destination. The guide connects two groups by a sampling analogy. Select **Original links only** to see the gap. The [directory](catalog/README.md) explains the 1,903 archive links and 26 separate guide links.
-- **Study guide** connects 20 chapters, 15 research questions, 36 tools and 13 source identities. External literature and project links need a network.
+- **Study guide** connects 20 chapters, 15 research questions, 46 tools and 13 source identities. Search tools by name or record ID and filter by evidence status. External literature and project links need a network.
 
 The [historical review](catalog/HISTORY.md) describes earlier packages. The 37-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 36 routes including the root. The launch instructions in the ZIP use a local server.
 

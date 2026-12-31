@@ -35,7 +35,7 @@ Each addition points to two earlier records in the largest group. The ten series
 | What was buried in general physics? | [Richter’s paper](https://arxiv.org/abs/0704.3091) gives 30-fold E8 symmetry. Four historical inventories also leave 22 concept names unresolved. Keep those gaps visible. | [Literature inventory](https://github.com/kaibuzz0/e8-mathematical-engine/blob/5bc6021cc60cae7c42a9cb3d845c56d14526c8b4/RESEARCH-INDEX.md) |
 | Does any extra tone resolve timing? | The original 16-sample trials have 60 classes without a pilot. Harmonics 5, 6 and 7 produce 240, 132 and 240. A different four-tone encoding also works in the ideal model. Both ends must use that encoding. | [Packet replay and noise comparison](../packets/README.md) |
 | Is harmonic reasoning established? | In the saved graph trials the harmonic method reached the exact optimum 3 times in 25. Greedy reached it 16 times. A matched-budget AI evaluation remains open. | [Historical controls](HISTORY.md#experiments-worth-exposing-in-a-future-index) |
-| Which other tools might help? | The directory covers 24 locally checked entries, 9 inspected entries and 3 leads. The count includes existing programs, tests, reusable patterns and candidate dependencies. | [Project catalogue](https://github.com/kaibuzz0/Github-gold/blob/a8fc598652a029aa797df4fbfb10f83db333a5aa/research/2026-12-31-sounds-research.md) |
+| Which other tools might help? | The directory covers 34 locally checked entries, 9 inspected entries and 3 leads. The count includes existing programs, tests, reusable patterns and candidate dependencies. | [Project catalogue](https://github.com/kaibuzz0/Github-gold/blob/a8fc598652a029aa797df4fbfb10f83db333a5aa/research/2026-12-31-sounds-research.md) |
 
 ## Repeat the ESCAPE comparison
 

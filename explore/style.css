@@ -261,3 +261,8 @@ footer a+a{margin-left:22px}
 @media(max-width:355px){
  #experiments a{font-size:12px}
 }
+.toolsearch{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,20%) auto;gap:12px;align-items:center;margin-top:18px}
+@media(max-width:800px){
+ .toolsearch{grid-template-columns:1fr auto}
+ .toolsearch input{font-size:14px}
+}

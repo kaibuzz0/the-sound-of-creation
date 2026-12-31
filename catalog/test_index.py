@@ -24,7 +24,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(self.cat.sections), 102)
         self.assertEqual(sum(len(s) for s in self.cat.sections.values()), 1000)
         self.assertEqual(len(self.cat.domains), 13)
-        self.assertEqual(len(self.cat.tools), 36)
+        self.assertEqual(len(self.cat.tools), 46)
         self.assertEqual(len(self.cat.sources), 13)
         self.assertEqual([q["question"] for q in self.cat.queue], raw["research_queue"])
         for row in output["records"]:

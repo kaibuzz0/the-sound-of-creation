@@ -127,10 +127,22 @@ module.exports = async function atlas(page, viewport, {click, txt, choose, fits,
   assert.deepEqual([wave.surfaceHz,wave.angleDeg,wave.phaseDeg,wave.depthMm],[54,15,180,.5])
   assert.ok(wave.centerRms<1e-12)
   await click('#tab-guide')
-  for(const [name,count] of [['chapters',20],['questions',15],['tools',36],['sources',13]]){
+  for(const [name,count] of [['chapters',20],['questions',15],['tools',46],['sources',13]]){
     await click('[data-view="'+name+'"]')
     await page.waitForFunction(n=>document.querySelectorAll('.cards article').length===n,count)
     await fits('guide '+name)
+    if(name==='tools'){
+      await choose('#toolState','checked')
+      assert.equal(await txt('#toolCount'),'34 of 46 tools')
+      await $('#findTool').fill('ECH-02 independent')
+      assert.equal(await txt('#toolCount'),'1 of 46 tools')
+      assert.equal(await txt('.cards article:not([hidden]) h3'),'Independent echo census')
+      await capture('tools')
+      await choose('#toolState','lead')
+      assert.equal(await txt('#toolCount'),'No matches')
+      await $('#findTool').fill('')
+      assert.equal(await txt('#toolCount'),'3 of 46 tools')
+    }
   }
   await click('#entry-2 .chips a')
   await wait('#record h2')

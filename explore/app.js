@@ -30,7 +30,7 @@ const label = s=> s[0].toUpperCase()+s.slice(1).replaceAll('-',' ')
 const num = n=>n.toLocaleString('en-US')
 const ink='#85e0d1',gold='#f0c681'
 const mobile=matchMedia('(max-width:800px)')
-const folder='https://github.com/kaibuzz0/the-sound-of-creation/blob/4a2a2cdd54db321ea0cc073f00d2f7933db8a12b/catalog/'
+const folder='https://github.com/kaibuzz0/the-sound-of-creation/blob/8eabb832f6f5f948815076de1483749d755bd43e/catalog/'
 const archiveURL='../sounds-to-matter.json'
 const topPicks=['PKT-09','ECH-02','CAP-02','PLN-05','WEB-G18','RYL-05','LEV-01','MUO-02','QUAD-02','TTV-09','FRA-02','RNG-01','VIB-KEY','ORI-09','CLK-11','STM-002']
 const seriesTitles=['E8 graph geometry','E8 plane stability','E8 probes','Stiff strings','Viscoelasticity','Rayleigh waves','Echo paths','Window calibration','Ripple spacing','Ripple interference']
@@ -292,7 +292,11 @@ function guide(view,number){
   if(!Object.hasOwn(groups,view))view='chapters'
   const [intro,items]=groups[view]
   activate('collections',view)
-  $('guideBody').innerHTML='<p>'+intro+'</p><div class="cards">'+items.map((x,i)=>{
+  const filters=view==='tools'?'<div class="toolsearch"><label class="search">'+icon('search')+
+    '<input type="search" id="findTool" aria-label="Find a tool" placeholder="Search tools by name, use or record ID"></label>'+
+    '<label class="select"><select id="toolState" aria-label="Tool status"><option value="">All tools</option><option value="checked">Checked</option><option value="reviewed">Reviewed</option><option value="lead">Leads</option></select></label>'+
+    '<span id="toolCount" role="status" class="muted"></span></div>':''
+  $('guideBody').innerHTML='<p>'+intro+'</p>'+filters+'<div class="cards">'+items.map((x,i)=>{
     const source=view==='sources'
     const type=source?x.id+' · '+x.check:x.context||(x.id||'Q'+(i+1))+' · '+x.state
     const url=source?external(x.url,'View source'):x.name?external(toolUrl(x),'Open project file'):
@@ -300,6 +304,22 @@ function guide(view,number){
     return '<article id="entry-'+(i+1)+'" tabindex="-1"><span class="micro">'+esc(type)+'</span><h3>'+esc(x.title||x.name||x.question)+'</h3><p>'+
       esc(x.next||x.purpose||x.note||x.question)+'</p>'+url+idLinks(source?[x.id]:x.records)+'</article>'
   }).join('')+'</div>'
+  if(view==='tools'){
+    const cards=[...$('guideBody').querySelectorAll('.cards article')]
+    const showTools=()=>{
+      const terms=$('findTool').value.trim().toLowerCase().split(/\s+/)
+      const state=$('toolState').value
+      let count=0
+      items.forEach((t,i)=>{
+        const body=[t.name,t.purpose,t.id,t.url,...t.records].join(' ').toLowerCase()
+        cards[i].hidden=Boolean(state&&t.state!==state)||!terms.every(term=>body.includes(term))
+        if(!cards[i].hidden)count++
+      })
+      $('toolCount').textContent=count?count+' of '+items.length+' tools':'No matches'
+    }
+    $('findTool').oninput=$('toolState').onchange=showTools
+    showTools()
+  }
   if(number&&$('entry-'+number))$('entry-'+number).focus()
 }
 
