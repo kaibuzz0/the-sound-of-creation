@@ -71,6 +71,27 @@ Run `OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_noise.py` with NumPy. The [s
 - Generate independent standard normal elements in a 240 × 16 × 16 array ordered by label, start and sample, once per PCG64 seed from 9101 through 9105. Multiply by 0.05 and add after the echo. These are five noise draws over a fixed catalogue and start grid.
 - Use the nearest complex product with the tie rule above. For direction only, divide both observed and reference products by their own magnitudes first. A silent input must tie all directions. No parameter fitting or seed selection is involved.
 
+## Can we identify the root and still get the time wrong?
+
+**Yes.** In a follow-up simulation the whole waveform identified all 19,200 noisy labels on two grids. Both searches missed the start 90 times. Every miss was exactly half a cycle, or eight samples.
+
+The receiver knows the echo (+0.95 at eight samples), the polarity and the encoding. It tries all 240 labels at each allowed start on the same observations as the paired trial above. The matched grid is given the fractional offset. The finer grid tries every eighth of a sample through one period. Both grids include every true start. The integer grid misses every true start by at least ⅛ sample.
+
+| Scoring rule and allowed starts | Clean labels / 3,840 | Noisy labels / 19,200 | Noisy label and time both correct / 19,200 |
+| --- | ---: | ---: | ---: |
+| Largest dot product, n + ⅛ | 352 | 1,711 | 1,627 |
+| Least squared error, integers | 2,560 | 12,811 | 0 |
+| Least squared error, n + ⅛ | 3,840 | 19,200 | 19,110 |
+| Least squared error, all eighths | 3,840 | 19,200 | 19,110 |
+
+Why the difference? For received samples y and candidate s, minimizing squared error maximizes 2⟨y,s⟩ − ‖s‖². The echo leaves candidate energies ranging from 4.56 to 119.31. A plain dot product favors strong candidates. Even a perfect clean match can lose.
+
+A half-cycle shift preserves even harmonics and flips the odd ones. This echo leaves only 5% of the original odd amplitudes. If P is the sum of the squared H1 and H3 coefficient magnitudes before the echo, the two possible waveforms differ by squared distance 16 × (2 × 0.05)² × P = 0.16 P. A direct two-way comparison picked the half-cycle alternative 19, 22, 16, 17 and 16 times across the five seeds. At gain +1 these two starts would be indistinguishable.
+
+Run `OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_grid.py` with NumPy. The [checker](echo_grid.py) independently reconstructs the product counts from the archive using integer reflections and Fourier transforms, then verifies the [waveform results](echo_grid.json). It scores 3,840 candidates per input on the 16-start grids and 30,720 on the finer grid. A local run took 4.6 seconds with 66 MiB peak resident memory on Python 3.12.16 and NumPy 2.3.5. This is an offline experiment.
+
+Scores within 10⁻¹⁰ of the best count as ties. No labels tied and no correct labels had a timing tie. Timing errors use the shorter circular distance in eighths of a sample, conditional on a correct label with unique timing. The matched and finer grids each accumulated 5,760 ticks across 90 errors, the maximum possible for that many errors. All true starts share the same fractional part. Accuracy at arbitrary continuous starts, unknown echoes and other noise levels remains open.
+
 ## Cross-repository checks on 31 December 2026
 
 The three public `research/sounds-catalog` branch tips named below were checked against [the website baseline](https://github.com/kaibuzz0/the-sound-of-creation/tree/b25a4009fa12fb0f39485cc05d8a036303e94ace). The scope was these three branches and their relevant source files. No archive records or tool ratings changed.
