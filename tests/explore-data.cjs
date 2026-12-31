@@ -27,6 +27,12 @@ assert.equal(db.aliases.size, 22);
 assert.equal(db.tools.length, tools.length);
 assert.deepEqual(db.questions.map(q => q.question), archive.research_queue);
 assert.equal(db.chapters.length, chapters.length);
+assert.equal(chapters.reduce((n,c)=>n+c.records.length,0),84);
+const register=load('research/genesis-register.json').entries;
+assert.equal(register.length,22);
+for(const entry of register)assert.deepEqual(get('WEB-'+entry.id).value,entry);
+assert.deepEqual(load('research/e8-roots.json').roots.map(r=>r.coordinates),archive.e8_reproduction.roots);
+assert.equal(db.search('ripple tank').length,20);
 assert.equal(db.sources.length, 13);
 assert.deepEqual(db.search('  '), db.records);
 

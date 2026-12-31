@@ -30,22 +30,22 @@ Chapter links open the current observatory. The table records research associati
 | [Let there be light](https://kaibuzz0.github.io/the-sound-of-creation/#scripture) | Text and interpretation | Which observations come from the text, and which choices come from the study? | WEB-G04, WEB-SOURCE-3 |
 | [Sacred language library](https://kaibuzz0.github.io/the-sound-of-creation/#library) | Introductory glosses | What does each gloss leave out? | WEB-SOURCE-3 |
 | [Sacred language and Scripture Nexus](https://kaibuzz0.github.io/the-sound-of-creation/#language-nexus) | Text and application | How does contextual meaning differ from a modern harmonic cue? | WEB-SOURCE-3, WEB-G01 |
-| [E8 observatory](https://kaibuzz0.github.io/the-sound-of-creation/#geometry) | Mathematical model | What information disappears in the first two coordinates? | WEB-G06, WEB-G08, WEB-G11, WEB-G18 |
-| [E8 root atlas](https://kaibuzz0.github.io/the-sound-of-creation/#atlas) | Finite enumeration | Which roots remain neighbors after a reflection? | WEB-G07, WEB-G12 |
-| [Transformation commands](https://kaibuzz0.github.io/the-sound-of-creation/#command-lab) | Exact operations | What changes when the reflections are reordered? | WEB-G12, WEB-G15 |
-| [A2 hexagons](https://kaibuzz0.github.io/the-sound-of-creation/#hex-lab) | Finite enumeration | Which walks trace the same hexagon? | WEB-G13, WEB-G14 |
-| [Thirty-note prediction](https://kaibuzz0.github.io/the-sound-of-creation/#prediction) | Algebraic recurrence | Can eight positions predict the rest of an orbit? | WEB-G15, WEB-G16 |
-| [Harmonic mathematics](https://kaibuzz0.github.io/the-sound-of-creation/#harmonic-mathematics) | Convention and identities | Which results depend on the frequency scale? | WEB-G01, WEB-G02, WEB-G03, WEB-G04, WEB-G05, WEB-G19, WEB-G20, WEB-G21, WEB-G22 |
-| [Genesis harmonic studio](https://kaibuzz0.github.io/the-sound-of-creation/#sound) | Synthesis | Does multiplying two tones give the same components as adding them? | WEB-G02, WEB-G04, WEB-G05 |
-| [Quadrature and phase](https://kaibuzz0.github.io/the-sound-of-creation/#phase-lab) | Signal model | Which coefficients change with the time origin? | WEB-G03, PKT-07, PKT-08 |
-| [Spectrum and export](https://kaibuzz0.github.io/the-sound-of-creation/#audio-export) | Signal measurement | How does the sampling window affect the fitted coefficients? | WEB-G02, WEB-G03, WEB-G20 |
-| [Information recovery](https://kaibuzz0.github.io/the-sound-of-creation/#recovery) | Known erasures | How does a known missing position help? | WEB-G08, WEB-G09, WEB-G10, PKT-05 |
-| [Signed signatures](https://kaibuzz0.github.io/the-sound-of-creation/#collision-lab) | Finite identification | Do the retained values identify a label or recover an arbitrary vector? | WEB-G17, PKT-02, PKT-05 |
-| [Tonal listening](https://kaibuzz0.github.io/the-sound-of-creation/#ear-lab) | Synthetic teaching examples | What can a synthetic contour illustrate about pitch? | PCH-01, PCH-10 |
-| [Voice comparison](https://kaibuzz0.github.io/the-sound-of-creation/#voice-lab) | Local measurements | Can one frequency have multiple harmonic numbers? | WEB-G03, WEB-G05, PCH-10 |
-| [Geometry construction](https://kaibuzz0.github.io/the-sound-of-creation/#geometry-studio) | Constructed patterns | What would distinguish a geometric construction from a measured pattern? | CRO-01, FRA-02 |
+| [E8 observatory](https://kaibuzz0.github.io/the-sound-of-creation/#geometry) | Mathematical model | What information disappears in the first two coordinates? | WEB-G06, WEB-G08, WEB-G11, WEB-G18, PLN-05, PLN-09 |
+| [E8 root atlas](https://kaibuzz0.github.io/the-sound-of-creation/#atlas) | Finite enumeration | Which roots remain neighbors after a reflection? | WEB-G07, WEB-G12, NBR-01, NBR-03 |
+| [Transformation commands](https://kaibuzz0.github.io/the-sound-of-creation/#command-lab) | Exact operations | What changes when the reflections are reordered? | WEB-G12, WEB-G15, PLN-10 |
+| [A2 hexagons](https://kaibuzz0.github.io/the-sound-of-creation/#hex-lab) | Finite enumeration | Which walks trace the same hexagon? | WEB-G13, WEB-G14, NBR-04 |
+| [Thirty-note prediction](https://kaibuzz0.github.io/the-sound-of-creation/#prediction) | Algebraic recurrence | Can eight positions predict the rest of an orbit? | WEB-G15, WEB-G16, NBR-08 |
+| [Harmonic mathematics](https://kaibuzz0.github.io/the-sound-of-creation/#harmonic-mathematics) | Convention and identities | Which results depend on the frequency scale? | WEB-G01, WEB-G02, WEB-G03, WEB-G04, WEB-G05, WEB-G19, WEB-G20, WEB-G21, WEB-G22, STF-01, ECH-02 |
+| [Genesis harmonic studio](https://kaibuzz0.github.io/the-sound-of-creation/#sound) | Synthesis | Does multiplying two tones give the same components as adding them? | WEB-G02, WEB-G04, WEB-G05, STF-08, STF-10 |
+| [Quadrature and phase](https://kaibuzz0.github.io/the-sound-of-creation/#phase-lab) | Signal model | Which coefficients change with the time origin? | WEB-G03, PKT-07, PKT-08, PAT-02, ECH-01 |
+| [Spectrum and export](https://kaibuzz0.github.io/the-sound-of-creation/#audio-export) | Signal measurement | How does the sampling window affect the fitted coefficients? | WEB-G02, WEB-G03, WEB-G20, WIN-01, WIN-03 |
+| [Information recovery](https://kaibuzz0.github.io/the-sound-of-creation/#recovery) | Known erasures | How does a known missing position help? | WEB-G08, WEB-G09, WEB-G10, PKT-05, ECH-02, ANC-07 |
+| [Signed signatures](https://kaibuzz0.github.io/the-sound-of-creation/#collision-lab) | Finite identification | Do the retained values identify a label or recover an arbitrary vector? | WEB-G17, PKT-02, PKT-05, ANC-03, ANC-09 |
+| [Tonal listening](https://kaibuzz0.github.io/the-sound-of-creation/#ear-lab) | Synthetic teaching examples | What can a synthetic contour illustrate about pitch? | PCH-01, PCH-10, STF-01 |
+| [Voice comparison](https://kaibuzz0.github.io/the-sound-of-creation/#voice-lab) | Local measurements | Can one frequency have multiple harmonic numbers? | WEB-G03, WEB-G05, PCH-10, WIN-01 |
+| [Geometry construction](https://kaibuzz0.github.io/the-sound-of-creation/#geometry-studio) | Constructed patterns | What would distinguish a geometric construction from a measured pattern? | CRO-01, FRA-02, PAT-03, PAT-04 |
 | [Prayer and devotional workshop](https://kaibuzz0.github.io/the-sound-of-creation/#prayer) | Devotional reflection | Which ideas support reflection? Keep personal notes local. | WEB-G01, WEB-SOURCE-3 |
-| [Research library and evidence](https://kaibuzz0.github.io/the-sound-of-creation/#research) | Evidence review | Which negative controls or alternative methods change the interpretation? | WEB-G19, WEB-G20, WEB-G21, WEB-G22, WEB-SOURCE-1, STM-014 |
+| [Research library and evidence](https://kaibuzz0.github.io/the-sound-of-creation/#research) | Evidence review | Which negative controls or alternative methods change the interpretation? | WEB-G19, WEB-G20, WEB-G21, WEB-G22, WEB-SOURCE-1, STM-014, CAP-02, VSL-08, RYL-05 |
 | [Offline edition](https://kaibuzz0.github.io/the-sound-of-creation/#offline) | Package integrity | Which resources are actually available without a network? | WEB-SOURCE-2 |
 
 ## Questions to revisit

@@ -130,7 +130,7 @@ function drawList(){
   }
   if($('emptyReset')) $('emptyReset').onclick=reset
 }
-function refresh(){
+function refresh(fromLink=false){
   const q=$('query').value, domain=$('domain').value, evidence=$('evidence').value
   const series=$('series').value
   const active=Boolean(q||domain||evidence||savedOnly||series)
@@ -148,16 +148,17 @@ function refresh(){
     matches.sort((a,b)=>compare(a[order],b[order]))
   }
   page=0
-  if(location.hash.startsWith('#record/'))history.replaceState(null,'','#archive')
+  if(location.hash.startsWith('#record/')||(fromLink!==true&&location.hash.startsWith('#search/')))history.replaceState(null,'','#archive')
   document.body.classList.remove('reading')
   showRecord(matches[0])
   drawList()
 }
-function reset(){
+function reset(term=''){
   for(const id of ['query','domain','evidence','series']) $(id).value=''
+  if(typeof term==='string')$('query').value=term
   $('order').value='featured'
   savedOnly=false
-  refresh()
+  refresh(typeof term==='string'&&!!term)
 }
 function mark(){
   const id=current.id
@@ -245,7 +246,7 @@ function findPath(e){
   }
   $('routeResult').innerHTML=html
 }
-function showRecord(r){
+function showRecord(r,origin){
   current=r
   const el=$('record')
   if(!r){el.replaceChildren();return}
@@ -258,10 +259,13 @@ function showRecord(r){
     /^(CAP|PAT)-/.test(r.id)?'<div class="controls"><a class="btn" href="#lab/ripples">Open the ripple tank '+icon('arrow')+'</a></div>':
     r.id.startsWith('PKT-')?'<div class="controls"><a class="btn" href="#lab">Test the timing model '+icon('arrow')+'</a></div>':
     r.id.startsWith('QUAD-')||['WEB-G02','WEB-G03','WEB-G05'].includes(r.id)?'<div class="controls"><a class="btn" href="#lab/sampling">Try channel recovery '+icon('arrow')+'</a></div>':''
-  el.innerHTML='<a class="back prev" href="#archive">'+icon('arrow')+' Back to results</a>'+
+  const chapter=r.chapters.find(c=>c.anchor===origin)
+  el.innerHTML=(chapter?'<a class="back prev chapterback" href="#guide/chapter/'+esc(chapter.anchor)+'">'+icon('arrow')+' Back to chapter studies</a>':
+    '<a class="back prev" href="#archive">'+icon('arrow')+' Back to results</a>')+
     '<div class="topline"><div class="tags"><span class="id">'+esc(r.id)+'</span><span class="tag">'+esc(r.domain)+'</span><span class="badge">'+esc(label(r.evidence))+'</span></div>'+
     '<div class="actions">'+act('mark','Bookmark this record','bookmark')+act('copy','Copy record link','link')+act('export','Download this record','download')+'</div></div>'+
     '<h2>'+esc(r.title)+'</h2><p class="lead">'+esc(r.summary)+'</p>'+preview+
+    (r.alias?'<div class="controls"><a class="btn" id="registerLink" href="../index.html?finding='+esc(r.alias)+'#harmonic-mathematics">Open '+esc(r.alias)+' in the research register '+icon('arrow')+'</a></div>':'')+
     write('How it works',method)+write('What to watch for',limit)+write('Control',v.control)+
     (newSeries.has(r.section)?'<details class="measurements"><summary>Numerical results</summary>'+
       table(['Quantity','Model output'],Object.entries(v.results).map(([k,x])=>[k.replaceAll('_',' '),x]))+
@@ -282,7 +286,26 @@ function showRecord(r){
     catch{window.prompt('Copy this record link',url)}
   }
 }
+function chapterStudies(chapter){
+  activate('collections','chapters')
+  document.title=chapter.title+' · Study guide · The Sound of Creation'
+  const links=chapter.records.map(id=>{
+    const r=db.byId.get(id)
+    return '<a class="studyrow" href="'+recordHash(id)+'/'+esc(chapter.anchor)+'">'+
+      '<span class="micro">'+esc(id)+'</span><span>'+esc(r.title)+'<small>'+esc(label(r.evidence))+'</small></span>'+icon('next')+'</a>'
+  }).join('')
+  $('guideBody').innerHTML='<article class="panel studyfocus"><span class="eyetitle">'+esc(chapter.context)+'</span>'+
+    '<h2>'+esc(chapter.title)+'</h2><p class="lead">'+esc(chapter.question)+'</p>'+
+    '<div class="controls"><a class="btn" href="'+chapterUrl(chapter)+'">Open chapter '+icon('arrow')+'</a>'+
+    '<a href="#guide">All chapters</a></div>'+
+    '<div class="area"><h3>Related studies</h3>'+links+'</div></article>'
+}
 function guide(view,number){
+  if(view==='chapter'){
+    const chapter=db.chapters.find(c=>c.anchor===number)
+    if(chapter)return chapterStudies(chapter)
+    flash('Chapter not found. Showing all chapters.')
+  }
   const groups={
     chapters:['Start with a question, then open a chapter in the observatory.',db.chapters],
     questions:['The research queue and the next check for each question.',db.questions],
@@ -300,7 +323,8 @@ function guide(view,number){
     const source=view==='sources'
     const type=source?x.id+' · '+x.check:x.context||(x.id||'Q'+(i+1))+' · '+x.state
     const url=source?external(x.url,'View source'):x.name?external(toolUrl(x),'Open project file'):
-      x.anchor?'<a class="out" href="'+chapterUrl(x)+'">Open chapter '+icon('arrow')+'</a>':''
+      x.anchor?'<a class="out" href="'+chapterUrl(x)+'">Open chapter '+icon('arrow')+'</a>'+
+        '<a class="out" href="#guide/chapter/'+esc(x.anchor)+'">Related studies '+icon('next')+'</a>':''
     return '<article id="entry-'+(i+1)+'" tabindex="-1"><span class="micro">'+esc(type)+'</span><h3>'+esc(x.title||x.name||x.question)+'</h3><p>'+
       esc(x.next||x.purpose||x.note||x.question)+'</p>'+url+idLinks(source?[x.id]:x.records)+'</article>'
   }).join('')+'</div>'
@@ -330,14 +354,16 @@ const metric=(n,title)=>'<span><b class="number">'+esc(n)+'</b>'+esc(title)+'</s
 const shell=(title,lead,controls,extra)=>'<h2>'+title+'</h2><p class="lead">'+lead+'</p><div class="labgrid"><figure class="plot" id="figure"></figure><div class="pane">'+controls+'</div></div><div id="readouts" class="readouts" aria-live="polite"></div><p id="why" class="labnote"></p>'+extra+'<div class="controls">'+resultButton+'</div>'
 const range=n=>Array.from({length:n},(_,i)=>i+1)
 const graphCaption='<figcaption>Horizontal axis · sample number &nbsp; / &nbsp; Vertical axis · relative amplitude</figcaption>'
-function timing(preset=false){
+function timing(preset=false,selected=1){
   $('experiment').innerHTML=shell('Can you identify a root by sound?',
     'Each of 240 E8 roots gives four pairs of signed coefficients. These drive tones at 108, 216, 324 and 432 Hz. Shift the start of a cycle and try adding a timing reference.',
-    '<div><label class="eyetitle" for="root">Root number</label><div class="filtersmall">'+selector('root','',range(240),1,n=>'Root '+n)+'</div></div>'+
+    '<div><label class="eyetitle" for="root">Root number</label><div class="filtersmall">'+selector('root','',range(240),selected,n=>'Root '+n)+'</div></div>'+
     '<div><span class="eyetitle" id="pilots">Timing reference</span><div class="switch" role="group" aria-labelledby="pilots">'+[0,5,6,7].map(n=>'<button data-pilot="'+n+'">'+(n?n*108+' Hz':'None')+'</button>').join('')+'</div></div>'+
     '<label>Start offset · <output id="offset"></output> samples<input type="range" id="delay" min="0" max="15" step="1" value="4"></label>'+
     '<label class="echo"><input type="checkbox" id="echo"> Add an equal half-cycle echo</label><div id="coordinates" class="muted"></div>',
-    '<div id="candidates" class="chips"></div><p class="small">Select a candidate above to inspect its signal. The model compares all 16 integer rotations of a single noiseless cycle. Timing references add bandwidth and power. A real microphone would require a separate test.</p>'+idLinks(['PKT-01','PKT-07','PKT-08','PKT-09','PKT-10','ECH-02']))
+    '<div id="candidates" class="chips"></div><p class="small">Select a candidate above to inspect its signal. The model compares all 16 integer rotations of a single noiseless cycle. Timing references add bandwidth and power. A real microphone would require a separate test.</p>'+
+    '<div class="controls"><a id="rootGeometry" class="btn"></a></div><p class="small">The observatory uses the same root coordinates. Its mixer maps them to twelve signed amplitudes. This timing test uses four sine and cosine pairs.</p>'+
+    idLinks(['PKT-01','PKT-07','PKT-08','PKT-09','PKT-10','ECH-02']))
   $('echo').checked=preset
   let pilot=preset?5:0
   function update(){
@@ -350,6 +376,8 @@ function timing(preset=false){
     const aligned=SoundLab.signal(roots[root-1],pilot,0,8,Number(echo))
     document.querySelectorAll('[data-pilot]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.pilot)===pilot)))
     $('coordinates').textContent='Root coordinates · '+roots[root-1].join(', ')
+    $('rootGeometry').href='../index.html?root='+root+'#geometry'
+    $('rootGeometry').textContent='See root '+root+' in the E8 observatory ↗'
     $('figure').innerHTML='<div class="legend"><span>Aligned</span><span style="--color:'+ink+'">Shifted by '+delay+'</span></div>'+
       waveform([{values:aligned,color:gold,dashed:true},{values,color:ink}],'Aligned and shifted synthetic samples for root '+root)+graphCaption
     $('readouts').innerHTML=metric(classes+' / 240','Distinct timing groups')+metric(matches.length,'Compatible labels')+metric(pilot?pilot*108+' Hz':'None','Pilot tone')
@@ -481,7 +509,7 @@ function route(){
   document.title=(id?id+' · ':'' )+$('pageTitle').textContent+' · The Sound of Creation'
   if(tab==='archive'&&id){
     if(!previous)lastScroll=scrollY
-    showRecord(db.byId.get(id))
+    showRecord(db.byId.get(id),n)
     document.querySelectorAll('.hit').forEach(a=>{
       if(a.dataset.id===id)a.setAttribute('aria-current','true')
       else a.removeAttribute('aria-current')
@@ -495,7 +523,20 @@ function route(){
     activate('experiments',['sampling','ripples'].includes(arg)?arg:'timing')
     if(arg==='sampling')sampling()
     else if(arg==='ripples')ripples()
-    else timing(arg==='echo')
+    else{
+      const valid=/^[1-9]\d{0,2}$/.test(n)&&Number(n)<=roots.length
+      if(n&&!valid)flash('Choose a root from 1 to 240. Showing root 1.')
+      timing(arg==='echo',valid?Number(n):1)
+    }
+  }
+  if(part==='search'){
+    let term=''
+    try{term=decodeURIComponent(arg||'').slice(0,160)}
+    catch{flash('Check the search term and try again.')}
+    reset(term)
+    $('query').focus({preventScroll:true})
+    scrollTo(0,0)
+    return
   }
   if(tab==='archive'&&previous){
     if(!matches.includes(current))showRecord(matches[0])

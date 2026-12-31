@@ -11,7 +11,9 @@
 
 [Revision 83](studies/README.md) brings the [Sounds to Matter archive](sounds-to-matter.json) to **1,000 records across 102 sections**. The original 900 records remain recoverable byte for byte. Ten new series add 100 numerical studies, each with its own method, results and limitations.
 
-Open **Research atlas** in the running edition. The [atlas files](explore/index.html) here belong to this branch. The public observatory and download links above follow the published branch.
+Open the [research atlas](https://kaibuzz0.github.io/the-sound-of-creation/explore/) from the home page or search in the [research chapter](https://kaibuzz0.github.io/the-sound-of-creation/#research). Each of the 20 chapters has a **Related studies** link. Across the 84 chapter assignments, some records apply to more than one chapter. The 22 findings in the register also have direct links back and forth.
+
+Try [root 92 in the observatory](https://kaibuzz0.github.io/the-sound-of-creation/?root=92#geometry) and select **Test root 92 with an echo**. The [timing experiment](https://kaibuzz0.github.io/the-sound-of-creation/explore/#lab/echo/92) keeps the same eight coordinates. It uses four sine and cosine pairs. The observatory's mixer uses twelve signed amplitudes. Use the return link after changing the root to see the corresponding point in the plane.
 
 - **Browse the studies.** Under **New studies**, select **All 100 new studies** or a single series. Search by ID or keywords and narrow by field and evidence. Try `PLN-09` for a rotation that moves every label, `VSL-08` for two indistinguishable material models at one frequency, or `PAT-08` for a camera sampling effect. Bookmark locally, copy a record link or export JSON.
 - **Test an echo.** In [E8 timing](explore/index.html#lab), the 540 Hz reference separates 240 labels for clean cycles with unknown integer shifts. The [echo preset](explore/index.html#lab/echo) adds an equally strong copy delayed by half a cycle. Toggle **Add an equal half-cycle echo** to see why only 13 groups survive in that model.

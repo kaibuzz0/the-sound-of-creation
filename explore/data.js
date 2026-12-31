@@ -67,7 +67,7 @@
       case 'STM-014': return ['Research questions', `${v.length} questions beginning with “${v[0]}”.`];
       case 'WEB-SOURCE-1': return ['Website verification methods', v.content.method];
       case 'WEB-SOURCE-2': return ['Original website source manifest', sentence(v.content.archive, v.content.status)];
-      case 'WEB-SOURCE-3': return ['The Sound of Creation · Project guide',
+      case 'WEB-SOURCE-3': return ['The Sound of Creation · Earlier project guide',
         Array.from(v.content.matchAll(/^- \*\*([^*]+\?)\*\*/gm), m => m[1]).slice(0,4).join(' ')];
       case 'EX-E8-01': return [v.topic, `${number(v.data.edges.length)} edges · ${v.data.degree} neighbors per root · ${v.definition}`];
       case 'EX-E8-03': return [v.topic, v.data.map(([type, , dimension]) => type + ' ' + dimension).join(' · ')];

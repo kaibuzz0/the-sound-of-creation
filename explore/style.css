@@ -266,3 +266,14 @@ footer a+a{margin-left:22px}
  .toolsearch{grid-template-columns:1fr auto}
  .toolsearch input{font-size:14px}
 }
+.back.chapterback{display:inline-flex;margin-bottom:15px}
+.studyfocus{max-width:890px;margin-inline:auto}
+.studyfocus h2{margin:.3em 0}
+.studyrow{display:grid;grid-template-columns:106px 1fr 20px;gap:16px;text-align:left;padding:18px 0;border-top:1px solid var(--edge);color:var(--ink)}
+.studyrow .micro{color:var(--aqua)}
+.studyrow small{display:block;color:var(--soft);margin-top:3px}
+.studyrow:hover,.studyrow:hover .micro{color:var(--gold)}
+@media(max-width:600px){
+ .studyrow{grid-template-columns:1fr 18px;gap:4px}
+ .studyrow .micro{grid-column:1/-1}
+}
