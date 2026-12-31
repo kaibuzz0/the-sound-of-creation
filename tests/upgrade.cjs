@@ -15,9 +15,13 @@ module.exports=async function upgrade(browser){
   execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
   const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
   const current=actual.match(/const CACHE='([^']+)'/)[1]
-  const previous='genesis-shell-v8'
-  // Use the current asset list in a simulated earlier edition. Only the cache key differs.
-  fs.writeFileSync(worker,actual.replace(current,previous))
+  const previous='genesis-shell-v12'
+  // Simulate an older installation without the map modules.
+  const mapFiles=['./explore/themes.js','./explore/map.js','./explore/map-ui.js']
+  const assets=actual.match(/const assets=(\[[\s\S]+?\]);/)[1]
+  const priorAssets=JSON.parse(assets).filter(file=>!mapFiles.includes(file))
+  assert.equal(priorAssets.length,36)
+  fs.writeFileSync(worker,actual.replace(current,previous).replace(assets,JSON.stringify(priorAssets)))
   // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
   // Model two distinct publication times even when the disk writes are milliseconds apart.
   const older=new Date(Date.now()-60000)
@@ -34,16 +38,50 @@ module.exports=async function upgrade(browser){
   assert.ok(before.includes(previous)&&!before.includes(current))
   fs.writeFileSync(worker,actual)
   await first.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
-  await first.waitForFunction(async()=>{const reg=await navigator.serviceWorker.ready;return reg.waiting?.state==='installed'})
-  const keys=await first.evaluate(()=>caches.keys())
-  assert.ok(keys.includes(current)&&keys.includes(previous))
+  // Read from the worker's scope and wait for both the newly installed
+  // worker and its completed cache transaction. Opening a cache by name
+  // before installation can create an empty cache and hide a missing one.
+  const ready=await first.evaluate(async ({current,previous,mapFiles})=>{
+   const reg=await navigator.serviceWorker.ready
+   const deadline=performance.now()+11000
+   let snapshot
+   do{
+    const keys=await caches.keys()
+    const files=await Promise.all(mapFiles.map(file=>caches.match(
+      new URL(file,reg.scope).href,{cacheName:current})))
+    const count=keys.includes(current)?(await (await caches.open(current)).keys()).length:0
+    snapshot={state:reg.waiting?.state,old:keys.includes(previous),count,files:files.map(r=>r?.ok)}
+    if(snapshot.state==='installed'&&count===39&&snapshot.files.every(Boolean))break
+    await new Promise(resolve=>setTimeout(resolve,75))
+   }while(performance.now()<deadline)
+   return snapshot
+  },{current,previous,mapFiles})
+  assert.deepEqual(ready,{state:'installed',old:true,count:39,files:[true,true,true]})
   // No skipWaiting. The old edition remains usable until the last client closes.
+  // Observe from a same-origin page outside the nested worker's scope. Reopening
+  // the app during client teardown can give the old worker another active tab.
   const next=await ctx.newPage()
+  await next.goto(new URL('/icon.svg',url).href)
+  await next.evaluate(async scope=>{
+   if(navigator.serviceWorker.controller)throw Error('Observer inside worker scope')
+   const reg=await navigator.serviceWorker.getRegistration(scope)
+   if(!reg?.waiting)throw Error('Missing waiting worker before close')
+   window.pendingEdition=reg.waiting
+  },url)
   await first.close()
-  await next.goto(url+'#offline')
-  await next.waitForFunction(async old=>!(await caches.keys()).includes(old),previous)
-  await next.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+  await next.evaluate(async old=>{
+   const worker=window.pendingEdition
+   const deadline=performance.now()+11000
+   while(worker.state!=='activated'){
+    if(performance.now()>deadline)throw Error('New worker state after close: '+worker.state)
+    await new Promise(resolve=>setTimeout(resolve,75))
+   }
+   if(await caches.has(old))throw Error('Previous cache survived activation')
+  },previous)
   await ctx.setOffline(true)
+  const opened=await next.goto(url+'#offline')
+  assert.ok(opened.ok()&&opened.fromServiceWorker(),'First offline navigation after update')
+  await next.waitForFunction(()=>navigator.serviceWorker.controller!==null)
   await next.reload()
   await next.locator('#of-check').click()
   await next.waitForFunction(()=>document.querySelector('#offline-status').textContent.includes('Ready for offline test.'))
@@ -51,15 +89,21 @@ module.exports=async function upgrade(browser){
   await next.locator('.chapter-tools select').selectOption('harmonic-mathematics')
   await next.locator('#tab-cut').click()
   assert.match(await next.locator('#cut-result').textContent(),/Exact 37/)
-  // Serve both entry points under a nested project prefix without a network fallback.
+  // Serve the archive and map under a nested project prefix without a network fallback.
   const explorer=fs.readFileSync(path.join(stage,'explore/index.html'))
-  for(const entry of ['explore/index.html','explore/','explore']){
-   const response=await next.goto(url+entry+'?offline-test=1')
+  const external=[]
+  next.on('request',request=>{
+   if(/^https?:/.test(request.url())&&!request.url().startsWith(url))external.push(request.url())
+  })
+  for(const [entry,hash] of [['explore',''],['explore/index.html','#map'],['explore/','#map/AST-Earth']]){
+   const response=await next.goto(url+entry+'?offline-test=1'+hash)
    assert.ok(response.ok()&&response.fromServiceWorker(),entry)
    assert.deepEqual(await response.body(),explorer,entry)
    assert.equal(new URL(next.url()).pathname,new URL(entry==='explore'?'explore/':entry,url).pathname)
+   if(hash)await next.waitForSelector('#map')
+   else await next.waitForFunction(()=>document.querySelector('#record')?.textContent.trim().length>0)
   }
-  await next.waitForFunction(()=>document.querySelector('#record')?.textContent.trim().length>0)
+  await next.waitForFunction(()=>document.querySelector('#map-selected-id')?.textContent==='AST-Earth')
   const fetched=await next.evaluate(async()=>{
    const files=['sounds-to-matter.json','catalog/chapters.json','catalog/navigation.json','catalog/tools.json']
    return Promise.all(files.map(async file=>{
@@ -68,8 +112,9 @@ module.exports=async function upgrade(browser){
    }))
   })
   assert.deepEqual(fetched,[true,true,true,true])
+  assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
-  console.log('PASS extracted portable edition, waiting worker activation, offline experiments and journal migration')
+  console.log('PASS extracted edition, waiting worker activation, offline map deep link, experiments and journal migration')
  }finally{
   await ctx.close()
   fs.rmSync(stage,{recursive:true,force:true})

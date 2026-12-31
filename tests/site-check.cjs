@@ -34,6 +34,7 @@ require('./voice.cjs')
 require('./word-study.cjs')
 require('./lab.cjs')
 require('./explore-data.cjs')
+require('./map.cjs')
 
 const {execFileSync}=require('node:child_process')
 const {createHash}=require('node:crypto')

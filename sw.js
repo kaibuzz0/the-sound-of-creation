@@ -1,5 +1,5 @@
 // An edition activates only after its complete shell is fetched and old tabs close.
-const CACHE='genesis-shell-v12';
+const CACHE='genesis-shell-v13';
 const assets=[
   "./",
   "./index.html",
@@ -36,7 +36,10 @@ const assets=[
   "./explore/data.js",
   "./explore/index.html",
   "./explore/lab.js",
-  "./explore/style.css"
+  "./explore/map-ui.js",
+  "./explore/map.js",
+  "./explore/style.css",
+  "./explore/themes.js"
 ];
 const urls=new Set(assets.map(path=>new URL(path,self.registration.scope).href));
 const explorer=new URL('./explore/',self.registration.scope);

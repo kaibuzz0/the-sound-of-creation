@@ -7,6 +7,15 @@
 
 [Explore the research index](catalog/README.md) · [Browse the 20 chapters, open questions, tools and sources](catalog/DIRECTORY.md) · [Compare earlier editions](catalog/HISTORY.md)
 
+## [3D research map](https://kaibuzz0.github.io/the-sound-of-creation/explore/#map)
+
+Start with [acoustic modes, Chladni patterns and tracked particles](https://kaibuzz0.github.io/the-sound-of-creation/explore/#map/STM-009/LEV-08). This three-record example crosses all three themes through two archive links. Open any step to inspect its evidence. Choose **Locate in 3D map** on a record to start a new route from it.
+
+- Drag to rotate, pinch or scroll to zoom, or use the arrow keys and + / − with the canvas focused. **Home** resets the view. **Orbit** starts or pauses rotation. It starts off.
+- Press **/** to find a title or ID. Use **Trace a path from here** and search for the other endpoint. The address stores both IDs. Clear the **guides** checkbox to restrict navigation to archive links. A shared path ending in `/archive-only` keeps the guides off when reopened.
+- Color groups records by [an editorial classification](explore/themes.js) of sections and individual records. Sound has 277, Geometry 304 and Matter 419. The 13 original fields remain searchable. Of 1,903 archive links, 250 cross themes. There are 26 additional guide links, drawn dashed. Without them, the graph has 27 components.
+- The [map](explore/map.js) uses deterministic 3D coordinates, perspective projection and depth sorting. Each dot represents one record. Dot size reflects depth and link count. Position and distance do not measure frequency, similarity or physical effects. The [record inspector](explore/map-ui.js) lists parallel relations, their original direction and the shortest path in either direction. The atlas never adds a link based on proximity.
+
 ## Research atlas
 
 [Revision 83](studies/README.md) brings the [Sounds to Matter archive](sounds-to-matter.json) to **1,000 records across 102 sections**. The original 900 records remain recoverable byte for byte. Ten new series add 100 numerical studies, each with its own method, results and limitations.
@@ -21,7 +30,7 @@ Try [root 92 in the observatory](https://kaibuzz0.github.io/the-sound-of-creatio
 - **Trace a path.** Open `CLK-11` and enter `TTV-09` as the destination. The guide connects two groups by a sampling analogy. Select **Original links only** to see the gap. The [directory](catalog/README.md) explains the 1,903 archive links and 26 separate guide links.
 - **Study guide** connects 20 chapters, 15 research questions, 46 tools and 13 source identities. Search tools by name or record ID and filter by evidence status. External literature and project links need a network.
 
-The [historical review](catalog/HISTORY.md) describes earlier packages. The 37-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 36 routes including the root. The launch instructions in the ZIP use a local server.
+The [historical review](catalog/HISTORY.md) describes earlier packages. The 40-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 39 routes including the root. The launch instructions in the ZIP use a local server.
 
 ## Begin with a question
 
@@ -54,7 +63,7 @@ The 50 ms model fits 12 sine/cosine pairs and an offset by QR least squares. Est
 
 ## Phone edition
 
-Run [the single-file builder](tools/atlas_file.py) with `python3 -B tools/atlas_file.py` once to build **Sounds-to-Matter-Atlas.html**. Open that file in a JavaScript-enabled browser. The reader embeds the archive, search, signal and ripple experiments, study guide and fonts. No server is needed. The chapter links open the full online observatory. Bookmark persistence depends on browser support for local files. The copy-link control is hidden because each device has its own file path.
+Run [the single-file builder](tools/atlas_file.py) with `python3 -B tools/atlas_file.py` once to build **Sounds-to-Matter-Atlas.html**. Open that file in a JavaScript-enabled browser. The reader embeds the archive, search, 3D map, signal and ripple experiments, study guide and fonts. No server is needed. The chapter links open the full online observatory. Bookmark persistence depends on browser support for local files. The copy-link control is hidden because each device has its own file path.
 
 ## Use without a network
 
@@ -110,7 +119,7 @@ npx playwright install --with-deps chromium
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Leave the server running and execute `node tests/browser-check.cjs` in a second terminal. It runs the original four viewports, the new laboratory exercises and a worker migration in an extracted copy. To check a downloaded Pages build, use `python3 tests/portable-check.py /path/to/sound-of-creation-offline.zip` on the matching commit. The checker compares every file and rejects duplicates or extra files.
+Leave the server running and execute `node tests/browser-check.cjs` in a second terminal. It runs the original four viewports, the map, the laboratory exercises and a worker migration in an extracted copy. To check a downloaded Pages build, use `python3 tests/portable-check.py /path/to/sound-of-creation-offline.zip` on the matching commit. The checker compares every file and rejects duplicates or extra files.
 
 The static job compares live calculations against [verification.json](research/verification.json). To deliberately refresh that record, use `node tests/models.cjs --write` and review the numerical diff. Runtime measurements vary by hardware. The comparison grid uses deterministic seeds. Signed catalogue matching rounds coefficients to nine decimals.
 

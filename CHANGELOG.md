@@ -1,5 +1,11 @@
 # Release notes
 
+## 3D research map · 2026-12-31
+
+- Explore all 1,000 records in 3D from the home page, research chapter, atlas or record reader. Isolate one of three themes, search, rotate with touch or keyboard, and follow a path between any two records.
+- Solid archive connections and dashed editorial guides keep the source data separate. Turn off guides to check which routes remain. The revision 83 JSON and all research links are unchanged.
+- The v13 cache includes 39 routes. The portable edition has 40 files. The single-file builder includes all map controls and records. Close existing site tabs and installed app windows after updating to activate the new worker.
+
 ## Research atlas · Revision 83 · 2026-12-31
 
 - The home page opens the 1,000-record archive. Search from Research, follow 84 chapter assignments or open the exact register entry behind any of the 22 website findings.
