@@ -98,3 +98,4 @@ execFileSync('python3',['tests/portable-check.py','sound-of-creation-offline.zip
 execFileSync('python3',['-B','-m','studies.release'],{stdio:'inherit'})
 execFileSync('python3',['-B','-m','unittest','discover','-s','studies'],{stdio:'inherit'})
 execFileSync('python3',['-B','catalog/test_index.py','-q'],{stdio:'inherit'})
+execFileSync('python3',['-B','packets/echo_check.py'],{stdio:'inherit'})

@@ -11,6 +11,8 @@ which labels can be distinguished under the stated model. The choice of
 at bases of 100 and 137 Hz when the sample rate scales with the base.
 No microphone, physical resonator or material response is involved.
 
+[When two copies of a tone make silence](ECHO.md) tests a reflected signal, a receiver with the wrong gain and a case where opposite labels become indistinguishable.
+
 ## Repeat the study
 
 Run in the repository root with Python and NumPy. The saved
