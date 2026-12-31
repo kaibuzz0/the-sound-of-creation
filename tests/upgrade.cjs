@@ -58,19 +58,30 @@ module.exports=async function upgrade(browser){
   },{current,previous,mapFiles})
   assert.deepEqual(ready,{state:'installed',old:true,count:39,files:[true,true,true]})
   // No skipWaiting. The old edition remains usable until the last client closes.
+  // Observe from a same-origin page outside the nested worker's scope. Reopening
+  // the app during client teardown can give the old worker another active tab.
   const next=await ctx.newPage()
+  await next.goto(new URL('/icon.svg',url).href)
+  await next.evaluate(async scope=>{
+   if(navigator.serviceWorker.controller)throw Error('Observer inside worker scope')
+   const reg=await navigator.serviceWorker.getRegistration(scope)
+   if(!reg?.waiting)throw Error('Missing waiting worker before close')
+   window.pendingEdition=reg.waiting
+  },url)
   await first.close()
-  await next.goto(url+'#offline')
   await next.evaluate(async old=>{
-   await navigator.serviceWorker.ready
+   const worker=window.pendingEdition
    const deadline=performance.now()+11000
-   while(await caches.has(old)){
-    if(performance.now()>deadline)throw Error('Previous cache survived activation')
+   while(worker.state!=='activated'){
+    if(performance.now()>deadline)throw Error('New worker state after close: '+worker.state)
     await new Promise(resolve=>setTimeout(resolve,75))
    }
+   if(await caches.has(old))throw Error('Previous cache survived activation')
   },previous)
-  await next.waitForFunction(()=>navigator.serviceWorker.controller!==null)
   await ctx.setOffline(true)
+  const opened=await next.goto(url+'#offline')
+  assert.ok(opened.ok()&&opened.fromServiceWorker(),'First offline navigation after update')
+  await next.waitForFunction(()=>navigator.serviceWorker.controller!==null)
   await next.reload()
   await next.locator('#of-check').click()
   await next.waitForFunction(()=>document.querySelector('#offline-status').textContent.includes('Ready for offline test.'))
