@@ -15,9 +15,13 @@ module.exports=async function upgrade(browser){
   execFileSync('python3',['tests/portable-check.py','--stage',stage],{stdio:'inherit'})
   const worker=path.join(stage,'sw.js'),actual=fs.readFileSync(worker,'utf8')
   const current=actual.match(/const CACHE='([^']+)'/)[1]
-  const previous='genesis-shell-v8'
-  // Use the current asset list in a simulated earlier edition. Only the cache key differs.
-  fs.writeFileSync(worker,actual.replace(current,previous))
+  const previous='genesis-shell-v12'
+  // Simulate an older installation without the map modules.
+  const mapFiles=['./explore/themes.js','./explore/map.js','./explore/map-ui.js']
+  const assets=actual.match(/const assets=(\[[\s\S]+?\]);/)[1]
+  const priorAssets=JSON.parse(assets).filter(file=>!mapFiles.includes(file))
+  assert.equal(priorAssets.length,36)
+  fs.writeFileSync(worker,actual.replace(current,previous).replace(assets,JSON.stringify(priorAssets)))
   // SimpleHTTPServer honors If-Modified-Since with one-second resolution.
   // Model two distinct publication times even when the disk writes are milliseconds apart.
   const older=new Date(Date.now()-60000)
@@ -37,6 +41,11 @@ module.exports=async function upgrade(browser){
   await first.waitForFunction(async()=>{const reg=await navigator.serviceWorker.ready;return reg.waiting?.state==='installed'})
   const keys=await first.evaluate(()=>caches.keys())
   assert.ok(keys.includes(current)&&keys.includes(previous))
+  const cached=await first.evaluate(async ({current,mapFiles})=>{
+   const cache=await caches.open(current)
+   return Promise.all(mapFiles.map(async file=>(await cache.match(file))?.ok))
+  },{current,mapFiles})
+  assert.deepEqual(cached,[true,true,true])
   // No skipWaiting. The old edition remains usable until the last client closes.
   const next=await ctx.newPage()
   await first.close()
@@ -51,15 +60,21 @@ module.exports=async function upgrade(browser){
   await next.locator('.chapter-tools select').selectOption('harmonic-mathematics')
   await next.locator('#tab-cut').click()
   assert.match(await next.locator('#cut-result').textContent(),/Exact 37/)
-  // Serve both entry points under a nested project prefix without a network fallback.
+  // Serve the archive and map under a nested project prefix without a network fallback.
   const explorer=fs.readFileSync(path.join(stage,'explore/index.html'))
-  for(const entry of ['explore/index.html','explore/','explore']){
-   const response=await next.goto(url+entry+'?offline-test=1')
+  const external=[]
+  next.on('request',request=>{
+   if(/^https?:/.test(request.url())&&!request.url().startsWith(url))external.push(request.url())
+  })
+  for(const [entry,hash] of [['explore',''],['explore/index.html','#map'],['explore/','#map/AST-Earth']]){
+   const response=await next.goto(url+entry+'?offline-test=1'+hash)
    assert.ok(response.ok()&&response.fromServiceWorker(),entry)
    assert.deepEqual(await response.body(),explorer,entry)
    assert.equal(new URL(next.url()).pathname,new URL(entry==='explore'?'explore/':entry,url).pathname)
+   if(hash)await next.waitForSelector('#map')
+   else await next.waitForFunction(()=>document.querySelector('#record')?.textContent.trim().length>0)
   }
-  await next.waitForFunction(()=>document.querySelector('#record')?.textContent.trim().length>0)
+  await next.waitForFunction(()=>document.querySelector('#map-selected-id')?.textContent==='AST-Earth')
   const fetched=await next.evaluate(async()=>{
    const files=['sounds-to-matter.json','catalog/chapters.json','catalog/navigation.json','catalog/tools.json']
    return Promise.all(files.map(async file=>{
@@ -68,8 +83,9 @@ module.exports=async function upgrade(browser){
    }))
   })
   assert.deepEqual(fetched,[true,true,true,true])
+  assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
-  console.log('PASS extracted portable edition, waiting worker activation, offline experiments and journal migration')
+  console.log('PASS extracted edition, waiting worker activation, offline map deep link, experiments and journal migration')
  }finally{
   await ctx.close()
   fs.rmSync(stage,{recursive:true,force:true})

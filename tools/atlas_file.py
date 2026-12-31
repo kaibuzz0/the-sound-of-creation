@@ -41,13 +41,13 @@ def build():
     for link in ("../icon.svg", "../research/assets/mark.svg"):
         html = html.replace(link, asset(UI / link, "image/svg+xml"))
     scripts = re.findall(r'<script defer src="([^"]+)"></script>', html)
-    if scripts != ["data.js", "lab.js", "app.js"]:
+    if scripts != ["data.js", "lab.js", "themes.js", "map.js", "map-ui.js", "app.js"]:
         raise ValueError("Check script order before embedding")
     html = re.sub(r'\s*<script defer src="[^"]+"></script>', "", html)
     html = html.replace('href="../sounds-to-matter.json" download', 'download="sounds-to-matter.json"')
     html = html.replace("Offline access</a>", "Full observatory online</a>")
     html = html.replace("Evidence labels follow the original archive.",
-                        "Phone edition · Search and experiments work offline. External links need a connection.")
+                        "Phone edition · Search, the 3D map and experiments work offline. External links need a connection.")
     html = html.replace("../index.html", OBSERVATORY)
     fonts = (ROOT / "research/assets/OFL.txt").read_text(encoding="utf-8")
     parts = ['<script type="text/plain" id="font-license">' + fonts + "</script>",

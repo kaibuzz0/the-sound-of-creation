@@ -265,6 +265,7 @@ function showRecord(r,origin){
     '<div class="topline"><div class="tags"><span class="id">'+esc(r.id)+'</span><span class="tag">'+esc(r.domain)+'</span><span class="badge">'+esc(label(r.evidence))+'</span></div>'+
     '<div class="actions">'+act('mark','Bookmark this record','bookmark')+act('copy','Copy record link','link')+act('export','Download this record','download')+'</div></div>'+
     '<h2>'+esc(r.title)+'</h2><p class="lead">'+esc(r.summary)+'</p>'+preview+
+    '<a class="text" id="record-map" href="#map/'+esc(r.id)+'">'+icon('nodes')+' Locate in 3D map '+icon('arrow')+'</a>'+
     (r.alias?'<div class="controls"><a class="btn" id="registerLink" href="../index.html?finding='+esc(r.alias)+'#harmonic-mathematics">Open '+esc(r.alias)+' in the research register '+icon('arrow')+'</a></div>':'')+
     write('How it works',method)+write('What to watch for',limit)+write('Control',v.control)+
     (newSeries.has(r.section)?'<details class="measurements"><summary>Numerical results</summary>'+
@@ -487,26 +488,37 @@ function activate(group,view){
     else a.removeAttribute('aria-current')
   }
 }
+let mapView
 function route(){
   const [part,arg,n]=location.hash.slice(1).split('/')
-  const tab=['guide','lab'].includes(part)?part:'archive'
+  const tab=['guide','lab','map'].includes(part)?part:'archive'
   const id=part==='record'?db.lookup(arg):null
   if(part==='record'&&!id)flash('Record not found. Showing the archive.')
   const previous=document.body.classList.contains('reading')
   document.body.classList.toggle('reading',!!id)
-  for(const key of ['archive','lab','guide']){
+  const wasMap=!$('map').hidden
+  document.body.classList.toggle('mapping',tab==='map')
+  if(tab!=='map')mapView?.close()
+  for(const key of ['archive','map','lab','guide']){
     $(key).hidden=key!==tab
     if(key===tab)$('tab-'+key).setAttribute('aria-current','page')
     else $('tab-'+key).removeAttribute('aria-current')
   }
   const [title,desc]={
     archive:['Research <em>atlas</em>','1,000 records <b>·</b> 13 fields <b>·</b> 1,903 archive links'],
+    map:['3D research <em>map</em>','Drag to rotate <b>·</b> Select a point to explore'],
     lab:['Signal <em>lab</em>','Explore timing, reconstruction and surface waves.'],
     guide:['Study <em>guide</em>','Browse chapters, open questions, tools and sources.']
   }[tab]
   $('pageTitle').innerHTML=title
   $('description').innerHTML=desc
   document.title=(id?id+' · ':'' )+$('pageTitle').textContent+' · The Sound of Creation'
+  if(tab==='map'){
+    if(!mapView)mapView=SoundMapUI.create(db,{esc,icon,num,label})
+    mapView.open(arg,n)
+    if(!wasMap)scrollTo(0,0)
+    return
+  }
   if(tab==='archive'&&id){
     if(!previous)lastScroll=scrollY
     showRecord(db.byId.get(id),n)

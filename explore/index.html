@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
   <script defer src="lab.js"></script>
+  <script defer src="themes.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="map-ui.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -19,6 +22,7 @@
     <a class="brand" href="../index.html"><img src="../research/assets/mark.svg" alt="" width="43" height="43">The Sound of Creation</a>
     <nav aria-label="Research atlas">
       <a href="#archive" id="tab-archive"><i data-icon="archive"></i>Archive</a>
+      <a href="#map" id="tab-map"><i data-icon="nodes"></i>3D map</a>
       <a href="#lab" id="tab-lab"><i data-icon="wave"></i>Signal lab</a>
       <a href="#guide" id="tab-guide"><i data-icon="book"></i>Study guide</a>
     </nav>
@@ -60,6 +64,62 @@
       </div>
       <article id="record" tabindex="-1" aria-label="Selected record"></article>
     </div>
+  </section>
+  <section id="map" aria-label="3D research map" hidden>
+    <div class="map-layout">
+      <div class="map-find">
+        <label class="search"><i data-icon="search"></i><input type="search" id="map-query" aria-label="Find a map record by topic or ID" aria-controls="map-hits" placeholder="Find a topic or record ID" maxlength="160" autocomplete="off"><kbd>/</kbd></label>
+        <div id="map-hits" hidden></div>
+      </div>
+      <div class="map-stage">
+        <div id="map-themes" role="group" aria-label="Isolate a theme"></div>
+        <div class="map-space">
+          <canvas id="map-canvas" tabindex="0" aria-label="Rotate the research map" aria-describedby="map-help">Find any record with the search field or follow the connections below.</canvas>
+          <div id="map-tooltip" hidden></div>
+          <div class="map-tools">
+            <button id="map-orbit" aria-pressed="false" title="Rotate automatically"><i data-icon="orbit"></i>Orbit</button>
+            <div>
+              <button id="map-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="map-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button id="map-reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="map-key">
+          <span><b></b><span id="map-archive-count"></span> archive links</span>
+          <label><input type="checkbox" id="map-guides" checked><b></b><span id="map-guide-count"></span> guides</label>
+        </div>
+      </div>
+      <aside class="map-side" aria-label="Record and path inspector">
+        <div id="map-selection" aria-live="polite">
+          <div class="micro"><span id="map-tag"></span> · <span id="map-selected-id"></span></div>
+          <h2 id="map-title"></h2>
+          <p id="map-status"></p>
+          <p id="map-summary"></p>
+        </div>
+        <div class="map-actions">
+          <a class="btn" id="map-open">Open record <i data-icon="arrow"></i></a>
+          <button class="line" id="map-focus" title="Bring selected point to the center">Center</button>
+        </div>
+        <button id="map-trace" class="line" aria-pressed="false"><i data-icon="nodes"></i><span>Trace a path from here</span></button>
+        <div id="map-path" hidden></div>
+        <div id="map-neighbors"></div>
+      </aside>
+    </div>
+    <p id="map-help">Drag to rotate, pinch or scroll to zoom. Select a point or search by title or ID. Use arrow keys and + / − on the map.</p>
+    <p id="map-notice" role="status"></p>
+    <div class="map-walks">
+      <h2>Paths across <em>themes</em></h2>
+      <a href="#map/STM-009/LEV-08"><i data-icon="wave"></i><span>Acoustic modes to particle motion</span><i data-icon="arrow"></i></a>
+      <a href="#map/STM-008/VEX-09"><i data-icon="nodes"></i><span>E8 geometry to photon energy</span><i data-icon="arrow"></i></a>
+      <a href="#map/PLT-01/STM-004"><i data-icon="pyramid"></i><span>Vibrating plates to pyramid scans</span><i data-icon="arrow"></i></a>
+    </div>
+    <details class="map-about">
+      <summary>How to read this map</summary>
+      <p>Each point is one record. The three colors group records for browsing. The archive keeps its original 13 fields and evidence labels. Nearby points often share a section. Their distance has no physical meaning.</p>
+      <p>Solid lines follow archive links. Dashed lines are optional reading suggestions. Paths use the fewest links in either direction, with each original direction listed below the step. Multiple relations can share a line. A path connects topics and does not establish cause or agreement.</p>
+      <p>Choose a theme to isolate it. Search and path tracing use the whole archive. With guides off, some records have no path between them. Select a record to see its direct links or open it to examine the evidence.</p>
+    </details>
   </section>
   <section id="lab" aria-label="Signal lab" hidden>
     <div class="subnav" id="experiments">

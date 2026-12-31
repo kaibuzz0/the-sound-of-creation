@@ -17,7 +17,10 @@ module.exports = async function testAtlasFile(browser) {
     const errors = [], requests = []
     page.on('pageerror', e=>errors.push(e.message))
     page.on('request', r=>{if(/^https?:/.test(r.url()))requests.push(r.url())})
-    await page.goto(pathToFileURL(destination).href)
+    await page.goto(pathToFileURL(destination).href+'#map/AST-Earth')
+    await page.waitForSelector('#map')
+    await page.waitForFunction(()=>document.querySelector('#map-selected-id')?.textContent==='AST-Earth')
+    await page.locator('#tab-archive').click()
     await page.waitForSelector('#query')
     assert.equal(await page.locator('#total').innerText(),'1,000 records')
     await page.locator('#query').fill('ast-earth')
@@ -52,7 +55,7 @@ module.exports = async function testAtlasFile(browser) {
     assert.deepEqual(fs.readFileSync(await file.path()),fs.readFileSync('sounds-to-matter.json'))
     assert.deepEqual(errors,[])
     assert.deepEqual(requests,[])
-    console.log('PASS single-file phone edition offline, zero HTTP requests and byte-identical JSON download')
+    console.log('PASS single-file offline map deep link, zero HTTP requests and byte-identical JSON download')
   } finally {
     await context.close()
     fs.rmSync(directory,{recursive:true,force:true})
