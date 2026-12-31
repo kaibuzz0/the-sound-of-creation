@@ -489,13 +489,62 @@ function renderField(trial){
   canvas.setAttribute('aria-label','RMS displacement over a 12 by 7.5 millimetre area. Two waves of wavelength '+
     trial.wavelengthMm.toFixed(3)+' millimetres cross at '+trial.angleDeg+' degrees with a phase lag of '+trial.phaseDeg+' degrees.')
 }
+// Sonify the imposed drive and the candidate response with separate pure
+// tones. No recordings or microphone. Do not play during navigation or edits.
+let tankAudio, tankSource, tankRequest=0
+function stopTank(){
+  tankRequest++
+  if(tankSource){
+    tankSource.onended=null
+    tankSource.stop()
+    tankSource.disconnect()
+    tankSource=null
+  }
+  if($('tank-stop')){
+    $('tank-stop').disabled=true
+    $('tank-status').textContent=''
+  }
+}
+window.addEventListener('pagehide',stopTank)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTank()})
+async function playTank(hz){
+  stopTank()
+  const request=tankRequest
+  $('tank-stop').disabled=false
+  try{
+    tankAudio??=new AudioContext()
+    await tankAudio.resume()
+    if(request!==tankRequest)return
+    const rate=tankAudio.sampleRate, buffer=tankAudio.createBuffer(1,rate*2,rate)
+    const y=buffer.getChannelData(0)
+    for(let i=0;i<y.length;i++){
+      const gain=.045*Math.min(1,i/(.035*rate),(y.length-i-1)/(.06*rate))
+      y[i]=gain*Math.sin(2*Math.PI*hz*i/rate)
+    }
+    const source=tankAudio.createBufferSource()
+    source.buffer=buffer
+    source.connect(tankAudio.destination)
+    source.onended=()=>{if(request===tankRequest)stopTank()}
+    source.start()
+    tankSource=source
+    $('tank-status').textContent='Playing '+hz+' Hz.'
+  }catch{
+    if(request!==tankRequest)return
+    stopTank()
+    $('tank-status').textContent='Audio unavailable. The model still works.'
+  }
+}
 function ripples(){
+  const preset=SoundLab.ripplePreset(location.hash)
+
   $('experiment').innerHTML=shell('One drive, two ripple patterns',
-    'How far apart would the crests be if the surface moved at half the drive frequency? Switch the response, then change the angle or phase of two standing waves.',
-    '<div class="tankselect filtersmall">'+selector('drive','Drive',[54,108,216,324,432],432,n=>n+' Hz')+
-    selector('depth','Depth',[.25,.5,1,2,5,20],5,n=>n+' mm')+'</div>'+
+    'Play the drive tone. Choose Half frequency and play the surface tone. Watch the ripples spread out. These are generated tones for a simulation.',
+    '<div class="tankselect filtersmall">'+selector('drive','Drive',[54,108,216,324,432],preset[0],n=>n+' Hz')+
+    selector('depth','Depth',[.25,.5,1,2,5,20],preset[2],n=>n+' mm')+'</div>'+
     '<div><span id="modes" class="eyetitle">Surface response</span><div class="switch" role="group" aria-labelledby="modes">'+
     '<button data-divisor="1">Same frequency</button><button data-divisor="2">Half frequency</button></div></div>'+
+    '<div class="tank-audio"><button id="hear-drive" class="btn"></button><button id="hear-surface" class="btn"></button>'+
+    '<button class="btn" id="tank-stop" disabled>■ Stop</button><small id="tank-status" role="status"></small></div>'+
     '<label>Crossing angle · <output id="angleValue"></output><input id="angle" type="range" min="15" max="90" step="5" value="90"></label>'+
     '<label>Phase lag · <output id="phaseValue"></output><input id="phase" type="range" min="0" max="180" step="5" value="0"></label>',
     '<details><summary>How the tank works</summary><p>Colors show root mean square (RMS) height over one cycle. The two waves each have peak amplitude 0.5. The same scale is used for every setting. Dark areas move least. Each wave on its own has nodes half a wavelength apart.</p>'+
@@ -504,10 +553,18 @@ function ripples(){
   $('figure').innerHTML='<div class="row"><span class="eyetitle">RMS height</span><span class="muted">12 × 7.5 mm</span></div>'+
     '<canvas id="tank" role="img" width="640" height="400"></canvas>'+
     '<figcaption><div class="scale">0<span></span>0.707</div><span id="response"></span></figcaption>'
-  let divisor=1
+  let divisor=preset[1]
+  $('angle').value=preset[3]
+  $('phase').value=preset[4]
+  $('tank-stop').onclick=stopTank
   function update(){
+    stopTank()
     const trial=SoundLab.ripple(Number($('drive').value),divisor,Number($('depth').value),Number($('angle').value),Number($('phase').value))
     const {surfaceHz,angleDeg,phaseDeg,wavelengthMm,nodeSpacingMm,directMm,halfMm}=trial
+    $('hear-drive').textContent='▶ Drive · '+trial.driveHz+' Hz'
+    $('hear-surface').textContent='▶ Surface · '+surfaceHz+' Hz'
+    $('hear-drive').onclick=()=>playTank(trial.driveHz)
+    $('hear-surface').onclick=()=>playTank(surfaceHz)
     $('angleValue').textContent=angleDeg+'°'
     $('phaseValue').textContent=phaseDeg+'°'
     for(const button of document.querySelectorAll('[data-divisor]'))button.setAttribute('aria-pressed',String(Number(button.dataset.divisor)===divisor))
@@ -520,9 +577,14 @@ function ripples(){
     $('trialDownload').onclick=()=>download('ripple-tank.json',{revision:83,record:'CAP-02',model:'inviscid gravity-capillary waves',...trial,
       amplitudes:[.5,.5],grid:[640,400],origin:'center, x right and y up, pixel centers in mm',centerRms:SoundLab.rippleField(trial)(0,0)})
   }
-  for(const id of ['drive','depth']) $(id).onchange=update
+  function saveSettings(){
+    const state=[$('drive').value,divisor,$('depth').value,$('angle').value,$('phase').value]
+    history.replaceState(history.state,'','#lab/ripples/'+state.join('/'))
+  }
+  for(const id of ['drive','depth']) $(id).onchange=()=>{update();saveSettings()}
+  for(const id of ['angle','phase']) $(id).onchange=saveSettings
   for(const id of ['angle','phase']) $(id).oninput=update
-  document.querySelectorAll('[data-divisor]').forEach(b=>b.onclick=()=>{divisor=Number(b.dataset.divisor);update()})
+  document.querySelectorAll('[data-divisor]').forEach(b=>b.onclick=()=>{divisor=Number(b.dataset.divisor);update();saveSettings()})
   update()
 }
 
@@ -534,6 +596,7 @@ function activate(group,view){
 }
 let mapView
 function route(){
+  stopTank()
   const [part,arg,n,mode]=location.hash.slice(1).split('/')
   const tab=['guide','lab','map'].includes(part)?part:'archive'
   const id=part==='record'?db.lookup(arg):null

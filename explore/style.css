@@ -403,3 +403,8 @@ body.mapping .hero p{margin-left:auto;font-size:14px;color:var(--soft)}
 #echo-labels i{display:block;background:var(--aqua);border-radius:100%;width:44%;aspect-ratio:1;margin:28%}
 #echo-labels b{color:var(--gold);line-height:1;font:700 4.1cqi/1 var(--mono)}
 #echo-example,#save-calibration,#calibration details p{margin:12px 0}
+.tank-audio{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tank-audio .btn{flex:1 1 auto;min-height:46px;font-size:14px;padding:8px}
+.tank-audio #tank-stop{flex:0 0 auto;color:var(--gold)}
+.tank-audio #tank-stop:disabled{opacity:.6}
+#tank-status{color:var(--soft)}

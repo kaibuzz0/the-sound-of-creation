@@ -601,3 +601,7 @@ footer{border-top:1px solid var(--line);padding:25px 0 32px}
  #show-demo svg,#explain svg{width:16px}
  .dot-choices,#dot-pair{gap:7px}
 }
+.speech-status:empty{display:none}
+.first-step:has(.speech-status:not(:empty)){flex-wrap:wrap}
+.speech-status{color:var(--gold)}
+.dot-water a{display:inline-flex;align-items:center;min-height:44px}

@@ -123,6 +123,18 @@ module.exports = async function checkEntry(browser) {
         await page.waitForTimeout(2200)
         assert.equal(await page.evaluate(()=>window.played.length),14)
         assert.ok(await at('#quiet').isDisabled())
+        // A manual switch keeps the current demo pitch, even when the
+        // previously saved selection was different.
+        await click('#show-demo')
+        await page.waitForFunction(()=>window.played.length===15)
+        await click('.echo-row label')
+        assert.equal(await at('#tone-hz').innerText(),'216 Hz')
+        assert.ok(await at('#add-echo').isChecked())
+        await click('#show-demo')
+        await page.waitForFunction(()=>window.played.length===16)
+        await click('[data-harmonic="3"]')
+        assert.equal(await at('#add-echo').isChecked(),false)
+        await click('#quiet')
       }
       if (width<1100) {
         await click('#browse')
@@ -217,6 +229,17 @@ async function checkAccess(browser) {
     assert.match(await page.evaluate(()=>speechSynthesis.active.text),/Hebrew word/)
     await click('#scripture .first-step button')
     assert.equal(await page.evaluate(()=>speechSynthesis.active),null)
+    await click('#scripture .first-step button')
+    await page.evaluate(()=>{
+      speechSynthesis.ready=false
+      speechSynthesis.dispatchEvent(new Event('voiceschanged'))
+    })
+    assert.equal(await page.evaluate(()=>speechSynthesis.active),null)
+    assert.ok(await page.locator('#scripture .first-step button').isHidden())
+    await page.evaluate(()=>{
+      speechSynthesis.ready=true
+      speechSynthesis.dispatchEvent(new Event('voiceschanged'))
+    })
     await click('#contents summary')
     await page.locator('#contents nav a').last().focus()
     await page.keyboard.press('Tab')

@@ -28,6 +28,45 @@ module.exports = async function checkPhone(browser) {
     await tap('[data-harmonic="2"]')
     assert.equal(await at('#tone-hz').textContent(),'216 Hz')
     await tap('#quiet')
+    assert.ok((await at('#to-water').getAttribute('href')).endsWith('#lab/ripples/216'))
+    await tap('#to-water')
+    await at('#tank').waitFor()
+    assert.equal(await at('#drive').inputValue(),'216')
+    const pattern = ()=>at('#tank').evaluate(c=>c.toDataURL())
+    const first=await pattern()
+    await at('#drive').selectOption('432')
+    assert.notEqual(await pattern(),first)
+    await tap('[data-divisor="2"]')
+    assert.equal(await pattern(),first)
+    assert.ok(page.url().endsWith('#lab/ripples/432/2/5/90/0'))
+    await page.reload()
+    await at('#tank').waitFor()
+    assert.equal(await pattern(),first)
+    await page.evaluate(()=>{
+      window.hertz=[]
+      const start=AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start=function(...args){
+        const samples=this.buffer.getChannelData(0)
+        const hz=[216,432].find(f=>samples.every((v,i)=>{
+          const rate=this.buffer.sampleRate
+          const gain=.045*Math.min(1,i/(rate*.035),(samples.length-i-1)/(rate*.06))
+          return Math.abs(v-gain*Math.sin(2*Math.PI*f*i/rate))<1e-7
+        }))
+        window.hertz.push(hz)
+        return start.apply(this,args)
+      }
+    })
+    await tap('#hear-drive')
+    await page.waitForFunction(()=>window.hertz.length===1)
+    await tap('#hear-surface')
+    await page.waitForFunction(()=>window.hertz.length===2)
+    assert.deepEqual(await page.evaluate(()=>window.hertz),[432,216])
+    await tap('#tank-stop')
+    assert.ok(await at('#tank-stop').isDisabled())
+    await tap('#share-page')
+    assert.equal(await at('#share-url').inputValue(),'https://kaibuzz0.github.io/the-sound-of-creation/explore/#lab/ripples/432/2/5/90/0')
+    await tap('#share-close')
+    await page.goto(base)
     await tap('.dot-entry')
     await tap('#dot-pair button:last-child')
     assert.match(await at('#dot-note').textContent(),/432 Hz/)

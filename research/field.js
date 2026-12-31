@@ -397,6 +397,8 @@ function startListening(){
   const tone = M.listeningTone(selected,echo.checked)
   for (const key of keys) key.setAttribute('aria-pressed', String(+key.dataset.harmonic === selected))
   set('tone-hz',tone.hz+' Hz')
+  el('to-water').href = 'explore/index.html#lab/ripples/'+tone.hz
+  el('to-water').setAttribute('aria-label','Make ripples with a '+tone.hz+' Hz drive')
   plot.setAttribute('aria-label',tone.hz+' Hz. '+(tone.gain ? selected+' waves. '+(tone.gain===2?'Double height.':'') : 'Flat line. Silence.'))
   el('tone-trace').setAttribute('d',arr(321,i=>
     (i?'L':'M')+i+' '+(39-17*tone.sample(T*i/320)).toFixed(2)).join(' '))
@@ -412,7 +414,10 @@ function startListening(){
   stop.disabled = true
  }
  function play(k){
-  if (tour) currentStop?.()
+  if (tour) {
+   tour.echo = echo.checked
+   currentStop?.()
+  }
   selected = k
   const tone = preview()
   hear(tone.sample,108,false,state=>{
@@ -430,6 +435,7 @@ function startListening(){
  for (const key of keys) key.onclick = () => play(+key.dataset.harmonic)
  echo.onchange = () => {
   const value = echo.checked
+  if (tour) tour.key = selected
   currentStop?.()
   echo.checked = value
   note(echo.checked ? explainTone(preview()) : 'Echo off. Tap a tone to play it.')
@@ -469,7 +475,7 @@ function startListening(){
   if (run!==tour) return
   if (i===steps.length) {
    endTour(true)
-   note('Your turn. Try Mid with the echo on.')
+   note(echo.checked ? 'Your turn. Try Mid.' : 'Your turn. Turn on the echo and try Mid.')
    return
   }
   const [key, reflected, caption] = steps[i]
@@ -506,14 +512,14 @@ function startListening(){
   tour = {key:selected,echo:echo.checked}
   demo.dataset.running=''
   demo.lastChild.textContent=' End demo'
-  demo.setAttribute('aria-label','Stop demonstration')
+  demo.setAttribute('aria-label','End demo')
   advance(tour,0)
  }
  // Short, authored instructions only. Never read inputs or personal notes.
  const prompts = {
   scripture:'Choose a Hebrew word. Try Hear in order, then Hear together.',
-  library:'Pick a language and a word. Try the same word in another verse.',
-  'language-nexus':'Search for a word like light. Choose a result to see where it appears.',
+  library:'Choose a language. Tap a word to see its meaning.',
+  'language-nexus':'Choose Explore words. Search for light. Find the verse under each word.',
   geometry:'Choose a point. Press Apply R to move it around the circle.',
   atlas:'Press Reflect to move a point. Press Undo to bring it back.',
   'command-lab':'Choose a command, press Load command, then Run.',
@@ -541,7 +547,10 @@ function startListening(){
   button.type='button'
   button.hidden=true
   button.innerHTML=el('explain').innerHTML
-  box.append(button,document.createTextNode(text))
+  const feedback=document.createElement('span')
+  feedback.setAttribute('role','status')
+  feedback.className='speech-status'
+  box.append(button,document.createTextNode(text),feedback)
   heading.after(box)
   tips.push({button,text})
  }
@@ -552,6 +561,7 @@ function startListening(){
  function voices(){
   try { voice = speech.getVoices().find(v=>v.localService && /^en(-|_|$)/i.test(v.lang)) }
   catch { voice = null }
+  if (!voice && speaking) currentStop?.()
   for (const {button} of tips) button.hidden = !voice
   help.hidden = !voice
  }
@@ -563,6 +573,8 @@ function startListening(){
   beginPlayback(endGuide)
   speaking = button
   const home = button===help
+  const feedback = button.parentElement.querySelector('.speech-status')
+  if (feedback) feedback.textContent=''
   const label = button.querySelector('span')
   label.textContent='Stop'
   if (home) { stop.disabled=false; note('Playing instructions…') }
@@ -571,6 +583,7 @@ function startListening(){
    speaking = null
    label.textContent='Hear how'
    if (home) { reset(); note(message) }
+   else if (message.startsWith('Guide unavailable')) feedback.textContent='Voice unavailable.'
   }
   function endGuide(){
    if (!speaking) return
@@ -592,7 +605,6 @@ function startListening(){
  document.addEventListener('visibilitychange',()=>{ if (document.hidden && speaking) currentStop?.() })
 
 }
-startListening()
 
 // Each panel uses the same fixed axes and time window. These are special
 // catalogue examples with exactly one surviving cosine, not arbitrary roots.
@@ -607,6 +619,7 @@ function dotLesson(){
   el('same-wave').setAttribute('aria-pressed',String(!same))
   const tried = new Set()
   note('Play A and B to compare.')
+  el('dot-water').parentElement.hidden=true
   pair.replaceChildren(...[8,same?24:6].map((id,i)=>{
    const key = i?'B':'A', model = M.dotEcho(roots[id-1])
    const hz = (roots[id-1][2] ? 216 : 432)
@@ -622,6 +635,10 @@ function dotLesson(){
     <span>Point ${id}</span>`
    button.onclick = ()=>{
     tried.add(id)
+    const link=el('dot-water')
+    link.href='explore/index.html#lab/ripples/'+hz
+    link.textContent='Make ripples at '+hz+' Hz →'
+    link.parentElement.hidden=false
     const hint = tried.size<2 ? 'Try '+(i?'A.':'B.') :
      same ? 'Same spot. B is higher.' : 'Different spots. Same sound.'
     hear(model.sample,108,false,state=>{
@@ -837,8 +854,11 @@ sourceNotes.innerHTML=`<summary>Source key and what is missing</summary><p>PDF r
 <p>The archive contains these four originals. The full historical quadrature inputs, original trial seeds and independent chant recordings were unavailable. The 108 tests here cover 100, 108 and 216 Hz at 25, 96 and 192 samples with twelve deterministic phase rotations. The results describe this new grid.</p>
 <a href="research/sound-of-creation-original-sources.zip" download>Read the original sources</a></details>`
 discovery.append(sourceNotes)
+startListening()
+if (el('install-genesis-status') && el('of-install')) {
 const liveInstall=el('install-genesis-status').cloneNode(false)
 liveInstall.id='of-install-status'
 el('of-install').after(liveInstall)
 new MutationObserver(()=>{liveInstall.textContent=el('install-genesis-status').textContent}).observe(el('install-genesis-status'),{childList:true,subtree:true})
+}
 })()

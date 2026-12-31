@@ -116,6 +116,22 @@
     }
   }
 
+  // Only serialize validated controls. Old links use the original defaults.
+  const drives=[54,108,216,324,432], depths=[.25,.5,1,2,5,20]
+  function ripplePreset(hash) {
+    const standard=[432,1,5,90,0]
+    const [lab,view,...args]=hash.split('/')
+    if(lab!=='#lab'||view!=='ripples'||![1,5].includes(args.length))return standard
+    const values=args.map(Number)
+    if(values.some((n,i)=>String(n)!==args[i]))return standard
+    const [hz,div,depth,angle,phase]=values
+    if(!drives.includes(hz))return standard
+    if(args.length===1)return [hz,...standard.slice(1)]
+    if(![1,2].includes(div)||!depths.includes(depth)||angle<15||angle>90||angle%5||
+       phase<0||phase>180||phase%5||!values.every(Number.isFinite))return standard
+    return values
+  }
+
   // Finite-depth, inviscid gravity–capillary waves. Frequencies are in Hz.
   // The two possible response frequencies are imposed, not inferred.
   function ripple(driveHz=432, divisor=1, depthMm=5, angleDeg=90, phaseDeg=0) {
@@ -203,5 +219,5 @@
       assumedGain:1, assumedDelaySamples:8, fixed:classify(fixed), calibrated:classify(matched)}
   }
 
-  return Object.freeze({signal, census, echoCalibration, sampleTrial, ripple, rippleField})
+  return Object.freeze({signal, census, echoCalibration, sampleTrial, ripple, rippleField, ripplePreset})
 })
