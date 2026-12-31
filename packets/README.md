@@ -11,6 +11,8 @@ which labels can be distinguished under the stated model. The choice of
 at bases of 100 and 137 Hz when the sample rate scales with the base.
 No microphone, physical resonator or material response is involved.
 
+[When two copies of a tone make silence](ECHO.md) tests a reflected signal, a receiver with the wrong gain and a case where opposite labels become indistinguishable.
+
 ## Repeat the study
 
 Run in the repository root with Python and NumPy. The saved
@@ -21,6 +23,8 @@ Setting one BLAS thread avoids overhead from the small matrix products.
 python3 sounds-search.py sounds-to-matter.json --audit
 python3 sounds-search.py sounds-to-matter.json PKT-08 --depth 0
 OPENBLAS_NUM_THREADS=1 python3 -B packets/test_study.py -v
+OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_noise.py
+OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_grid.py
 OPENBLAS_NUM_THREADS=1 python3 -B packets/select_mix.py
 OPENBLAS_NUM_THREADS=1 python3 -B packets/study.py
 ```

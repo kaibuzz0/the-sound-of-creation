@@ -116,6 +116,22 @@
     }
   }
 
+  // Only serialize validated controls. Old links use the original defaults.
+  const drives=[54,108,216,324,432], depths=[.25,.5,1,2,5,20]
+  function ripplePreset(hash) {
+    const standard=[432,1,5,90,0]
+    const [lab,view,...args]=hash.split('/')
+    if(lab!=='#lab'||view!=='ripples'||![1,5].includes(args.length))return standard
+    const values=args.map(Number)
+    if(values.some((n,i)=>String(n)!==args[i]))return standard
+    const [hz,div,depth,angle,phase]=values
+    if(!drives.includes(hz))return standard
+    if(args.length===1)return [hz,...standard.slice(1)]
+    if(![1,2].includes(div)||!depths.includes(depth)||angle<15||angle>90||angle%5||
+       phase<0||phase>180||phase%5||!values.every(Number.isFinite))return standard
+    return values
+  }
+
   // Finite-depth, inviscid gravity–capillary waves. Frequencies are in Hz.
   // The two possible response frequencies are imposed, not inferred.
   function ripple(driveHz=432, divisor=1, depthMm=5, angleDeg=90, phaseDeg=0) {
@@ -152,5 +168,56 @@
     }
   }
 
-  return Object.freeze({signal, census, sampleTrial, ripple, rippleField})
+  // A separate follow-up to the archived timing trial. Use the rotated codebook
+  // from packets/study.py, with no pilot. In a steady cycle the timing phases of
+  // z2^2 and conjugate(z4) cancel. This receiver knows the selected echo only
+  // when the reference table is calibrated. The transmitter start stays unknown.
+  function echoCalibration(roots, scenario) {
+    const cases = {equal:[1,8], weaker:[.95,8], later:[1,8.25]}
+    if (!Object.prototype.hasOwnProperty.call(cases,scenario)) throw new RangeError('Unknown echo')
+    if (!Array.isArray(roots) || roots.length !== 240 ||
+        !roots.every(r=>Array.isArray(r) && r.length===8 && Array.from(r).every(Number.isFinite)))
+      throw new TypeError('Expected 240 eight-coordinate roots')
+    const [gain, delay] = cases[scenario]
+    const normals = [[2,-3,-1,-2,-5,1,2,4],[-2,-6,-3,5,3,-4,2,-5]]
+    const mix = row => normals.reduce((x, v) => {
+      const step = 2 * dot(x,v) / dot(v,v)
+      return x.map((c,i)=>c-step*v[i])
+    },row)
+    const multiply = ([x,y],[u,v]) => [x*u-y*v, x*v+y*u]
+    const product = (a,[x,y]) => multiply(multiply(a,a),[x,-y])
+    const channel = k => [1+gain*Math.cos(tau*k*delay/16),gain*Math.sin(tau*k*delay/16)]
+    const factor = product(channel(2),channel(4))
+    // Measure the received feature from samples, independently of the analytic
+    // templates. Keep a fractional start even when the delay is an integer.
+    const start = 2.125
+    const mixed = roots.map(mix)
+    const basis = offset => sequence(16,j=>sequence(8,i=>{
+      const phase = tau*(1+Math.floor(i/2))*(j-offset)/16
+      return Math.SQRT2 * (i%2 ? Math.sin(phase) : Math.cos(phase))
+    }))
+    const direct = basis(start), copy = basis(start+delay), reference = basis(0)
+    const observed = mixed.map(row=>{
+      const samples = direct.map((v,j)=>dot(row,v)+gain*dot(row,copy[j]))
+      const coefficient = i => samples.reduce((s,v,j)=>s+v*reference[j][i],0)/16
+      return product([coefficient(2),coefficient(3)], [coefficient(6),coefficient(7)])
+    })
+    const clean = mixed.map(x=>product(x.slice(2,4),x.slice(6)))
+    const fixed = clean.map(p=>multiply([8,0],p))
+    const matched = clean.map(p=>multiply(factor,p))
+    function classify(table) {
+      const guesses = observed.map(([x,y]) => {
+        const distance = table.map(([u,v])=>Math.hypot(x-u,y-v))
+        const minimum = Math.min(...distance)
+        const winners = distance.flatMap((d,i)=>d<=minimum+1e-10?[i+1]:[])
+        return winners.length===1 ? winners[0] : null
+      })
+      return {correct:guesses.filter((v,i)=>v===i+1).length, ties:guesses.filter(v=>v===null).length, guesses}
+    }
+    return {model:'rotated four-tone periodic simulation', baseHz:108, samplesPerCycle:16,
+      feature:'z2 squared times conjugate of z4', pilot:null, noise:0, startSamples:start, gain, delaySamples:delay,
+      assumedGain:1, assumedDelaySamples:8, fixed:classify(fixed), calibrated:classify(matched)}
+  }
+
+  return Object.freeze({signal, census, echoCalibration, sampleTrial, ripple, rippleField, ripplePreset})
 })

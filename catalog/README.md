@@ -14,6 +14,10 @@ The [ten new series](../studies/README.md) contain 100 numerical experiments. In
 - **Geometry control.** Compare `PLN-09` with `PLN-10`. A rotated plot can fit every displayed point while assigning every label incorrectly. A known reference can restore the labels under the tested transformation.
 - **Measurement control.** Compare `CAP-02` with `PAT-01` in the [ripple lab](../explore/index.html#lab/ripples). Check which frequency the liquid is assumed to follow and whether you are measuring adjacent nodes or a complete wavelength.
 
+[Compare the flat drawing and the echo](PROJECTION-ECHO.md). Both produce 13 groups. Points 8 and 24 land in the same spot, yet their echoes differ by an octave.
+
+[Test two drives in the ripple tank](WATER.md) and [review the listening screen](LISTENING.md).
+
 ### Counting connections
 
 Each archive link has a direction and a relation label. Several links can describe the same pair of IDs. For navigation, the reader can traverse each link in either direction.

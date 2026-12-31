@@ -26,7 +26,12 @@ def inline_font(match):
     return "url(" + asset(path, "font/woff") + ")"
 
 
-def build():
+def build(*, combined=False):
+    def chapters(text):
+        if combined:
+            return text.replace("../index.html?", "?").replace("../index.html", "?home")
+        return text.replace("../index.html", OBSERVATORY)
+
     data = [(ROOT / path).read_bytes() for path in (
         "sounds-to-matter.json", "catalog/navigation.json", "catalog/chapters.json", "catalog/tools.json"
     )]
@@ -49,20 +54,21 @@ def build():
         raise ValueError("Check script order before embedding")
     html = re.sub(r'\s*<script defer src="[^"]+"></script>', "", html)
     html = html.replace('href="../sounds-to-matter.json" download', 'download="sounds-to-matter.json"')
-    html = html.replace("Offline access</a>", "Full observatory online</a>")
+    if not combined:
+        html = html.replace("Offline access</a>", "Full observatory online</a>")
     html = html.replace("Evidence labels follow the original archive.",
                         "Phone edition · Search, the 3D map and experiments work offline. External links need a connection.")
-    html = html.replace("../index.html", OBSERVATORY)
+    html = chapters(html)
     fonts = (ROOT / "research/assets/OFL.txt").read_text(encoding="utf-8")
     parts = ['<script type="text/plain" id="font-license">' + fonts + "</script>",
              '<script type="application/json" id="archive-payload">' +
              json.dumps([encode(buf) for buf in data]) + "</script>"]
     for path in scripts:
-        js = (UI / path).read_text(encoding="utf-8").replace("../index.html", OBSERVATORY)
+        js = chapters((UI / path).read_text(encoding="utf-8"))
         if "</script" in js.lower():
             raise ValueError("Inline script terminator in " + path)
         parts.append("<script>\n" + js + "\n</script>")
-    if re.search(r'(?:href|src)="(?!https://|#|data:)', html):
+    if re.search(r'(?:href|src)="(?!https://|#|data:|\?)', html):
         raise ValueError("Unbundled local reference")
     return html.replace("</body>", "\n".join(parts) + "\n</body>")
 

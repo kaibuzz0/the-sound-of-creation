@@ -1,5 +1,5 @@
 // An edition activates only after its complete shell is fetched and old tabs close.
-const CACHE='genesis-shell-v14';
+const CACHE='genesis-shell-v15';
 const assets=[
   "./",
   "./index.html",
@@ -17,6 +17,7 @@ const assets=[
   "./research/assets/serif.woff",
   "./research/e8-harmonics.json",
   "./research/e8-roots.json",
+  "./research/entry.js",
   "./research/field.js",
   "./research/genesis-register.json",
   "./research/models.js",

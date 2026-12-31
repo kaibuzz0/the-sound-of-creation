@@ -1,5 +1,14 @@
 # Release notes
 
+## Start with sound · v15 · 2026-12-31
+
+- Try Low, Mid or High, with a wave you can see and an echo you can switch on. Show me walks through all five steps. A local English voice can explain the controls and each chapter on supported devices.
+- Compare pairs in Hear the dots, carry a pitch into the water simulation and hear the drive and surface separately. Ripple links preserve all five settings.
+- Export the observatory and research atlas together as one offline HTML file. Keep the smaller atlas builder and the complete ZIP.
+- Open the left menu, search in Chapters or use the original chapter picker. The 12-tone soundboard, five study paths and all 20 chapters remain available.
+- Share now follows the current root and finding even after you change a selection. The signal lab includes a separate comparison of fixed and calibrated echo receivers.
+- Cache v15 has 43 routes. The portable ZIP has 44 files. Close all earlier site tabs and installed windows to let a waiting update activate. Revision 83 and the existing journal keys are unchanged.
+
 ## Share by QR code
 
 - The Share button opens a QR code at the top of the observatory and research atlas. Copy a public link, save a PNG or use the device share menu when available.

@@ -257,5 +257,23 @@ function gram(M){
 }
 
 
-return {grouping,groupAt,gram,random,samples,mix,sync,recall,corrupt,graph,cut,score,field,exact,encode,reflect,rotate,plane,audit,dot}
+// Equal copy delayed 1/216 s. At 108*k Hz it lags by k*pi radians.
+// Evaluate the sign exactly, including a truly silent odd harmonic.
+function listeningTone(k, echo) {
+ if (![2,3,4].includes(k)) throw new RangeError('Unknown listening key')
+ const gain = echo ? (k%2 ? 0 : 2) : 1
+ return {hz:108*k, gain, sample:phase=>gain*sin(k*phase)}
+}
+
+// ECH-02 with a known zero start. Odd pairs and the 540 Hz pilot cancel.
+// Evaluate the surviving sinusoids at the device rate for listening.
+function dotEcho(root) {
+ if (!Array.isArray(root) || root.length!==8 || !root.every(Number.isFinite))
+   throw new TypeError('Expected eight finite coordinates')
+ const [x,y,c2,s2,c4,s4] = [root[0],root[1],root[2],root[3],root[6],root[7]]
+ const sample = t => 2*Math.SQRT2*(c2*cos(2*t)+s2*sin(2*t)+c4*cos(4*t)+s4*sin(4*t))
+ return {x,y,sample}
+}
+
+return {dotEcho,listeningTone,grouping,groupAt,gram,random,samples,mix,sync,recall,corrupt,graph,cut,score,field,exact,encode,reflect,rotate,plane,audit,dot}
 })

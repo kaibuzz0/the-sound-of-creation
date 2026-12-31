@@ -161,3 +161,45 @@ for (const a of [15,30,60,90]) for (const p of [0,15,90,180]){
 for(const params of [[0],[Infinity],[1,3],[100,1,0],[200,2,5,0],[432,1,1,10,NaN]])
   assert.throws(()=>lab.ripple(...params),RangeError)
 console.log('PASS surface dispersion, 4 nodal grids and 16 time-domain checks')
+
+// Expected classifications come from the independent sampled receiver in packets/echo_check.py.
+for (const [scenario, correct] of [['equal',240],['weaker',188],['later',234]]) {
+  const test = lab.echoCalibration(roots,scenario)
+  assert.deepEqual(test,JSON.parse(JSON.stringify(window.SoundLab.echoCalibration(roots,scenario))))
+  assert.equal(test.fixed.correct,correct)
+  assert.equal(test.fixed.ties,0)
+  assert.equal(test.calibrated.correct,240)
+  if (scenario==='weaker') assert.equal(test.fixed.guesses[0],8)
+}
+assert.throws(()=>lab.echoCalibration(roots,'unknown'),RangeError)
+console.log('PASS fixed and calibrated rotated echo receivers')
+// At fixed geometry only the prescribed surface frequency enters the field.
+const control216 = lab.ripple(216, 1)
+assert.equal(control216.wavelengthMm, halfSpeed.wavelengthMm)
+assert.equal(control216.nodeSpacingMm, halfSpeed.wavelengthMm / 2)
+const [same216, half432, same432] = [control216, halfSpeed, direct].map(lab.rippleField)
+let changes = 0
+for (let j = 0; j < 400; j++) for (let i = 0; i < 640; i++) {
+  const x = ((i + .5) / 640 - .5) * direct.widthMm, y = (.5 - (j + .5) / 400) * direct.heightMm
+  const value = same216(x, y)
+  assert.equal(value, half432(x, y))
+  if (Math.abs(value - same432(x, y)) > .1) changes++
+}
+assert.ok(changes > 0)
+// Sample at the sum of the frequencies. Both zero-phase cosines now alias.
+for (let j = 0; j < 648; j++) {
+  const at = f => Math.cos(2 * Math.PI * f * j / 648)
+  near(at(216), at(432), 1e-11)
+}
+console.log('PASS same surface at two drives, direct control and sampling ambiguity')
+for (const drive of [54,108,216,324,432]) {
+  assert.deepEqual(lab.ripplePreset('#lab/ripples/'+drive),[drive,1,5,90,0])
+  for(const depth of [.25,.5,1,2,5,20]) {
+    const preset=[drive,2,depth,15,180]
+    assert.deepEqual(lab.ripplePreset('#lab/ripples/'+preset.join('/')),preset)
+  }
+}
+for(const bad of ['','/1','/108/1','/108/2/5/11/180','/216/2/0.25/90/NaN',
+                  '/216/2/0.25/90/0/extra','/108/3/1/45/0']) {
+  assert.deepEqual(lab.ripplePreset('#lab/ripples'+bad),[432,1,5,90,0])
+}

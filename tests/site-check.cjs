@@ -30,6 +30,8 @@ for(let i=0;i<240;i++){
 console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
 
 require('./models.cjs')
+require('./listen.cjs')
+require('../catalog/projection-echo.cjs')
 require('./voice.cjs')
 require('./word-study.cjs')
 require('./lab.cjs')
@@ -80,7 +82,7 @@ for(const [,source] of explorer.matchAll(/(?:src|href)="([^"#]+)(?:#[^"]*)?"/g))
  if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})
 }
 const modules = [...s.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
-assert.deepEqual(modules,['research/models.js','research/voice.js','research/voice-lab.js','research/word-study.js','research/field.js'])
+assert.deepEqual(modules,['research/entry.js','research/models.js','research/voice.js','research/voice-lab.js','research/word-study.js','research/field.js'])
 for(const file of modules){
  assert.ok(paths.includes('./'+file))
  new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})
@@ -98,3 +100,4 @@ execFileSync('python3',['tests/portable-check.py','sound-of-creation-offline.zip
 execFileSync('python3',['-B','-m','studies.release'],{stdio:'inherit'})
 execFileSync('python3',['-B','-m','unittest','discover','-s','studies'],{stdio:'inherit'})
 execFileSync('python3',['-B','catalog/test_index.py','-q'],{stdio:'inherit'})
+execFileSync('python3',['-B','packets/echo_check.py'],{stdio:'inherit'})

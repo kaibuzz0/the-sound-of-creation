@@ -386,6 +386,280 @@ on('front-evidence',()=>openFinding('G04'))
 on('front-sequence',()=>{el('seq-p').value=active+1;el('hm-base').value=108;el('hm-base').dispatchEvent(new Event('change'));recover();openStudy('sequence')})
 on('front-register',()=>openFinding('G01'))
 
+// The three keys are a small view of the same Genesis soundboard. Use one
+// signal for the graph and the audio. The E8 drawing is a separate projection.
+function startListening(){
+ const keys = [...document.querySelectorAll('#listen [data-harmonic]')]
+ const echo = el('add-echo'), plot = el('tone-plot'), stop = el('quiet')
+ const note = message => set('tone-note',message)
+ let selected = 3
+ function preview(){
+  const tone = M.listeningTone(selected,echo.checked)
+  for (const key of keys) key.setAttribute('aria-pressed', String(+key.dataset.harmonic === selected))
+  set('tone-hz',tone.hz+' Hz')
+  el('to-water').href = 'explore/index.html#lab/ripples/'+tone.hz
+  el('to-water').setAttribute('aria-label','Make ripples with a '+tone.hz+' Hz drive')
+  plot.setAttribute('aria-label',tone.hz+' Hz. '+(tone.gain ? selected+' waves. '+(tone.gain===2?'Double height.':'') : 'Flat line. Silence.'))
+  el('tone-trace').setAttribute('d',arr(321,i=>
+    (i?'L':'M')+i+' '+(39-17*tone.sample(T*i/320)).toFixed(2)).join(' '))
+  return tone
+ }
+ function explainTone(tone){
+  if (tone.gain===0) return 'Silence. The echo cancels Mid. Try High.'
+  if (tone.gain===2) return 'The echo doubles the wave height. Try Mid.'
+  return ['Two waves. Try High.','Three waves. Try adding an echo.','Four waves. Twice as many as Low.'][selected-2]
+ }
+ function reset(){
+  plot.classList.remove('playing')
+  stop.disabled = true
+ }
+ function play(k){
+  if (tour) {
+   tour.echo = echo.checked
+   currentStop?.()
+  }
+  selected = k
+  const tone = preview()
+  hear(tone.sample,108,false,state=>{
+   if (state==='Playing'){
+    stop.disabled = false
+    if (tone.gain) plot.classList.add('playing')
+    note(explainTone(tone))
+   } else {
+    reset()
+    if (state==='Audio unavailable') note('Sound is unavailable. You can still compare the waves.')
+    else if (state==='Stopped') note('Stopped.')
+   }
+  })
+ }
+ for (const key of keys) key.onclick = () => play(+key.dataset.harmonic)
+ echo.onchange = () => {
+  const value = echo.checked
+  if (tour) tour.key = selected
+  currentStop?.()
+  echo.checked = value
+  note(echo.checked ? explainTone(preview()) : 'Echo off. Tap a tone to play it.')
+  if (!echo.checked) preview()
+ }
+ stop.onclick = () => currentStop?.()
+ document.addEventListener('visibilitychange',()=>{ if (document.hidden && !stop.disabled) currentStop?.() })
+ preview()
+
+ // Walk through the controls with real tones. One request at a time. A manual
+ // key, switch, Stop or route change takes over even during an audio resume.
+ const demo = el('show-demo')
+ const steps = [
+  [2,false,'Low. Two waves.'],
+  [4,false,'High. Four waves.'],
+  [3,false,'Mid. Listen to this tone.'],
+  [3,true,'Silence. The echo cancels Mid.'],
+  [4,true,'High. The echo doubles the wave height.']
+ ]
+ let tour = null
+ function endTour(restore){
+  if (!tour) return
+  const prior = tour
+  tour = null
+  clearTimeout(prior.timer)
+  demo.removeAttribute('data-running')
+  demo.lastChild.textContent=' Show me'
+  demo.setAttribute('aria-label','Show me how the tones work')
+  if (restore) {
+   echo.checked = prior.echo
+   selected = prior.key
+   preview()
+  }
+  reset()
+ }
+ function advance(run, i){
+  if (run!==tour) return
+  if (i===steps.length) {
+   endTour(true)
+   note(echo.checked ? 'Your turn. Try Mid.' : 'Your turn. Turn on the echo and try Mid.')
+   return
+  }
+  const [key, reflected, caption] = steps[i]
+  echo.checked = reflected
+  selected = key
+  const tone = preview()
+  const next = ()=>advance(run,i+1)
+  function silentStop(){
+   if (tour!==run) return
+   endTour(true)
+   note('Stopped.')
+  }
+  hear(tone.sample,108,false,state=>{
+   if (tour!==run) return
+   if (state==='Playing'){
+    stop.disabled=false
+    plot.classList.toggle('playing',!!tone.gain)
+    note((i+1)+' / '+steps.length+' · '+caption)
+   } else if (state==='Finished'){
+    plot.classList.remove('playing')
+    queueMicrotask(next)
+   } else if (state==='Audio unavailable'){
+    plot.classList.remove('playing')
+    note('No audio. '+caption)
+    // No device audio. Keep showing the steps and retain a real stop action.
+    currentStop = silentStop
+    run.timer = setTimeout(()=>{ if (tour===run) { currentStop=null; next() } },2000)
+   } else silentStop()
+  })
+ }
+ demo.onclick = ()=>{
+  if (tour) { currentStop?.(); return }
+  currentStop?.()
+  tour = {key:selected,echo:echo.checked}
+  demo.dataset.running=''
+  demo.lastChild.textContent=' End demo'
+  demo.setAttribute('aria-label','End demo')
+  advance(tour,0)
+ }
+ // Short, authored instructions only. Never read inputs or personal notes.
+ const prompts = {
+  scripture:'Choose a Hebrew word. Try Hear in order, then Hear together.',
+  library:'Choose a language. Tap a word to see its meaning.',
+  'language-nexus':'Choose Explore words. Search for light. Find the verse under each word.',
+  geometry:'Choose a point. Press Apply R to move it around the circle.',
+  atlas:'Press Reflect to move a point. Press Undo to bring it back.',
+  'command-lab':'Choose a command, press Load command, then Run.',
+  'hex-lab':'Swap A and B. See what changes in the six steps.',
+  prediction:'Press Predict 22 to fill in the rest of the circle.',
+  'harmonic-mathematics':'Choose Sequence. Listen to each tone, then try both together.',
+  sound:'Press Play mixture. Move one slider and play it again.',
+  'phase-lab':'Try the sine and cosine buttons. Watch where the wave begins.',
+  'audio-export':'Choose addition, then multiplication. Watch the peaks move.',
+  recovery:'Press Recover selected root to fill in the missing numbers.',
+  'collision-lab':'Choose All channels. Then clear them and see how many points could match.',
+  'ear-lab':'Choose a sound and press Replay. Try the blind test when you are ready.',
+  'voice-lab':'Try Hear A and Hear B. You can use the examples without recording your voice.',
+  'geometry-studio':'Choose a shape. Move a slider and watch the drawing change.',
+  prayer:'Choose a theme. Press Compose prayer to put the words in your journal.',
+  research:'Type echo in the search box. Press Search atlas to find studies.',
+  offline:'While online, enable offline access. Reload this page and check the saved files.'
+ }
+ const tips=[]
+ for (const [id,text] of Object.entries(prompts)){
+  const heading=el(id).querySelector('h2')
+  const box=document.createElement('div')
+  box.className='first-step'
+  const button=document.createElement('button')
+  button.type='button'
+  button.hidden=true
+  button.innerHTML=el('explain').innerHTML
+  const feedback=document.createElement('span')
+  feedback.setAttribute('role','status')
+  feedback.className='speech-status'
+  box.append(button,document.createTextNode(text),feedback)
+  heading.after(box)
+  tips.push({button,text})
+ }
+ const help = el('explain')
+ let speech, voice, speaking
+ try { speech = window.speechSynthesis } catch { return }
+ if (!speech || !window.SpeechSynthesisUtterance) return
+ function voices(){
+  try { voice = speech.getVoices().find(v=>v.localService && /^en(-|_|$)/i.test(v.lang)) }
+  catch { voice = null }
+  if (!voice && speaking) currentStop?.()
+  for (const {button} of tips) button.hidden = !voice
+  help.hidden = !voice
+ }
+ voices()
+ speech.addEventListener?.('voiceschanged',voices)
+ function read(button,text){
+  if (!voice) return
+  if (speaking===button) { currentStop?.(); return }
+  beginPlayback(endGuide)
+  speaking = button
+  const home = button===help
+  const feedback = button.parentElement.querySelector('.speech-status')
+  if (feedback) feedback.textContent=''
+  const label = button.querySelector('span')
+  label.textContent='Stop'
+  if (home) { stop.disabled=false; note('Playing instructions…') }
+  function finish(message){
+   if (speaking!==button || currentStop!==endGuide) return
+   speaking = null
+   label.textContent='Hear how'
+   if (home) { reset(); note(message) }
+   else if (message.startsWith('Guide unavailable')) feedback.textContent='Voice unavailable.'
+  }
+  function endGuide(){
+   if (!speaking) return
+   finish('Stopped.')
+   speech.cancel()
+  }
+  try {
+   const line = new SpeechSynthesisUtterance(text)
+   line.voice = voice
+   line.lang = voice.lang
+   line.rate = .92
+   line.onend = () => finish('Try Low, then High.')
+   line.onerror = () => finish('Guide unavailable. Tap Low, then High.')
+   speech.speak(line)
+  } catch { finish('Guide unavailable. Tap Low, then High.') }
+ }
+ help.onclick = () => read(help,'Tap low, then high. Listen to the pitch change. Turn on add echo. Tap mid. The two waves cancel, so you hear silence. Now try high. Tap stop at any time.')
+ for (const {button,text} of tips) button.onclick = ()=>read(button,text)
+ document.addEventListener('visibilitychange',()=>{ if (document.hidden && speaking) currentStop?.() })
+
+}
+
+// Each panel uses the same fixed axes and time window. These are special
+// catalogue examples with exactly one surviving cosine, not arbitrary roots.
+function dotLesson(){
+ const pair = el('dot-pair'), stop = el('dot-stop'), note = text=>set('dot-note',text)
+ const spots = [...new Set(roots.map(r=>r.slice(0,2).join(',')))].map(s=>s.split(',').map(Number))
+ const markers = spots.map(([x,y])=>`<circle cx="${80+51*x}" cy="${68-51*y}" r="3"/>`).join('')
+ const scale = 19/(2*Math.SQRT2)
+ function show(same){
+  currentStop?.()
+  el('same-place').setAttribute('aria-pressed',String(same))
+  el('same-wave').setAttribute('aria-pressed',String(!same))
+  const tried = new Set()
+  note('Play A and B to compare.')
+  el('dot-water').parentElement.hidden=true
+  pair.replaceChildren(...[8,same?24:6].map((id,i)=>{
+   const key = i?'B':'A', model = M.dotEcho(roots[id-1])
+   const hz = (roots[id-1][2] ? 216 : 432)
+   const wave = arr(161,j=>(j?'L':'M')+j+' '+(23-scale*model.sample(T*j/160)).toFixed(2)).join(' ')
+   const button = document.createElement('button')
+   button.type='button'
+   button.setAttribute('aria-label',`Play ${key}, point ${id}, ${model.x<0?'left':'right'}`)
+   button.innerHTML = `<strong>▶ Play ${key}</strong>
+    <svg viewBox="0 0 160 136" aria-hidden="true"><path d="M8 68H152 M80 5V131" stroke="#41606c"/>
+     <g fill="#6c959d">${markers}</g>
+     <circle cx="${80+51*model.x}" cy="${68-51*model.y}" r="9" fill="currentColor"/></svg>
+    <svg viewBox="0 0 160 46" aria-hidden="true"><path d="${wave}" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+    <span>Point ${id}</span>`
+   button.onclick = ()=>{
+    tried.add(id)
+    const link=el('dot-water')
+    link.href='explore/index.html#lab/ripples/'+hz
+    link.textContent='Make ripples at '+hz+' Hz →'
+    link.parentElement.hidden=false
+    const hint = tried.size<2 ? 'Try '+(i?'A.':'B.') :
+     same ? 'Same spot. B is higher.' : 'Different spots. Same sound.'
+    hear(model.sample,108,false,state=>{
+     const playing = state==='Playing'
+     button.classList.toggle('active',playing)
+     stop.disabled = !playing
+     if (playing) note(key+' · '+hz+' Hz. '+hint)
+     if (state==='Audio unavailable') note('Sound unavailable. Compare the waves. '+hint)
+     if (state==='Stopped') note('Stopped. '+hint)
+    })
+   }
+   return button
+  }))
+ }
+ on('same-place',()=>show(true))
+ on('same-wave',()=>show(false))
+ stop.onclick = ()=>currentStop?.()
+ show(true)
+}
+dotLesson()
+
 // Project the full catalogue into the eigenplane of the eight simple reflections.
 const plane=M.plane(roots),indexed=new Map(roots.map((r,i)=>[r.join(),i]))
 const edges=[]
@@ -528,44 +802,10 @@ el('atlas-search').addEventListener('submit',event=>{
  const q=el('atlas-term').value.trim()
  location.href='explore/index.html'+(q?'#search/'+encodeURIComponent(q):'#archive')
 })
-const grid=el('study-grid'),bar=document.querySelector('.chapter-tools'),picker=bar.querySelector('select')
-function layout(){
- const single=chapters.filter(s=>!s.hidden).length===1
- grid.classList.toggle('single',single)
- grid.classList.toggle('guided',!single&&chapters.some(s=>s.dataset.step))
- document.body.classList.toggle('studying',single)
-}
-const toc=el('contents')
 // Keep the visible spectrum current after presets, root encoding or signed edits.
 const originalMixerDraw=draw
 draw=function(){originalMixerDraw();el('measure-spectrum').click()}
 el('measure-spectrum').click()
-document.querySelector('header nav').addEventListener('click',()=>toc.open=false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toc.open){toc.open=false;toc.querySelector('summary').focus()}})
-bar.querySelector('small').setAttribute('role','status')
-picker.addEventListener('change',()=>{layout();if(!picker.value)grid.scrollIntoView()})
-bar.addEventListener('click',layout)
-el('path-buttons').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return
- for(const x of el('path-buttons').children)x.setAttribute('aria-pressed',String(x===b))
- layout();grid.scrollIntoView()
-})
-function route(){
- const target=location.hash.slice(1),s=chapters.find(c=>c.id===target)
- if(target==='paths'||target==='top'){
-  picker.value='';chapters.forEach(c=>{c.hidden=false;delete c.dataset.step});set('path-description','')
- }
- if(!target||s||target==='paths'||target==='top')for(const x of el('path-buttons').children)x.removeAttribute('aria-pressed')
- layout()
- if(s){set('path-description','');chapters.forEach(c=>delete c.dataset.step);s.scrollIntoView();s.querySelector('h2').focus({preventScroll:true})}
- if(target==='paths'||target==='top')el(target).scrollIntoView()
-}
-window.addEventListener('hashchange',route);route()
-document.addEventListener('click',e=>{
- const link=e.target.closest('a[href^="#"]')
- if(link&&link.hash===location.hash)route()
- if(!toc.contains(e.target))toc.open=false
-})
 for(const [id,info] of Object.entries({
  wave:'One cycle · time from zero to 1/f₀. Height is normalized to the current peak.',
  roots:'First coordinate runs horizontally and the second vertically by default. Labels count coincident roots.',
@@ -614,8 +854,11 @@ sourceNotes.innerHTML=`<summary>Source key and what is missing</summary><p>PDF r
 <p>The archive contains these four originals. The full historical quadrature inputs, original trial seeds and independent chant recordings were unavailable. The 108 tests here cover 100, 108 and 216 Hz at 25, 96 and 192 samples with twelve deterministic phase rotations. The results describe this new grid.</p>
 <a href="research/sound-of-creation-original-sources.zip" download>Read the original sources</a></details>`
 discovery.append(sourceNotes)
+startListening()
+if (el('install-genesis-status') && el('of-install')) {
 const liveInstall=el('install-genesis-status').cloneNode(false)
 liveInstall.id='of-install-status'
 el('of-install').after(liveInstall)
 new MutationObserver(()=>{liveInstall.textContent=el('install-genesis-status').textContent}).observe(el('install-genesis-status'),{childList:true,subtree:true})
+}
 })()

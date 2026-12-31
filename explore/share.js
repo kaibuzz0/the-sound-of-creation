@@ -45,8 +45,30 @@
   const field = find('url'), canvas = find('qr'), save = find('save')
   const say = message => { find('feedback').textContent = message }
   const atlas = !!document.getElementById('tab-map')
+  // The chapter controls can change without navigating. Snapshot only the
+  // active selection and let publicLink validate it, without touching history.
+  function currentLink() {
+    const url = new URL(location.href)
+    if (atlas && document.querySelector('#lab:not([hidden]) #calibration[open]'))
+      url.hash = '#lab/calibration'
+    else if (atlas && url.hash === '#lab/calibration')
+      url.hash = '#lab'
+    if (!atlas && url.hash === '#geometry') {
+      const root = document.querySelector('#geometry:not([hidden]) #root')
+      url.searchParams.delete('root')
+      if (root && /^\d{1,3}$/.test(root.value))
+        url.searchParams.set('root', String(Number(root.value) + 1))
+    }
+    if (!atlas && url.hash === '#harmonic-mathematics') {
+      const list = document.querySelector('#harmonic-mathematics:not([hidden]) #model-findings:not([hidden]) #finding-list')
+      // An empty list with no filter may still be loading the deep link.
+      if (!list || list.value || document.getElementById('finding-search').value)
+        url.searchParams.set('finding', list?.value || '')
+    }
+    return publicLink(url, atlas)
+  }
   function render() {
-    field.value = publicLink(location, atlas)
+    field.value = currentLink()
     say('')
     find('title').textContent = atlas && /^#map(?:\/|$)/.test(location.hash) ? 'Share this map' : 'Share this page'
     try {
