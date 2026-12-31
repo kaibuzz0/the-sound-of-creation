@@ -34,6 +34,18 @@
   }
   picker.add(new Option('All 20 chapters', 'all'))
   picker.onchange = () => go(picker.value || 'top')
+  function savedChapter() {
+    try {
+      const id = localStorage.getItem('genesis-bookmark')
+      return chapters.find(node => node.id === id)
+    } catch { return undefined }
+  }
+  function refreshResume() {
+    get('resume').hidden = !savedChapter()
+  }
+  refreshResume()
+  window.addEventListener('storage', refreshResume)
+  window.addEventListener('pageshow', refreshResume)
   get('bookmark').onclick = () => {
     const level = bar.getBoundingClientRect().bottom + 40
     const distance = node => {
@@ -44,15 +56,14 @@
     if (!nearest) return
     try {
       localStorage.setItem('genesis-bookmark', nearest.id)
+      refreshResume()
       status.textContent = 'Saved · ' + String(chapters.indexOf(nearest) + 1).padStart(2, '0')
     } catch { status.textContent = 'Storage unavailable' }
   }
   get('resume').onclick = () => {
-    try {
-      const id = localStorage.getItem('genesis-bookmark')
-      if (chapters.some(node => node.id === id)) go(id)
-      else status.textContent = 'No saved chapter'
-    } catch { status.textContent = 'Storage unavailable' }
+    const saved = savedChapter()
+    if (saved) go(saved.id)
+    else refreshResume()
   }
 
   // Move one set of links between the left rail and a native modal on small screens.
@@ -71,26 +82,38 @@
 
   const aliases = {
     scripture:'bible genesis hebrew words verse', library:'words hebrew greek dictionary',
-    sound:'tone pitch mix waves frequency', 'audio-export':'save sound file download recording',
+    sound:'sound studio sounds tone pitch mix waves frequency', 'audio-export':'save sound file download recording',
     'voice-lab':'microphone pitch recording', 'phase-lab':'waves cancel echo',
-    'geometry-studio':'draw shapes circles', geometry:'shape points roots', research:'studies archive',
-    prayer:'journal write notes', offline:'download install'
+    'geometry-studio':'draw shapes circles', geometry:'shape points roots geometry e8', research:'studies archive',
+    prayer:'journal write notes prayers', offline:'download install'
   }
+  const quick = get('quick-results')
   const links = [...contents.querySelectorAll('nav a')]
+  const searchTerms = links.map(link => {
+    if (quick.contains(link)) return [link.textContent, link.dataset.words].join(' ').toLowerCase()
+    const id = link.hash.slice(1)
+    return [link.textContent, get(id).querySelector('h2').textContent, aliases[id]].join(' ').toLowerCase()
+  })
   function filter() {
     const query = search.value.toLowerCase().trim()
     let matches = 0
-    for (const link of links) {
-      const id = link.hash.slice(1)
-      const terms = [link.textContent, get(id).querySelector('h2').textContent, aliases[id]].join(' ')
-      link.hidden = !terms.toLowerCase().includes(query)
+    links.forEach((link, i) => {
+      link.hidden = (!query && quick.contains(link)) || !searchTerms[i].includes(query)
       if (!link.hidden) matches++
-    }
+    })
+    quick.hidden = !quick.querySelector('a:not([hidden])')
     get('chapter-matches').textContent = !query ? '' : matches ? matches + ' found' : 'No matches. Try another word.'
   }
+  filter()
   search.oninput = filter
+  document.addEventListener('focusin', event => {
+    if (contents.open && !contents.contains(event.target)) contents.open = false
+  })
   search.onkeydown = event => {
-    if (event.key === 'Enter') links.find(a => !a.hidden)?.click()
+    if (event.key !== 'Enter' || event.isComposing) return
+    event.preventDefault()
+    const result = links.find(a => !a.hidden)
+    if (result) { contents.open = false; result.click() }
   }
   contents.ontoggle = () => {
     if (!contents.open) { search.value = ''; filter() }
@@ -114,12 +137,13 @@
     const group = paths.find(path => 'path-' + path[0] === id)
     const all = id === 'all'
     const study = !!(single || group || all)
-    const home = !study && id !== 'paths' && id !== 'tones'
+    const home = !study && !['paths', 'tones', 'dots'].includes(id)
     if (!initial) currentStop?.()
     if (sheet.open) sheet.close()
     contents.open = false
     status.textContent = ''
     get('start').hidden = !home
+    get('dots').hidden = id !== 'dots'
     get('tones').hidden = id !== 'tones'
     get('paths').hidden = !(group || all || id === 'paths')
     get('bookmark').hidden = !study

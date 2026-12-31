@@ -550,3 +550,54 @@ footer{border-top:1px solid var(--line);padding:25px 0 32px}
  .echo-row label{gap:5px}
  .next-choices a{font-size:.82rem;padding:7px}
 }
+
+/* Keep the first action visible even when a device offers a local voice. */
+.listen-label{flex-wrap:wrap;gap:0 8px}
+#listen-title{margin-right:auto}
+#show-demo,.first-step button{margin:0;gap:5px;padding:0 4px;background:transparent;color:var(--accent);border:none}
+#show-demo[data-running]{color:var(--gold)}
+#show-demo[data-running] svg{display:none}
+#show-demo[data-running]::before{content:"■"}
+.first-step{display:flex;gap:12px;align-items:center;color:var(--ink);background:#143641;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;margin:16px 0;padding:10px 14px;line-height:1.48;overflow-wrap:anywhere}
+.first-step button{flex:none;font-weight:700}
+#study-grid:not(.single) .first-step{display:none}
+#quick-results{border-bottom:2px solid var(--accent);margin-bottom:4px}
+#quick-results a{color:var(--ink)}
+#dots{max-width:700px;margin:0 auto 36px;scroll-margin-top:8px}
+#dots h2{margin-top:0}
+.dot-choices,#dot-pair,.dot-result{display:flex;align-items:center;gap:12px}
+.dot-choices button{flex:1;margin:0;min-height:48px;padding-inline:5px}
+#dot-pair{margin-top:15px}
+#dot-pair button{flex:1;display:flex;flex-direction:column;margin:0;gap:5px;padding:16px 8px;color:var(--accent);background:linear-gradient(145deg,#143640,#081f2b);border-color:#37606c;border-radius:16px}
+#dot-pair button+button{color:var(--gold)}
+#dot-pair button.active,#dot-pair button:hover{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+#dot-pair svg{width:100%;max-width:240px}
+#dot-pair button>span{font-family:var(--mono);color:var(--text)}
+#dot-pair strong{font-size:1.1rem}
+.dot-result{justify-content:space-between;margin:12px 0;min-height:64px}
+#dot-stop{flex:none;margin:0}
+.orrery figcaption .dot-entry{color:var(--accent);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:720px){
+ .orrery figcaption a{display:flex;justify-content:center;min-height:30px}
+ .orrery figcaption .dot-entry{display:flex;min-height:36px}
+ .orrery figcaption label{min-height:30px}
+ .first-step{flex-wrap:wrap;gap:3px;padding:9px 12px}
+ .opening .dedication{align-items:flex-start;flex-direction:column;gap:1px}
+ .opening .dedication span+span:before{display:none}
+ .dedication [lang=he]{white-space:nowrap}
+ .opening .dedication span+span{font-size:.69rem}
+ .welcome .intro{padding-top:10px}
+}
+@media(max-width:460px){
+ #chooser:has(#resume[hidden]):has(#bookmark[hidden]) #browse{font-size:.91rem;gap:5px;min-width:76px}
+ #chooser select{flex:1 1 106px}
+ .listen-label{column-gap:5px}
+ #listen-title{font-size:1rem}
+ #show-demo,#explain{font-size:.87rem;gap:4px;padding-inline:1px}
+}
+@media(max-width:365px){
+ .listen-label #listen-title{font-size:.94rem}
+ #show-demo,#explain{font-size:.82rem}
+ #show-demo svg,#explain svg{width:16px}
+ .dot-choices,#dot-pair{gap:7px}
+}

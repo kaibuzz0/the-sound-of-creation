@@ -31,6 +31,7 @@ console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
 
 require('./models.cjs')
 require('./listen.cjs')
+require('../catalog/projection-echo.cjs')
 require('./voice.cjs')
 require('./word-study.cjs')
 require('./lab.cjs')

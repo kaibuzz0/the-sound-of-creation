@@ -94,6 +94,8 @@ Scores within 10⁻¹⁰ of the best count as ties. No labels tied and no correc
 
 ## Cross-repository checks on 31 December 2026
 
+[Do the 13 groups agree?](../catalog/PROJECTION-ECHO.md) compares every pair. The replay shows which distinctions a drawing loses and which an echo loses.
+
 The three public `research/sounds-catalog` branch tips named below were checked against [the website baseline](https://github.com/kaibuzz0/the-sound-of-creation/tree/b25a4009fa12fb0f39485cc05d8a036303e94ace). The scope was these three branches and their relevant source files. No archive records or tool ratings changed.
 
 * [Advanced Geometry](https://github.com/kaibuzz0/advanced-geometry/tree/10208727f82143f0f784d674e505a54e685384b2) matched the coordinate set and all ten NBR results. Its projection audit mapped 240 points to just 13 positions in one view and to 240 in another. The 13 plotted positions and 13 echo groups count different things.

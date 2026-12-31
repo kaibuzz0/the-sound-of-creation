@@ -38,8 +38,17 @@
   <details id="contents">
    <summary><svg viewBox="0 0 24 20" width="19" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 3H24M0 10H24M0 17H16"/></svg> Chapters</summary>
    <div class="contents-pop"><label for="chapter-search">Find a chapter</label>
-    <input id="chapter-search" type="search" autocomplete="off" placeholder="Try waves, Bible or voice">
+    <input id="chapter-search" type="search" autocomplete="off" placeholder="Try tones, Bible or map">
     <small id="chapter-matches" role="status"></small>
+    <nav id="quick-results" aria-label="Other places" hidden>
+     <a href="#top" data-words="home start here low mid high">Start here</a>
+     <a href="#tones" data-words="soundboard pitches keys">12 tones</a>
+     <a href="#dots" data-words="dots shapes pictures">Hear the dots</a>
+     <a href="explore/index.html#lab/echo" data-words="echoes reflection">Echo lab</a>
+     <a href="explore/index.html#lab/ripples" data-words="water tank waves">Water ripples</a>
+     <a href="explore/index.html#map" data-words="3d geometry map">3D map</a>
+     <a href="explore/index.html" data-words="archive studies library records">Research atlas</a>
+    </nav>
     <nav aria-label="All chapters"><a href="#scripture">Scripture</a><a href="#library">Language</a><a href="#harmonic-mathematics">Harmonic mathematics</a><a href="#sound">Sound</a><a href="#geometry">E8</a><a href="#prayer">Prayer</a><a href="#research">Research</a><a href="#recovery">Recovery</a><a href="#atlas">Root atlas</a><a href="#phase-lab">Phase lab</a><a href="#hex-lab">Hexagon lab</a><a href="#command-lab">Command lab</a><a href="#prediction">Prediction</a><a href="#language-nexus">Language Nexus</a><a href="#ear-lab">Listening lab</a><a href="#geometry-studio">Geometry studio</a><a href="#voice-lab">Voice lab</a><a href="#offline">Offline</a><a href="#collision-lab">Channel identification</a><a href="#audio-export">Spectrum and WAV</a></nav><div class="action-row"><button id="install-genesis">Install offline app</button><a href="sound-of-creation-offline.zip" download>Download offline ZIP ↓</a></div><p id="install-genesis-status" role="status"></p></div>
   </details>
  </div>
@@ -50,6 +59,7 @@
    <strong>Explore</strong>
    <a href="#top"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Start here</a>
    <a href="#tones"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2m4-6v10M10 3v18m4-15v12m4-10v8m4-5v2"/></svg>12 tones</a>
+   <a href="#dots"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="5" cy="15" r="3"/><circle cx="18" cy="8" r="3"/><path d="M1 6h8M13 17h10M8 15l7-7"/></svg>Hear the dots</a>
    <a href="#voice-lab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>Voice lab</a>
    <a href="explore/index.html#lab/ripples"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 17q2.5-3 5 0t5 0 5 0 5 0"/></svg>Water ripples</a>
    <a href="#geometry-studio"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7 5l9 5"/></svg>Draw shapes</a>
@@ -66,7 +76,7 @@
  <div class="chapter-tools" id="chooser">
   <button type="button" id="browse" aria-label="Menu" aria-controls="side-sheet" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h14M3 18h18"/></svg> Menu</button>
   <select aria-label="Chapter selection"><option value="">Choose a chapter</option></select>
-  <button id="bookmark" type="button">Bookmark</button><button id="resume" type="button">Resume</button>
+  <button id="bookmark" type="button">Bookmark</button><button id="resume" type="button" hidden>Resume</button>
   <small id="bookmark-status" role="status"></small>
  </div>
  <div class="welcome" id="start">
@@ -77,6 +87,7 @@
    </div>
    <div id="listen" role="group" aria-labelledby="listen-title">
     <div class="listen-label"><h2 id="listen-title">Tap a tone</h2>
+     <button type="button" id="show-demo" aria-label="Show me how the tones work"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 22 22" fill="currentColor"><path d="M3 4v14l9-7zM12 4v14l9-7z"/></svg> Show me</button>
      <button id="explain" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zm13-1q4 4 0 8m3-11q6 7 0 14"/></svg> <span>Hear how</span></button>
     </div>
     <div class="tone-keys">
@@ -107,7 +118,7 @@
    </div>
   <figure class="orrery">
    <canvas id="front-geometry" width="1000" height="1000" role="img" aria-label="E8 Coxeter projection of 240 roots. Select a point or open E8 to choose a root by number."></canvas>
-   <figcaption><a href="#geometry">E8 · 240 roots ↗</a><label><input type="checkbox" id="front-all"> All 6,720 edges</label></figcaption>
+   <figcaption><a href="#dots" class="dot-entry">▶ Hear the dots</a><a href="#geometry">E8 · 240 roots ↗</a><label><input type="checkbox" id="front-all"> All 6,720 edges</label></figcaption>
   </figure>
   </div>
   <div class="next-choices">
@@ -116,6 +127,25 @@
    <a href="explore/index.html#map" class="map-entry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 7 12 1-5 10z"/><g fill="var(--sky)"><circle cx="5" cy="7" r="3"/><circle cx="19" cy="8" r="3"/><circle cx="13" cy="18" r="3"/></g></svg> 3D map</a>
    <a href="explore/index.html" class="atlas-entry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg> Research atlas</a>
   </div>
+ </div>
+ <div id="dots" hidden>
+  <a class="back-home" href="#top">← Back to the three tones</a>
+  <h2>Hear the dots</h2>
+  <p>Tap A, then B. Do they sound the same?</p>
+  <div class="dot-choices" role="group" aria-label="Choose a pair">
+   <button type="button" id="same-place" aria-pressed="true">Same spot</button>
+   <button type="button" id="same-wave" aria-pressed="false">Different spots</button>
+  </div>
+  <div id="dot-pair"></div>
+  <div class="dot-result"><span id="dot-note" role="status"></span><button id="dot-stop" type="button" disabled>■ Stop</button></div>
+  <details>
+   <summary>Why does this happen?</summary>
+   <p>Each point has eight numbers. We use the first two to draw the dot. We use all eight to make four tones, two numbers per tone.</p>
+   <p>In this simulation an echo cancels the first and third tones. That erases the two numbers we drew. The dots can land in the same spot and still sound different.</p>
+   <p>This flat view and the echo each split the 240 points into 13 groups. They group different points together. The round picture on the home page uses another view that separates all 240.</p>
+   <p>The echo adds an equal copy after half of a 108 Hz cycle. Both graphs show one cycle of that base. The sounds repeat it for two seconds with a short fade.</p>
+   <a href="explore/index.html#lab/echo/8">Try point 8 in the echo lab →</a>
+  </details>
  </div>
  <div class="sound-deck" id="tones" hidden>
   <a class="back-home" href="#top">← Back to the three tones</a>
