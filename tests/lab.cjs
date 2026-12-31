@@ -161,3 +161,15 @@ for (const a of [15,30,60,90]) for (const p of [0,15,90,180]){
 for(const params of [[0],[Infinity],[1,3],[100,1,0],[200,2,5,0],[432,1,1,10,NaN]])
   assert.throws(()=>lab.ripple(...params),RangeError)
 console.log('PASS surface dispersion, 4 nodal grids and 16 time-domain checks')
+
+// Expected classifications come from the independent sampled receiver in packets/echo_check.py.
+for (const [scenario, correct] of [['equal',240],['weaker',188],['later',234]]) {
+  const test = lab.echoCalibration(roots,scenario)
+  assert.deepEqual(test,JSON.parse(JSON.stringify(window.SoundLab.echoCalibration(roots,scenario))))
+  assert.equal(test.fixed.correct,correct)
+  assert.equal(test.fixed.ties,0)
+  assert.equal(test.calibrated.correct,240)
+  if (scenario==='weaker') assert.equal(test.fixed.guesses[0],8)
+}
+assert.throws(()=>lab.echoCalibration(roots,'unknown'),RangeError)
+console.log('PASS fixed and calibrated rotated echo receivers')

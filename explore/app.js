@@ -395,6 +395,50 @@ function timing(preset=false,selected=1){
   }
   document.querySelectorAll('[data-pilot]').forEach(b=>b.onclick=()=>{pilot=Number(b.dataset.pilot);update()})
   update()
+  calibrationPanel()
+}
+// Keep the follow-up opt-in. Nothing here changes ECH-02 or its download.
+function calibrationPanel(){
+  $('experiment').insertAdjacentHTML('beforeend',`
+    <details id="calibration">
+      <summary>What if the echo gets weaker?</summary>
+      <p>In this separate simulation, four tones carry a label. The receiver expects an echo as strong as the original. Change the echo, then match the receiver to it.</p>
+      <div class="switch" role="group" aria-label="Simulated echo">
+        <button data-copy="equal">Equal</button><button data-copy="weaker">5% weaker</button><button data-copy="later">A little later</button>
+      </div>
+      <label class="echo"><input type="checkbox" id="match-echo"> Match the receiver to the echo</label>
+      <p id="echo-score" role="status"></p>
+      <div id="echo-labels" aria-hidden="true"></div>
+      <p class="small">Each dot is one correctly read label. A cross marks an error. Labels run from 1 to 240 in rows of 24.</p>
+      <p id="echo-example"></p>
+      <details><summary>How this test works</summary>
+        <p>We rotate the same 240 points before encoding them. There is no timing tone or noise. We compare the second harmonic squared times the complex conjugate of the fourth with a table of expected values. This combination removes the unknown start time.</p>
+        <p>The fixed table assumes a delay of 8 out of 16 samples and equal strength. The later echo arrives at 8.25 samples. The matched table uses the true delay and strength. A real receiver would have to estimate both.</p>
+        <a href="https://github.com/kaibuzz0/the-sound-of-creation/blob/1842767c61db3a7cc3c2063987c358950f584034/packets/ECHO.md">Read the proof and failure cases ↗</a>
+      </details>
+      <button id="save-calibration" class="btn">${icon('download')} Save comparison JSON</button>
+    </details>`)
+  let comparison
+  const choices = document.querySelectorAll('#calibration [data-copy]')
+  function draw(){
+    const matched = $('match-echo').checked
+    const result = matched ? comparison.calibrated : comparison.fixed
+    $('echo-score').textContent = result.correct+' of 240 correct · '+(240-result.correct)+' errors'
+    $('echo-labels').innerHTML = result.guesses.map((v,i)=>v===i+1?'<i></i>':'<b>×</b>').join('')
+    const miss = result.guesses.findIndex((v,i)=>v!==i+1)
+    $('echo-example').textContent = miss<0 ? 'All labels match in this ideal test.' :
+      'For example, the receiver reads label '+(miss+1)+' as '+result.guesses[miss]+'.'
+    $('save-calibration').onclick = () => download('echo-comparison.json',{...comparison,view:matched?'calibrated':'fixed'})
+  }
+  function select(which){
+    comparison = SoundLab.echoCalibration(roots,which)
+    choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.copy===which)))
+    draw()
+  }
+  const panel = $('calibration')
+  panel.ontoggle = () => { if (panel.isConnected && panel.open && !comparison) select('weaker') }
+  choices.forEach(b=>b.onclick=()=>select(b.dataset.copy))
+  $('match-echo').onchange=draw
 }
 function sampling(){
   $('experiment').innerHTML=shell('When does a channel disappear?',
@@ -539,6 +583,13 @@ function route(){
       const valid=/^[1-9]\d{0,2}$/.test(n)&&Number(n)<=roots.length
       if(n&&!valid)flash('Choose a root from 1 to 240. Showing root 1.')
       timing(arg==='echo',valid?Number(n):1)
+      if(arg==='calibration'){
+        const panel=$('calibration')
+        panel.open=true
+        panel.querySelector('summary').focus({preventScroll:true})
+        panel.scrollIntoView()
+        return
+      }
     }
   }
   if(part==='search'){
