@@ -99,4 +99,83 @@ module.exports = async function checkEntry(browser) {
       console.log('PASS listening, echo audio, chapter search and navigation',width)
     } finally {await page.close()}
   }
+  await checkAccess(browser)
+}
+
+async function checkAccess(browser) {
+  const page = await browser.newPage({viewport:{width:360,height:740}, reducedMotion:'reduce'})
+  const errors = []
+  page.on('pageerror', error=>errors.push(error.message))
+  page.setDefaultTimeout(5500)
+  const click = selector=>page.locator(selector).click()
+  try {
+    // Controlled speech API. Verify local-only selection, cancellation and failure
+    // handling without a network synthesizer, a microphone or a human recording.
+    await page.addInitScript(()=>{
+      const engine = new EventTarget()
+      const remote = {name:'Remote', lang:'en-US',localService:false}
+      const local = {name:'Local', lang:'en-GB',localService:true}
+      const other = {name:'Other', lang:'fr-FR',localService:true}
+      engine.getVoices = ()=>engine.ready ? [remote, other, local] : [remote,other]
+      engine.cancel = ()=> { engine.active = null }
+      engine.spoken = []
+      engine.speak = line=>{
+        if (engine.fail) throw Error('No device voice')
+        engine.spoken.push({name:line.voice.name,text:line.text})
+        engine.active = line
+      }
+      Object.defineProperty(window,'speechSynthesis',{value:engine})
+      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(text){this.text=text}}})
+    })
+    await page.goto(base)
+    await page.locator('#chooser option[value=all]').waitFor({state:'attached'})
+    assert.ok(await page.locator('#explain').isHidden())
+    await page.evaluate(()=>{
+      speechSynthesis.ready = true
+      speechSynthesis.dispatchEvent(new Event('voiceschanged'))
+    })
+    assert.equal(await page.evaluate(()=>speechSynthesis.spoken.length),0)
+    await page.locator('#explain').waitFor()
+    await page.screenshot({path:'voice-check/start-360-guide.png'})
+    await click('#explain')
+    assert.equal(await page.evaluate(()=>speechSynthesis.active.voice.name),'Local')
+    assert.match(await page.evaluate(()=>speechSynthesis.active.text),/Tap low, then high/i)
+    await click('[data-harmonic="2"]')
+    assert.equal(await page.evaluate(()=>speechSynthesis.active),null)
+    await click('#explain')
+    await click('#quiet')
+    assert.equal(await page.evaluate(()=>speechSynthesis.active),null)
+    await click('#explain')
+    await page.locator('#chooser select').selectOption('scripture')
+    await page.locator('#scripture').waitFor()
+    assert.equal(await page.evaluate(()=>speechSynthesis.active),null)
+    await page.locator('.skip').focus()
+    await page.keyboard.press('Enter')
+    assert.ok(await page.locator('#chooser select').evaluate(e=>e===document.activeElement))
+    assert.ok(await page.locator('#scripture').isVisible())
+    assert.equal(await page.evaluate(()=>location.hash),'#scripture')
+    await page.goBack()
+    await page.locator('#listen').waitFor()
+    await page.evaluate(()=>{speechSynthesis.fail = true})
+    await click('#explain')
+    assert.match(await page.locator('#tone-note').textContent(),/Guide unavailable/)
+    assert.ok(await page.locator('#quiet').isDisabled())
+    await click('#browse')
+    await click('#shortcuts a[href="#paths"]')
+    await page.getByRole('button',{name:'Geometry and transformation'}).press('Enter')
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('#geometry h2'))
+    for (const anchor of ['word-study','front-bank','study-grid']) {
+      await page.goto(base+'#'+anchor)
+      await page.locator('#'+anchor).waitFor({state:'visible'})
+    }
+    await page.goto(base)
+    await page.addInitScript(()=>{ window.AudioContext = undefined })
+    await page.reload()
+    await click('[data-harmonic="4"]')
+    assert.match(await page.locator('#tone-note').textContent(),/Sound is unavailable/)
+    assert.ok(await page.locator('#quiet').isDisabled())
+    assert.equal(await page.locator('#tone-hz').textContent(),'432 Hz')
+    assert.deepEqual(errors,[])
+    console.log('PASS local instruction selection and cancellation, skip navigation, unavailable speech and sound')
+  } finally {await page.close()}
 }

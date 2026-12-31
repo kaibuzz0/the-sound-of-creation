@@ -107,7 +107,9 @@
     else location.hash = id
   }
   function render(initial = false) {
-    const id = location.hash.slice(1)
+    const fragment = location.hash.slice(1)
+    const legacy = { 'front-bank':'tones', 'word-study':'scripture', 'study-grid':'all' }
+    const id = Object.hasOwn(legacy,fragment) ? legacy[fragment] : fragment
     const single = chapters.find(node => node.id === id)
     const group = paths.find(path => 'path-' + path[0] === id)
     const all = id === 'all'
@@ -141,8 +143,16 @@
     }
     if (id === 'chooser') { picker.focus(); return }
     if (home && !id && initial) return
+    if (fragment === 'word-study') {
+      const word = get(fragment)
+      word.tabIndex = -1
+      word.scrollIntoView({block:'start'})
+      word.focus({preventScroll:true})
+      return
+    }
     const panel = home ? get('top') : single || (study ? grid : get(id))
-    const heading = home ? get('start').querySelector('h1') : panel.querySelector('h2')
+    const heading = home ? get('start').querySelector('h1')
+      : (group ? get(group[3][0]) : panel).querySelector('h2')
     panel.scrollIntoView({block:'start'})
     if (heading) {
       heading.tabIndex = -1
@@ -152,6 +162,11 @@
   window.addEventListener('hashchange', () => render())
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]')
+    if (link?.classList.contains('skip')) {
+      event.preventDefault()
+      picker.focus()
+      return
+    }
     if (!contents.contains(event.target) || link) contents.open = false
     if (link && link.hash === location.hash && !event.ctrlKey && !event.metaKey) {
       event.preventDefault()

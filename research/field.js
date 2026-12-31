@@ -473,7 +473,7 @@ function startListening(){
   }
   line.onend = () => finish('Try Low, then High.')
   line.onerror = () => finish('Guide unavailable. Tap Low, then High.')
-  speech.speak(line)
+  try { speech.speak(line) } catch { line.onerror() }
  }
 }
 startListening()

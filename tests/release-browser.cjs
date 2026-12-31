@@ -54,6 +54,7 @@ module.exports=async function(page,assert,viewport){
    chapterIDs.map(id=>'#guide/chapter/'+id))
  assert.equal(await $('#front-play').textContent(),'Hear the tone')
  await click('#listen a[href="#tones"]')
+ await $('#front-bank button').nth(4).waitFor({state:'visible'})
  await $('#front-bank button').nth(4).press('Enter')
  assert.match(await txt('#front-detail'),/1:6–8.*Constraints/)
  await click('#front-play')

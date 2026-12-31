@@ -543,6 +543,8 @@ footer{border-top:1px solid var(--line);padding:25px 0 32px}
  .next-choices a{gap:7px}
 }
 @media(max-width:365px){
+ .opening .dedication{align-items:flex-start;flex-direction:column;gap:2px}
+ .opening .dedication span+span:before{display:none}
  #chooser #browse{font-size:0;gap:0;min-width:44px}
  #chooser button{font-size:.8rem;padding-inline:6px}
  .echo-row label{gap:5px}

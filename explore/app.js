@@ -413,7 +413,7 @@ function calibrationPanel(){
       <p id="echo-example"></p>
       <details><summary>How this test works</summary>
         <p>We rotate the same 240 points before encoding them. There is no timing tone or noise. We compare the second harmonic squared times the complex conjugate of the fourth with a table of expected values. This combination removes the unknown start time.</p>
-        <p>The fixed table assumes a delay of 8 out of 16 samples and equal strength. The later echo arrives at 8.25 samples. The matched table uses the true delay and strength. A real receiver would have to estimate both.</p>
+        <p>The fixed table assumes a delay of 8 out of 16 samples and equal strength. The weaker echo has 95% of the original amplitude. The later echo arrives at 8.25 samples. We give the matched table the exact delay and strength. The receiver does not estimate them here.</p>
         <a href="https://github.com/kaibuzz0/the-sound-of-creation/blob/1842767c61db3a7cc3c2063987c358950f584034/packets/ECHO.md">Read the proof and failure cases ↗</a>
       </details>
       <button id="save-calibration" class="btn">${icon('download')} Save comparison JSON</button>

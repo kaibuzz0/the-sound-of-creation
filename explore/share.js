@@ -49,6 +49,10 @@
   // active selection and let publicLink validate it, without touching history.
   function currentLink() {
     const url = new URL(location.href)
+    if (atlas && document.querySelector('#lab:not([hidden]) #calibration[open]'))
+      url.hash = '#lab/calibration'
+    else if (atlas && url.hash === '#lab/calibration')
+      url.hash = '#lab'
     if (!atlas && url.hash === '#geometry') {
       const root = document.querySelector('#geometry:not([hidden]) #root')
       url.searchParams.delete('root')
