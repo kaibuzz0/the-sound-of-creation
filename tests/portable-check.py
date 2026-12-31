@@ -1,6 +1,8 @@
 """Build a mirror of the Pages package or check a downloaded ZIP against this checkout."""
 import argparse
 import io
+import json
+import re
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -12,8 +14,22 @@ parser.add_argument("--write", action="store_true", help="Refresh the repository
 options = parser.parse_args()
 if options.write and (options.download or options.stage):
     parser.error("--write only builds from the current working tree")
-core = ["index.html", "icon.svg", "manifest.webmanifest", "sw.js"]
-files = core + sorted(p.relative_to(root).as_posix() for p in (root / "research").rglob("*") if p.is_file())
+core = ["index.html", "icon.svg", "manifest.webmanifest", "sw.js", "sounds-to-matter.json"]
+# Keep the catalog's build scripts and working notes out of the portable application.
+catalog = ["catalog/chapters.json", "catalog/navigation.json", "catalog/tools.json"]
+files = core + catalog + sorted(
+    p.relative_to(root).as_posix()
+    for folder in ("research", "explore")
+    for p in (root / folder).rglob("*") if p.is_file()
+)
+if "explore/index.html" not in files:
+    raise SystemExit("Missing explorer entry point")
+# Refuse an incomplete build even when --write is run before the Node checks.
+worker = (root / "sw.js").read_text(encoding="utf-8")
+manifest = re.search(r"const assets=(\[.*?\]);", worker, re.S)
+resources = ["./"] + ["./" + name for name in files if name != "sw.js"]
+if not manifest or sorted(json.loads(manifest[1])) != sorted(resources):
+    raise SystemExit("Portable files do not match the service worker asset list")
 # The portable edition is built here and checked into the repository for both publishers.
 start = ("Extract all files. Open a terminal in this folder and run "
          "python -m http.server 8080 --bind 127.0.0.1, then open "

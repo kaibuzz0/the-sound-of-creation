@@ -32,6 +32,8 @@ console.log('PASS: E8 and harmonic catalogue invariants, 57600 inner products');
 require('./models.cjs')
 require('./voice.cjs')
 require('./word-study.cjs')
+require('./lab.cjs')
+require('./explore-data.cjs')
 
 const {execFileSync}=require('node:child_process')
 const {createHash}=require('node:crypto')
@@ -44,9 +46,22 @@ const paths=JSON.parse(sw.match(/const assets=(\[[\s\S]+?\]);/)[1])
 const version=sw.match(/const CACHE='([^']+)'/)[1]
 assert.deepEqual(JSON.parse(s.match(/paths=(\[.*?\]);const version/)[1]),paths)
 assert.ok(s.includes("version='"+version+"'"))
-const research=fs.readdirSync('research',{recursive:true}).filter(f=>fs.statSync('research/'+f).isFile())
-assert.deepEqual(paths.slice().sort(),['./','./index.html','./manifest.webmanifest','./icon.svg',...research.map(f=>'./research/'+f)].sort())
+const jsonFiles=['sounds-to-matter.json','catalog/chapters.json','catalog/navigation.json','catalog/tools.json']
+const [library,,navigation]=jsonFiles.map(file=>JSON.parse(fs.readFileSync(file,'utf8')))
+assert.equal(library.revision,navigation.archive_revision)
+assert.equal(createHash('sha256').update(fs.readFileSync(jsonFiles[0])).digest('hex'),navigation.archive_sha256)
+const publicFiles=['research','explore'].flatMap(dir=>fs.readdirSync(dir,{recursive:true})
+ .map(file=>dir+'/'+file.replaceAll('\\','/')).filter(file=>fs.statSync(file).isFile()))
+assert.ok(publicFiles.includes('explore/index.html'),'Missing explorer entry point')
+assert.deepEqual(paths.slice().sort(),['./','./index.html','./manifest.webmanifest','./icon.svg',
+ ...[...publicFiles,...jsonFiles].map(f=>'./'+f)].sort())
 for(const name of paths.slice(1))assert.ok(fs.statSync(name).size>0,name)
+const explorer=fs.readFileSync('explore/index.html','utf8')
+for(const [,source] of explorer.matchAll(/(?:src|href)="([^"#]+)(?:#[^"]*)?"/g)){
+ const file=require('node:path').posix.join('explore',source)
+ assert.ok(paths.includes('./'+file),'Uncached explorer reference '+source)
+ if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})
+}
 const modules = [...s.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
 assert.deepEqual(modules,['research/models.js','research/voice.js','research/voice-lab.js','research/word-study.js','research/field.js'])
 for(const file of modules){
@@ -63,3 +78,6 @@ execFileSync('python3',['research/verify-sources.py'],{stdio:'inherit'})
 console.log('PASS',chapters.length,'chapters, manifest, edition cache and',paths.length,'offline resources')
 // Branch-based Pages can publish after the Actions deployment. Both paths need this file.
 execFileSync('python3',['tests/portable-check.py','sound-of-creation-offline.zip'],{stdio:'inherit'})
+execFileSync('python3',['-B','-m','studies.release'],{stdio:'inherit'})
+execFileSync('python3',['-B','-m','unittest','discover','-s','studies'],{stdio:'inherit'})
+execFileSync('python3',['-B','catalog/test_index.py','-q'],{stdio:'inherit'})

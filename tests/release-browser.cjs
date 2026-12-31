@@ -35,6 +35,8 @@ module.exports=async function(page,assert,viewport){
  assert.equal(await $('.chapter-tools select option').count(),21)
  const chapterIDs=await $('#study-grid>section').evaluateAll(els=>els.map(e=>e.id))
  assert.equal(chapterIDs.length,20)
+ assert.deepEqual(await $('.chapter-studies').evaluateAll(links=>links.map(a=>a.hash)),
+   chapterIDs.map(id=>'#guide/chapter/'+id))
  assert.equal(await $('#front-play').textContent(),'Hear the tone')
  await $('#front-bank button').nth(4).press('Enter')
  assert.match(await txt('#front-detail'),/1:6–8.*Constraints/)
@@ -129,6 +131,7 @@ module.exports=async function(page,assert,viewport){
  await $('#finding-search').fill('')
  for(const e of require('../research/genesis-register.json').entries){
    await choose('#finding-list',e.id)
+   assert.equal(await $('#finding-record').getAttribute('href'),'explore/index.html#record/WEB-'+e.id)
    assert.ok((await txt('#finding-body')).includes(e.control),e.id)
  }
  await click('#run-audit')
@@ -138,10 +141,10 @@ module.exports=async function(page,assert,viewport){
  await route('offline')
  await click('#of-check')
  await page.waitForFunction(()=>document.getElementById('offline-status').textContent.includes('Ready for offline test.'))
- assert.equal(await $('#of-assets li').count(),27)
+ assert.equal(await $('#of-assets li').count(),36)
  assert.equal(await $('#of-assets').getAttribute('aria-busy'),'false')
  const keys=await page.evaluate(()=>caches.keys())
- assert.ok(keys.includes('genesis-shell-v8')&&!keys.includes('genesis-shell-v7')&&!keys.includes('genesis-shell-v6')&&!keys.includes('genesis-shell-v5')&&keys.includes('other-application'))
+ assert.ok(keys.includes('genesis-shell-v12')&&!keys.includes('genesis-shell-v11')&&!keys.includes('genesis-shell-v10')&&!keys.includes('genesis-shell-v9')&&!keys.includes('genesis-shell-v8')&&!keys.includes('genesis-shell-v7')&&!keys.includes('genesis-shell-v6')&&!keys.includes('genesis-shell-v5')&&keys.includes('other-application'))
  await page.context().setOffline(true)
  await page.goto('http://127.0.0.1:8080/?finding=G14#harmonic-mathematics')
  await $('#finding-list').waitFor({state:'visible'})
@@ -183,6 +186,7 @@ module.exports=async function(page,assert,viewport){
  assert.equal(digest,archive.archiveSHA256)
  await require('./voice-browser.cjs')(page,viewport,{route,click,txt,choose,downloaded,fits})
  await require('./word-browser.cjs')(page,viewport,{route,click,txt,choose,downloaded,fits})
+ await require('./explore-browser.cjs')(page,viewport,{click,txt,choose,downloaded,fits})
  await page.context().setOffline(false)
  console.log('PASS 20 routes, grouping, quadrature, sync, recall, cuts, archive hash, cache migration, offline journal and WAV spectrum',viewport.width)
 }

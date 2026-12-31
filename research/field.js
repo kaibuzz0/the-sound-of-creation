@@ -295,12 +295,20 @@ discovery.innerHTML=`<h3>Research discovery register</h3><p>Follow a claim from 
 el('audit-save').disabled=true
 const permalink=document.createElement('a')
 permalink.textContent='Link to this finding'
-el('finding-save').after(permalink)
+const evidenceLink=document.createElement('a')
+evidenceLink.id='finding-record'
+evidenceLink.hidden=permalink.hidden=true
+el('finding-save').after(evidenceLink,permalink)
 let entries=[],auditData,currentEntry
 function finding(){
  const e=currentEntry=entries.find(k=>k.id===el('finding-list').value)
  el('finding-run').disabled=el('finding-save').disabled=!e
  permalink.hidden=!e;if(e)permalink.href='?finding='+e.id+'#harmonic-mathematics'
+ evidenceLink.hidden=!e
+ if(e){
+  evidenceLink.href='explore/index.html#record/WEB-'+e.id
+  evidenceLink.textContent='Trace '+e.id+' in the atlas ↗'
+ }
  const host=el('finding-body');host.replaceChildren()
  if(!e){host.textContent='No results. Clear the search to see all findings.';return}
  for(const [label,key] of [['Evidence','evidence'],['What it says','explanation'],['Definition','definition'],['Why it works','derivation'],['Repeat it','reproduce'],['Counterexample','control'],['Use and limits','implications'],['Source','source']]){
@@ -338,7 +346,7 @@ let wanted=/^G(0[1-9]|1[0-9]|2[0-2])$/.test(queryFinding)?queryFinding:'G04'
 if(queryFinding===wanted&&location.hash==='#harmonic-mathematics')pane('findings')
 function openFinding(id){wanted=id;el('finding-search').value='';if(entries.length)populate(id);openStudy('findings')}
 fetch('./research/genesis-register.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{entries=data.entries;populate(wanted)}).catch(()=>{set('finding-body','Open via the installed site or the offline local server to search the register. The JSON download also works directly.')})
-el('research').querySelector('h2').insertAdjacentHTML('afterend',`<div class="research-links"><p><strong>Follow a finding</strong> · 22 entries with evidence, limits and repeatable checks.</p><div class="tabs">${[['G04','3 · 5 · 8'],['G10','Erasure'],['G14','Hexagons'],['G17','Identification'],['G19','Synchrony'],['G21','Recall'],['G22','Optimization']].map(([id,label])=>btn('link-'+id,label)).join('')}</div><a href="research/sound-of-creation-original-sources.zip" download>Four original sources (ZIP)</a> · <a href="research/source-manifest.json">Fingerprints</a> · <a href="research/verification.json" download>Reference results</a></div>`)
+el('research').querySelector('.atlas-launch').insertAdjacentHTML('afterend',`<div class="research-links"><p><strong>Follow a finding</strong> · 22 entries with evidence, limits and repeatable checks.</p><div class="tabs">${[['G04','3 · 5 · 8'],['G10','Erasure'],['G14','Hexagons'],['G17','Identification'],['G19','Synchrony'],['G21','Recall'],['G22','Optimization']].map(([id,label])=>btn('link-'+id,label)).join('')}</div><a href="research/sound-of-creation-original-sources.zip" download>Four original sources (ZIP)</a> · <a href="research/source-manifest.json">Fingerprints</a> · <a href="research/verification.json" download>Reference results</a></div>`)
 for(const b of document.querySelectorAll('.research-links button'))b.onclick=()=>openFinding(b.id.slice(5))
 
 // Channel cards and the article use the same base and the same signed mixer.
@@ -425,14 +433,23 @@ const hero=el('front-geometry')
 const redraw=()=>constellation(hero,n('root'),el('front-all').checked)
 el('geometry').querySelector('h2').insertAdjacentHTML('afterend',`<div class="lab-pair"><div>${chart('plane-view','Coxeter plane with selected root and its neighbors',710)}</div><div><h3>One root, two projections</h3><p>The Coxeter plane keeps all 240 roots distinct. The coordinate plot below merges some of them. Choose a point or a root number, then apply one step.</p>
 ${live('plane-readout')}<div class="action-row">${btn('plane-step','Apply R')}${btn('plane-atlas','Inspect in atlas')}${btn('plane-tone','Mix this root')}</div><p class="caption">Gold and teal alternate by radius. Bright lines show 56 neighbors. The coordinate plot labels the number of roots sharing each point.</p></div></div>`)
+const echoLink=document.createElement('a')
+echoLink.id='plane-echo'
+echoLink.className='atlas-entry'
+el('plane-tone').after(echoLink)
 const originalDraw=rootdraw
 rootdraw=function(){
  originalDraw()
  const i=n('root')
+ echoLink.href='explore/index.html#lab/echo/'+(i+1)
+ echoLink.textContent='Test root '+(i+1)+' with an echo ↗'
  redraw()
  constellation(el('plane-view'),i,true)
  set('plane-readout','Root '+(i+1)+' · ring '+(plane.index[i]+1)+' of 8 · '+plane.points[i].map(x=>x.toFixed(4)).join(', '))
 }
+const proposedRoot=new URLSearchParams(location.search).get('root')
+if(location.hash==='#geometry' && /^[1-9]\d{0,2}$/.test(proposedRoot) && Number(proposedRoot)<=roots.length)
+ el('root').value=Number(proposedRoot)-1
 rootdraw();on('front-all',redraw,'change')
 on('plane-step',()=>chooseRoot(indexed.get(M.rotate(roots[n('root')]).join())))
 on('plane-atlas',()=>{el('atlas-root').value=n('root');el('atlas-root').dispatchEvent(new Event('change'));location.hash='atlas'})
@@ -497,7 +514,19 @@ chapters.forEach((section,i)=>{
  const links=document.createElement('div');links.className='steps'
  const next=chapters[(i+1)%20]
  links.innerHTML=`<a href="#paths">All paths</a><a href="#${next.id}">Next · ${titles[(i+1)%20]}</a>`
+ const studies=document.createElement('a')
+ studies.href='explore/index.html#guide/chapter/'+section.id
+ studies.className='chapter-studies'
+ studies.textContent='Related studies ↗'
+ studies.setAttribute('aria-label','Related studies for '+titles[i])
+ links.firstElementChild.after(studies)
  section.append(links)
+})
+// Search terms stay in the local URL fragment. No form data is sent to the host.
+el('atlas-search').addEventListener('submit',event=>{
+ event.preventDefault()
+ const q=el('atlas-term').value.trim()
+ location.href='explore/index.html'+(q?'#search/'+encodeURIComponent(q):'#archive')
 })
 const grid=el('study-grid'),bar=document.querySelector('.chapter-tools'),picker=bar.querySelector('select')
 function layout(){

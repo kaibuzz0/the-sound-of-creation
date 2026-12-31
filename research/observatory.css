@@ -386,3 +386,30 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.85rem}
  #ws-words span{font-size:.75rem}
  .ws-listen :is(#ws-steps,#ws-mix)>div{padding:5px}
 }
+
+/* The research atlas shares the observatory's locally installed edition. */
+.atlas-entry{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid #568880;border-radius:8px;background:#103337;color:var(--accent);font-size:.92rem;text-decoration:none}
+.atlas-entry:hover{background:#1b4246;color:var(--ink)}
+.atlas-launch{border:1px solid #416067;background:linear-gradient(120deg,#103a40,#0c242e);border-radius:12px;padding:clamp(15px,3vw,26px);margin:20px 0}
+.atlas-launch strong{color:var(--gold)}
+.atlas-launch p{margin-block:9px 14px}
+#study-grid .steps .chapter-studies{color:var(--accent)}
+.shelf-head,#atlas-search{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.shelf-head{font-size:.9rem}
+.atlas-launch h3{color:var(--ink);margin:18px 0}
+#atlas-search input{background:var(--sky);border:1px solid #497278;flex:1 1 280px;margin:0;min-height:50px;padding:10px 15px}
+#atlas-search button{min-height:50px;margin:0}
+.study-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.study-paths a{display:flex;flex-direction:column;gap:10px;border:1px solid #366066;border-radius:10px;padding:17px;text-decoration:none;background:#0a242d}
+.study-paths a:hover,.study-paths a:focus-visible{background:var(--raised);border-color:var(--accent)}
+.study-paths span:first-child{color:var(--gold);text-transform:uppercase;font:12px var(--mono);letter-spacing:.07em}
+.study-paths b{font:1.55rem/1.12 var(--serif);color:var(--ink);text-wrap:balance}
+.study-paths span:last-child{margin-top:auto;font-size:.85rem;color:var(--accent)}
+.atlas-launch .action-row a{font-size:.88rem;padding-block:6px;text-decoration:none}
+.atlas-launch .action-row a:hover{text-decoration:underline}
+@container (max-width:710px){
+ .study-paths{grid-template-columns:1fr;gap:9px}
+ .study-paths a{gap:6px;padding:14px}
+ #atlas-search button{flex:auto}
+ #atlas-search input{font-size:1rem}
+}

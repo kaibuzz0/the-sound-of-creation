@@ -49,7 +49,10 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp index.html sw.js manifest.webmanifest icon.svg sound-of-creation-offline.zip _site/
-          cp -r research _site/
+          cp -r research explore _site/
+          cp sounds-to-matter.json _site/
+          mkdir -p _site/catalog
+          cp catalog/{chapters,navigation,tools}.json _site/catalog/
           unzip -t _site/sound-of-creation-offline.zip
           python3 tests/portable-check.py _site/sound-of-creation-offline.zip
       - uses: actions/upload-pages-artifact@v3
@@ -93,7 +96,7 @@ jobs:
         run: |
           set -euo pipefail
           check_release() {
-            for file in index.html sw.js research/field.js research/models.js research/voice.js research/voice-lab.js research/word-study.js research/observatory.css research/genesis-register.json sound-of-creation-offline.zip; do
+            for file in index.html sw.js research/field.js research/models.js research/voice.js research/voice-lab.js research/word-study.js research/observatory.css research/genesis-register.json explore/{index.html,app.js,lab.js,data.js,style.css} catalog/{chapters,navigation,tools}.json sounds-to-matter.json sound-of-creation-offline.zip; do
               curl --fail --silent --show-error --max-time 20 "$SITE/$file?release=$GITHUB_SHA" -o "$RUNNER_TEMP/remote" || return 1
               cmp "$file" "$RUNNER_TEMP/remote" || return 1
             done

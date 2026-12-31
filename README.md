@@ -5,8 +5,27 @@
 
 [Open the observatory](https://kaibuzz0.github.io/the-sound-of-creation/) · [Download the portable edition](https://kaibuzz0.github.io/the-sound-of-creation/sound-of-creation-offline.zip) · [Release notes](CHANGELOG.md)
 
+[Explore the research index](catalog/README.md) · [Browse the 20 chapters, open questions, tools and sources](catalog/DIRECTORY.md) · [Compare earlier editions](catalog/HISTORY.md)
+
+## Research atlas
+
+[Revision 83](studies/README.md) brings the [Sounds to Matter archive](sounds-to-matter.json) to **1,000 records across 102 sections**. The original 900 records remain recoverable byte for byte. Ten new series add 100 numerical studies, each with its own method, results and limitations.
+
+Open the [research atlas](https://kaibuzz0.github.io/the-sound-of-creation/explore/) from the home page or search in the [research chapter](https://kaibuzz0.github.io/the-sound-of-creation/#research). Each of the 20 chapters has a **Related studies** link. Across the 84 chapter assignments, some records apply to more than one chapter. The 22 findings in the register also have direct links back and forth.
+
+Try [root 92 in the observatory](https://kaibuzz0.github.io/the-sound-of-creation/?root=92#geometry) and select **Test root 92 with an echo**. The [timing experiment](https://kaibuzz0.github.io/the-sound-of-creation/explore/#lab/echo/92) keeps the same eight coordinates. It uses four sine and cosine pairs. The observatory's mixer uses twelve signed amplitudes. Use the return link after changing the root to see the corresponding point in the plane.
+
+- **Browse the studies.** Under **New studies**, select **All 100 new studies** or a single series. Search by ID or keywords and narrow by field and evidence. Try `PLN-09` for a rotation that moves every label, `VSL-08` for two indistinguishable material models at one frequency, or `PAT-08` for a camera sampling effect. Bookmark locally, copy a record link or export JSON.
+- **Test an echo.** In [E8 timing](explore/index.html#lab), the 540 Hz reference separates 240 labels for clean cycles with unknown integer shifts. The [echo preset](explore/index.html#lab/echo) adds an equally strong copy delayed by half a cycle. Toggle **Add an equal half-cycle echo** to see why only 13 groups survive in that model.
+- **Explore sampling and ripples.** [Channel recovery](explore/index.html#lab/sampling) compares 24, 25 and 64 samples and a shorter window. The [ripple experiment](explore/index.html#lab/ripples) compares possible surface responses and interference patterns. These simulations need no microphone. Export a trial as JSON to preserve its settings.
+- **Trace a path.** Open `CLK-11` and enter `TTV-09` as the destination. The guide connects two groups by a sampling analogy. Select **Original links only** to see the gap. The [directory](catalog/README.md) explains the 1,903 archive links and 26 separate guide links.
+- **Study guide** connects 20 chapters, 15 research questions, 46 tools and 13 source identities. Search tools by name or record ID and filter by evidence status. External literature and project links need a network.
+
+The [historical review](catalog/HISTORY.md) describes earlier packages. The 37-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 36 routes including the root. The launch instructions in the ZIP use a local server.
+
 ## Begin with a question
 
+- **What if a cycle starts halfway through?** The [Sounds to Matter packet study](packets/README.md) reproduces the ten timing and reconstruction records from revision 82. Try the original four-tone signal, a 540 Hz reference and an encoding that keeps the labels distinct without a reference. The [new echo series](studies/README.md) tests how a second propagation path changes that result.
 - **What does the text say?** [Read Genesis 1:3](https://kaibuzz0.github.io/the-sound-of-creation/#scripture) and compare *yehi* in three settings. The [language library](https://kaibuzz0.github.io/the-sound-of-creation/#library) and [prayer workshop](https://kaibuzz0.github.io/the-sound-of-creation/#prayer) can be used without any audio or mathematical assumptions.
 - **What happens to the sound?** [Open G04](https://kaibuzz0.github.io/the-sound-of-creation/?finding=G04#harmonic-mathematics) and choose **Open demonstration**. Compare adding the two tones with multiplying them. Then move a verse boundary. A mathematical identity stays true even when the symbolic correspondence changes.
 - **Does a word have a pitch?** In the [voice lab](https://kaibuzz0.github.io/the-sound-of-creation/#voice-lab), select H3. Signal B has a component near 432 Hz. Set the reference to 108 Hz and choose H4. The same frequency now has a different harmonic number. Check the error before interpreting that result.
@@ -33,6 +52,10 @@ The pitch assignments are modern prompts for study. Textual evidence, mathematic
 
 The 50 ms model fits 12 sine/cosine pairs and an offset by QR least squares. Estimated pitch and a chosen fixed base answer different questions. A small residual only describes the selected window. Short recordings, speech transitions, background tones and octave errors can change the result. The files are decoded locally before analysis of the first 15 seconds. Prefer short mono PCM WAV files. Recording names and audio are excluded from exports.
 
+## Phone edition
+
+Run [the single-file builder](tools/atlas_file.py) with `python3 -B tools/atlas_file.py` once to build **Sounds-to-Matter-Atlas.html**. Open that file in a JavaScript-enabled browser. The reader embeds the archive, search, signal and ripple experiments, study guide and fonts. No server is needed. The chapter links open the full online observatory. Bookmark persistence depends on browser support for local files. The copy-link control is hidden because each device has its own file path.
+
 ## Use without a network
 
 On the [offline page](https://kaibuzz0.github.io/the-sound-of-creation/#offline), choose **Enable offline access**, reload online and check cached resources. A new worker waits until existing tabs close. Export your journal before clearing site data or changing browsers. Journals and bookmarks use the existing local keys `hive-reflection` and `genesis-bookmark`. They do not travel with the ZIP.
@@ -57,13 +80,24 @@ This is a static site with no runtime package installs. All media synthesis runs
 | [Voice analysis](research/voice.js) and [controls](research/voice-lab.js) | Local pitch and harmonic measurements, synthetic controls, playback and exports |
 | [Register](research/genesis-register.json) and [run record](research/verification.json) | G01–G22, historical statements, provenance and fresh computations |
 | [Source manifest](research/source-manifest.json) | Names, sizes and SHA-256 fingerprints for the four [originals](research/sound-of-creation-original-sources.zip) |
+| [Atlas reader](explore/app.js), [data adapter](explore/data.js) and [signal lab](explore/lab.js) | Record search, links, evidence, saved selections and numerical experiments |
+| [Study generators](studies/README.md) and [release verifier](studies/release.py) | Recompute the 100 additions and verify preservation of revision 82 |
 | [sw.js](sw.js) and [manifest](manifest.webmanifest) | Installation, versioned offline files and upgrade behavior |
 
-When changing a cached file after a release, bump the cache version in the worker, the offline diagnostic in the HTML and the version expectation in the browser test. Keep the worker asset list and diagnostic list identical. Add runtime assets under `research/` so Pages packages them. Run `python3 tests/portable-check.py --write` after editing packaged files and include the refreshed ZIP in the same commit. The static job rejects stale builds.
+When changing a cached file after a release, bump the cache version in the worker, the offline diagnostic in the HTML and the version expectation in the browser test. Keep the worker asset list and diagnostic list identical. Keep runtime assets under `research/` or `explore/` and update the explicit data list in both the packaging test and Pages staging when adding a dataset. Run `python3 tests/portable-check.py --write` after editing packaged files and include the refreshed ZIP in the same commit. The static job rejects stale builds.
 
 ## Reproduce the checks
 
-Use Node 22 or later and Python 3. Run from the repository root. The browser harness uses an isolated Chromium context with no personal journal. Playwright is a development dependency only.
+From the repository root, use Python 3.9 or newer to [replay the studies](studies/README.md#run-the-checks-offline) and check the catalog.
+
+```sh
+python3 -B -m studies.release
+python3 -B -m unittest discover -s studies -p 'test_*.py'
+python3 -B catalog/index.py audit
+python3 -B catalog/test_index.py
+```
+
+For the website checks use Node 22 or later and Python 3. The browser harness uses an isolated Chromium context with no personal journal. Playwright is a development dependency only.
 
 ```sh
 node tests/site-check.cjs

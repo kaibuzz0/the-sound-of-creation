@@ -1,5 +1,12 @@
 # Release notes
 
+## Research atlas · Revision 83 · 2026-12-31
+
+- The home page opens the 1,000-record archive. Search from Research, follow 84 chapter assignments or open the exact register entry behind any of the 22 website findings.
+- Take a numbered E8 root from the observatory to the echo experiment and back. Compare a timing reference with and without a reflected signal, explore channel sampling or adjust two standing waves in the ripple tank. These are numerical studies.
+- Browse 46 tools and 15 research questions, trace routes through 1,903 archive links and 26 editorial joins, and export individual records or lab trials. The 100 new studies include replay code and checks for preservation of the previous 900.
+- The v12 offline cache includes 36 routes. The portable ZIP has 37 files including startup instructions. Save your journal and close every open site tab and app window before reopening to activate an update. Existing journal and bookmark keys are unchanged.
+
 ## Genesis 1:3 word study · 2026-12-27
 
 - Added six linked Hebrew word readings within Scripture. Kept the text, KAI’s devotional cues, the new counting rule and actual voice measurements distinct.
