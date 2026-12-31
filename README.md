@@ -5,6 +5,8 @@
 
 [Open the observatory](https://kaibuzz0.github.io/the-sound-of-creation/) · [Download the portable edition](https://kaibuzz0.github.io/the-sound-of-creation/sound-of-creation-offline.zip) · [Release notes](CHANGELOG.md)
 
+[Explore the research index](catalog/README.md) · [Browse the 20 chapters, open questions, tools and sources](catalog/DIRECTORY.md) · [Compare earlier editions](catalog/HISTORY.md)
+
 ## Begin with a question
 
 - **What if a cycle starts halfway through?** The [Sounds to Matter packet study](packets/README.md) reproduces the ten timing and reconstruction records from revision 82. Try the original four-tone signal, a 540 Hz reference and an encoding that keeps the labels distinct without a reference. The [offline archive](sounds-to-matter.json) retains its original 900 records.

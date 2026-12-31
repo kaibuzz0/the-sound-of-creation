@@ -1,0 +1,220 @@
+[
+  {
+    "anchor": "scripture",
+    "title": "Let there be light",
+    "context": "Text and interpretation",
+    "records": [
+      "WEB-G04",
+      "WEB-SOURCE-3"
+    ],
+    "question": "Which observations come from the text, and which choices come from the study?"
+  },
+  {
+    "anchor": "library",
+    "title": "Sacred language library",
+    "context": "Introductory glosses",
+    "records": [
+      "WEB-SOURCE-3"
+    ],
+    "question": "What does each gloss leave out?"
+  },
+  {
+    "anchor": "language-nexus",
+    "title": "Sacred language and Scripture Nexus",
+    "context": "Text and application",
+    "records": [
+      "WEB-SOURCE-3",
+      "WEB-G01"
+    ],
+    "question": "How does contextual meaning differ from a modern harmonic cue?"
+  },
+  {
+    "anchor": "geometry",
+    "title": "E8 observatory",
+    "context": "Mathematical model",
+    "records": [
+      "WEB-G06",
+      "WEB-G08",
+      "WEB-G11",
+      "WEB-G18"
+    ],
+    "question": "What information disappears in the first two coordinates?"
+  },
+  {
+    "anchor": "atlas",
+    "title": "E8 root atlas",
+    "context": "Finite enumeration",
+    "records": [
+      "WEB-G07",
+      "WEB-G12"
+    ],
+    "question": "Which roots remain neighbors after a reflection?"
+  },
+  {
+    "anchor": "command-lab",
+    "title": "Transformation commands",
+    "context": "Exact operations",
+    "records": [
+      "WEB-G12",
+      "WEB-G15"
+    ],
+    "question": "What changes when the reflections are reordered?"
+  },
+  {
+    "anchor": "hex-lab",
+    "title": "A2 hexagons",
+    "context": "Finite enumeration",
+    "records": [
+      "WEB-G13",
+      "WEB-G14"
+    ],
+    "question": "Which walks trace the same hexagon?"
+  },
+  {
+    "anchor": "prediction",
+    "title": "Thirty-note prediction",
+    "context": "Algebraic recurrence",
+    "records": [
+      "WEB-G15",
+      "WEB-G16"
+    ],
+    "question": "Can eight positions predict the rest of an orbit?"
+  },
+  {
+    "anchor": "harmonic-mathematics",
+    "title": "Harmonic mathematics",
+    "context": "Convention and identities",
+    "records": [
+      "WEB-G01",
+      "WEB-G02",
+      "WEB-G03",
+      "WEB-G04",
+      "WEB-G05",
+      "WEB-G19",
+      "WEB-G20",
+      "WEB-G21",
+      "WEB-G22"
+    ],
+    "question": "Which results depend on the frequency scale?"
+  },
+  {
+    "anchor": "sound",
+    "title": "Genesis harmonic studio",
+    "context": "Synthesis",
+    "records": [
+      "WEB-G02",
+      "WEB-G04",
+      "WEB-G05"
+    ],
+    "question": "Does multiplying two tones give the same components as adding them?"
+  },
+  {
+    "anchor": "phase-lab",
+    "title": "Quadrature and phase",
+    "context": "Signal model",
+    "records": [
+      "WEB-G03",
+      "PKT-07",
+      "PKT-08"
+    ],
+    "question": "Which coefficients change with the time origin?"
+  },
+  {
+    "anchor": "audio-export",
+    "title": "Spectrum and export",
+    "context": "Signal measurement",
+    "records": [
+      "WEB-G02",
+      "WEB-G03",
+      "WEB-G20"
+    ],
+    "question": "How does the sampling window affect the fitted coefficients?"
+  },
+  {
+    "anchor": "recovery",
+    "title": "Information recovery",
+    "context": "Known erasures",
+    "records": [
+      "WEB-G08",
+      "WEB-G09",
+      "WEB-G10",
+      "PKT-05"
+    ],
+    "question": "How does a known missing position help?"
+  },
+  {
+    "anchor": "collision-lab",
+    "title": "Signed signatures",
+    "context": "Finite identification",
+    "records": [
+      "WEB-G17",
+      "PKT-02",
+      "PKT-05"
+    ],
+    "question": "Do the retained values identify a label or recover an arbitrary vector?"
+  },
+  {
+    "anchor": "ear-lab",
+    "title": "Tonal listening",
+    "context": "Synthetic teaching examples",
+    "records": [
+      "PCH-01",
+      "PCH-10"
+    ],
+    "question": "What can a synthetic contour illustrate about pitch?"
+  },
+  {
+    "anchor": "voice-lab",
+    "title": "Voice comparison",
+    "context": "Local measurements",
+    "records": [
+      "WEB-G03",
+      "WEB-G05",
+      "PCH-10"
+    ],
+    "question": "Can one frequency have multiple harmonic numbers?"
+  },
+  {
+    "anchor": "geometry-studio",
+    "title": "Geometry construction",
+    "context": "Constructed patterns",
+    "records": [
+      "CRO-01",
+      "FRA-02"
+    ],
+    "question": "What would distinguish a geometric construction from a measured pattern?"
+  },
+  {
+    "anchor": "prayer",
+    "title": "Prayer and devotional workshop",
+    "context": "Devotional reflection",
+    "records": [
+      "WEB-G01",
+      "WEB-SOURCE-3"
+    ],
+    "question": "Which ideas support reflection? Keep personal notes local."
+  },
+  {
+    "anchor": "research",
+    "title": "Research library and evidence",
+    "context": "Evidence review",
+    "records": [
+      "WEB-G19",
+      "WEB-G20",
+      "WEB-G21",
+      "WEB-G22",
+      "WEB-SOURCE-1",
+      "STM-014"
+    ],
+    "question": "Which negative controls or alternative methods change the interpretation?"
+  },
+  {
+    "anchor": "offline",
+    "title": "Offline edition",
+    "context": "Package integrity",
+    "records": [
+      "WEB-SOURCE-2"
+    ],
+    "question": "Which resources are actually available without a network?"
+  }
+]

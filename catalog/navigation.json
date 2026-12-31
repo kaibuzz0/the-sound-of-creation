@@ -1,0 +1,410 @@
+{
+  "schema": 1,
+  "archive_revision": 82,
+  "archive_sha256": "0cae0793e16f29504b35131ca733554aafc4e8819a5a3c5df1c22e738dc0b15d",
+  "reviewed": "2026-12-31",
+  "bridges": [
+    {
+      "from": "STM-005",
+      "to": "STM-014",
+      "relation": "follow-up",
+      "reason": "The original hypotheses reappear as questions in the research queue."
+    },
+    {
+      "from": "WEB-G01",
+      "to": "STM-002",
+      "relation": "convention",
+      "reason": "Both documents assign 12 modern harmonic cues."
+    },
+    {
+      "from": "WEB-G05",
+      "to": "WEB-G02",
+      "relation": "control",
+      "reason": "Hold samples per cycle constant to compare different bases."
+    },
+    {
+      "from": "WEB-G11",
+      "to": "WEB-G08",
+      "relation": "identity",
+      "reason": "The embedding preserves inner products because its columns are orthonormal."
+    },
+    {
+      "from": "WEB-G12",
+      "to": "WEB-G06",
+      "relation": "operation",
+      "reason": "A reflection acts on the signed root catalogue."
+    },
+    {
+      "from": "WEB-G14",
+      "to": "WEB-G13",
+      "relation": "enumeration",
+      "reason": "The counting argument uses the six-step walks."
+    },
+    {
+      "from": "WEB-G15",
+      "to": "WEB-G12",
+      "relation": "construction",
+      "reason": "Compose simple reflections to obtain the 30-step orbit."
+    },
+    {
+      "from": "WEB-G16",
+      "to": "WEB-G15",
+      "relation": "prediction",
+      "reason": "The recurrence predicts later entries on the same orbit."
+    },
+    {
+      "from": "WEB-G19",
+      "to": "QUAD-10",
+      "relation": "counterexample",
+      "reason": "Balanced phases are a useful control for apparent synchronization."
+    },
+    {
+      "from": "WEB-G22",
+      "to": "WEB-SOURCE-1",
+      "relation": "replay",
+      "reason": "The stored cut trials compare candidate solutions with exact optima."
+    },
+    {
+      "from": "WEB-SOURCE-1",
+      "to": "WEB-G20",
+      "relation": "replay",
+      "reason": "The numerical log includes the seeded noise grid."
+    },
+    {
+      "from": "WEB-SOURCE-2",
+      "to": "WEB-SOURCE-3",
+      "relation": "provenance",
+      "reason": "Compare the four bundled files with the separately credited word-study source."
+    },
+    {
+      "from": "ACQ-1",
+      "to": "REF-1",
+      "relation": "discovery",
+      "reason": "A specific bibliographic record to look up when testing metadata coverage."
+    },
+    {
+      "from": "ACQ-2",
+      "to": "REF-3",
+      "relation": "discovery",
+      "reason": "The DOI is a useful identity check for an article lookup."
+    },
+    {
+      "from": "ACQ-3",
+      "to": "REF-2",
+      "relation": "discovery",
+      "reason": "The historical math identifier provides a preprint lookup case."
+    },
+    {
+      "from": "ACQ-4",
+      "to": "LEV-01",
+      "relation": "discovery",
+      "reason": "Search for literature about the published bead tracking measurement."
+    },
+    {
+      "from": "ACQ-5",
+      "to": "RNG-01",
+      "relation": "discovery",
+      "reason": "Check for a deposited ring-down trace before fitting sample data."
+    },
+    {
+      "from": "ACQ-8",
+      "to": "REF-10",
+      "relation": "provider",
+      "reason": "Two descriptions of the same data service count as one source."
+    },
+    {
+      "from": "ACQ-9",
+      "to": "XRD-01",
+      "relation": "comparison",
+      "reason": "Compare reported lattice data with the silicon diffraction reference."
+    },
+    {
+      "from": "ACQ-10",
+      "to": "CFT-BEN-01",
+      "relation": "discovery",
+      "reason": "Check integer coefficients against sequence metadata before inferring meaning."
+    },
+    {
+      "from": "ACQ-11",
+      "to": "REF-13",
+      "relation": "provider",
+      "reason": "The two identifiers refer to the same mathematics library."
+    },
+    {
+      "from": "ACQ-12",
+      "to": "REF-12",
+      "relation": "provider",
+      "reason": "The catalogue and acquisition queue refer to the same materials resource."
+    },
+    {
+      "from": "ACQ-13",
+      "to": "TID-01",
+      "relation": "discovery",
+      "reason": "A candidate repository for independent sea-level measurements."
+    },
+    {
+      "from": "ACQ-14",
+      "to": "LAW-09",
+      "relation": "discovery",
+      "reason": "Look for a preregistered experiment with held-out trajectories."
+    },
+    {
+      "from": "ACQ-15",
+      "to": "MUO-02",
+      "relation": "method comparison",
+      "reason": "Compare detector event cuts as a method. The repository supplies no pyramid data here."
+    },
+    {
+      "from": "TTV-09",
+      "to": "CLK-11",
+      "relation": "sampling",
+      "reason": "Orbital sampling can alias two periods. Different harmonic grids can also represent a single waveform even between samples."
+    }
+  ],
+  "queue": [
+    {
+      "number": 1,
+      "state": "Partial",
+      "records": [
+        "STM-006",
+        "WGS-06"
+      ],
+      "next": "Separate survey marks, vertex estimates and a modern control network."
+    },
+    {
+      "number": 2,
+      "state": "Open",
+      "records": [
+        "STM-004",
+        "MUO-10"
+      ],
+      "next": "Keep Khufu observations separate from claims about Khafre. Independent site evidence is still needed."
+    },
+    {
+      "number": 3,
+      "state": "Modelled",
+      "records": [
+        "WGS-08",
+        "WGS-09",
+        "WGS-10"
+      ],
+      "next": "Use predeclared location and units before comparing digit matches."
+    },
+    {
+      "number": 4,
+      "state": "Modelled",
+      "records": [
+        "WGS-02",
+        "WGS-03",
+        "WGS-05"
+      ],
+      "next": "Track shared inputs before counting apparent scale matches."
+    },
+    {
+      "number": 5,
+      "state": "Modelled",
+      "records": [
+        "ORI-01",
+        "ORI-04",
+        "ORI-09",
+        "ORI-10"
+      ],
+      "next": "Repeat the ordering and reflection search for every random layout, then test independently surveyed positions."
+    },
+    {
+      "number": 6,
+      "state": "Partial",
+      "records": [
+        "POL-01",
+        "POL-08",
+        "POL-10"
+      ],
+      "next": "Compare reconstructed epochs with a specified sightline and uncertainty."
+    },
+    {
+      "number": 7,
+      "state": "Partial",
+      "records": [
+        "SOL-01",
+        "SOL-10"
+      ],
+      "next": "A sunrise direction alone may correspond to multiple dates."
+    },
+    {
+      "number": 8,
+      "state": "Partial",
+      "records": [
+        "HOR-01",
+        "HOR-10"
+      ],
+      "next": "Keep the refraction assumptions and observer height with each measurement."
+    },
+    {
+      "number": 9,
+      "state": "Modelled",
+      "records": [
+        "STM-012",
+        "CRO-01",
+        "FRA-02"
+      ],
+      "next": "Synthetic geometry needs independent calibrated coordinates for a field claim."
+    },
+    {
+      "number": 10,
+      "state": "Modelled",
+      "records": [
+        "PCH-01",
+        "PCH-10",
+        "PKT-01"
+      ],
+      "next": "A 432 Hz line alone does not identify the base or a message."
+    },
+    {
+      "number": 11,
+      "state": "Replayed subset",
+      "records": [
+        "M03",
+        "ROT-08",
+        "ROT-10",
+        "PKT-08"
+      ],
+      "next": "Compare dimensions, orbit membership and the chosen projection independently."
+    },
+    {
+      "number": 12,
+      "state": "Replayed subset",
+      "records": [
+        "M05",
+        "SPR-01",
+        "SPR-04",
+        "RS-BEN-01",
+        "WEB-G10",
+        "PKT-05"
+      ],
+      "next": "Keep known erasures separate from arbitrary missing values and finite-label lookup."
+    },
+    {
+      "number": 13,
+      "state": "Open",
+      "records": [
+        "MEM-10",
+        "WEB-G21",
+        "WEB-G22"
+      ],
+      "next": "Memory and graph fixtures do not test reasoning. A blind matched-budget benchmark is outstanding."
+    },
+    {
+      "number": 14,
+      "state": "Partial",
+      "records": [
+        "LEV-01",
+        "PLT-01",
+        "PLT-03"
+      ],
+      "next": "Keep the tracked bead, idealized plate modes and any real bench data separate."
+    },
+    {
+      "number": 15,
+      "state": "Modelled",
+      "records": [
+        "LAW-02",
+        "LAW-09",
+        "LAW-10"
+      ],
+      "next": "Score out-of-sample dynamics independently of derivative fit."
+    }
+  ],
+  "sources": [
+    {
+      "id": "REF-1",
+      "title": "The sphere packing problem in dimension 8",
+      "url": "https://arxiv.org/abs/1603.04246",
+      "note": "A packing result in eight dimensions. The label detector needs its own noise test.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-2",
+      "title": "One cannot hear the shape of a drum",
+      "url": "https://arxiv.org/abs/math/9207215",
+      "note": "The inverse problem has counterexamples. The archive used a descriptive label.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-3",
+      "title": "Compressed sensing",
+      "url": "https://ieeexplore.ieee.org/document/1614066/",
+      "note": "Check the sparsity and measurement assumptions before applying recovery claims.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-4",
+      "title": "Robust uncertainty principles",
+      "url": "https://ieeexplore.ieee.org/document/1580791/",
+      "note": "Recovery from incomplete Fourier data requires specific conditions.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-5",
+      "title": "Density matrix formulation for quantum renormalization groups",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.69.2863",
+      "note": "Historical method paper. A filename or summary does not validate an implementation.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-6",
+      "title": "Holographic Derivation of Entanglement Entropy from AdS/CFT",
+      "url": "https://arxiv.org/abs/hep-th/0603001",
+      "note": "A theoretical proposal. Keep the domain assumptions attached.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-7",
+      "title": "Quantized Hall Conductance in a Two-Dimensional Periodic Potential",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.49.405",
+      "note": "Use the original model to interpret topological labels.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-8",
+      "title": "The Chemical Basis of Morphogenesis",
+      "url": "https://web.mit.edu/8.592/www/lectures/lec19/TuringPhilTransB1952.pdf",
+      "note": "The MIT-hosted scan identifies the original article and DOI.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-9",
+      "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.116.061102",
+      "note": "Publication record. Reanalysis requires a specified strain release.",
+      "check": "publication metadata"
+    },
+    {
+      "id": "REF-10",
+      "title": "GW150914 event data",
+      "url": "https://gwosc.org/eventapi/html/event/GW150914/",
+      "note": "Versioned event page. Check release and strain interval before comparing trials.",
+      "check": "resource identity"
+    },
+    {
+      "id": "REF-11",
+      "title": "NIST Atomic Spectra Database",
+      "url": "https://www.nist.gov/pml/atomic-spectra-database",
+      "note": "Database identity only. Retain the exact line table and units separately.",
+      "check": "resource identity"
+    },
+    {
+      "id": "REF-12",
+      "title": "Materials Project data workflows",
+      "url": "https://docs.materialsproject.org/data-production/data-workflows",
+      "note": "The documentation describes computed materials properties. Preserve this distinction.",
+      "check": "resource identity"
+    },
+    {
+      "id": "REF-13",
+      "title": "NIST Digital Library of Mathematical Functions",
+      "url": "https://dlmf.nist.gov/",
+      "note": "Record an equation or section number when citing a particular identity.",
+      "check": "resource identity"
+    }
+  ]
+}
