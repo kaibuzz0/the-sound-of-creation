@@ -257,5 +257,13 @@ function gram(M){
 }
 
 
-return {grouping,groupAt,gram,random,samples,mix,sync,recall,corrupt,graph,cut,score,field,exact,encode,reflect,rotate,plane,audit,dot}
+// Equal copy delayed 1/216 s. At 108*k Hz it lags by k*pi radians.
+// Evaluate the sign exactly, including a truly silent odd harmonic.
+function listeningTone(k, echo) {
+ if (![2,3,4].includes(k)) throw new RangeError('Unknown listening key')
+ const gain = echo ? (k%2 ? 0 : 2) : 1
+ return {hz:108*k, gain, sample:phase=>gain*sin(k*phase)}
+}
+
+return {listeningTone,grouping,groupAt,gram,random,samples,mix,sync,recall,corrupt,graph,cut,score,field,exact,encode,reflect,rotate,plane,audit,dot}
 })

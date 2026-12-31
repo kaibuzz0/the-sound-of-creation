@@ -19,7 +19,7 @@ module.exports=async function upgrade(browser){
   // The previous edition already contained the QR encoder and dialog.
   const shareFiles=['./explore/qr.js','./explore/share.js','./explore/share.css']
   const assets=actual.match(/const assets=(\[[\s\S]+?\]);/)[1]
-  const priorAssets=JSON.parse(assets)
+  const priorAssets=JSON.parse(assets).filter(file=>file!=='./research/entry.js')
   assert.equal(priorAssets.length,42)
   assert.ok(shareFiles.every(file=>priorAssets.includes(file)))
   fs.writeFileSync(worker,actual.replace(current,previous).replace(assets,JSON.stringify(priorAssets)))
@@ -52,12 +52,12 @@ module.exports=async function upgrade(browser){
       new URL(file,reg.scope).href,{cacheName:current})))
     const count=keys.includes(current)?(await (await caches.open(current)).keys()).length:0
     snapshot={state:reg.waiting?.state,old:keys.includes(previous),count,files:files.map(r=>r?.ok)}
-    if(snapshot.state==='installed'&&count===42&&snapshot.files.every(Boolean))break
+    if(snapshot.state==='installed'&&count===43&&snapshot.files.every(Boolean))break
     await new Promise(resolve=>setTimeout(resolve,75))
    }while(performance.now()<deadline)
    return snapshot
   },{current,previous,shareFiles})
-  assert.deepEqual(ready,{state:'installed',old:true,count:42,files:[true,true,true]})
+  assert.deepEqual(ready,{state:'installed',old:true,count:43,files:[true,true,true]})
   // No skipWaiting. The old edition remains usable until the last client closes.
   // Observe from a same-origin page outside the nested worker's scope. Reopening
   // the app during client teardown can give the old worker another active tab.
@@ -87,6 +87,10 @@ module.exports=async function upgrade(browser){
   await next.locator('#of-check').click()
   await next.waitForFunction(()=>document.querySelector('#offline-status').textContent.includes('Ready for offline test.'))
   assert.equal(await next.locator('#journal').inputValue(),'Saved before the upgrade')
+  await next.locator('.brand').click()
+  await next.locator('[data-harmonic="2"]').click()
+  assert.equal(await next.locator('#tone-hz').textContent(),'216 Hz')
+  await next.locator('#quiet').click()
   await next.locator('.chapter-tools select').selectOption('harmonic-mathematics')
   await next.locator('#tab-cut').click()
   assert.match(await next.locator('#cut-result').textContent(),/Exact 37/)

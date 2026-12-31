@@ -17,6 +17,7 @@ const assets=[
   "./research/assets/serif.woff",
   "./research/e8-harmonics.json",
   "./research/e8-roots.json",
+  "./research/entry.js",
   "./research/field.js",
   "./research/genesis-register.json",
   "./research/models.js",

@@ -386,6 +386,98 @@ on('front-evidence',()=>openFinding('G04'))
 on('front-sequence',()=>{el('seq-p').value=active+1;el('hm-base').value=108;el('hm-base').dispatchEvent(new Event('change'));recover();openStudy('sequence')})
 on('front-register',()=>openFinding('G01'))
 
+// The three keys are a small view of the same Genesis soundboard. Use one
+// signal for the graph and the audio. The E8 drawing is a separate projection.
+function startListening(){
+ const keys = [...document.querySelectorAll('#listen [data-harmonic]')]
+ const echo = el('add-echo'), plot = el('tone-plot'), stop = el('quiet')
+ const note = message => set('tone-note',message)
+ let selected = 3
+ function preview(){
+  const tone = M.listeningTone(selected,echo.checked)
+  for (const key of keys) key.setAttribute('aria-pressed', String(+key.dataset.harmonic === selected))
+  set('tone-hz',tone.hz+' Hz')
+  plot.setAttribute('aria-label',tone.hz+' Hz. '+(tone.gain ? selected+' waves. '+(tone.gain===2?'Double height.':'') : 'Flat line. Silence.'))
+  el('tone-trace').setAttribute('d',arr(321,i=>
+    (i?'L':'M')+i+' '+(39-17*tone.sample(T*i/320)).toFixed(2)).join(' '))
+  return tone
+ }
+ function explainTone(tone){
+  if (tone.gain===0) return 'Silence. The echo cancels Mid. Try High.'
+  if (tone.gain===2) return 'The echo doubles the wave height. Try Mid.'
+  return ['Two waves. Try High.','Three waves. Try adding an echo.','Four waves. Twice as many as Low.'][selected-2]
+ }
+ function reset(){
+  plot.classList.remove('playing')
+  stop.disabled = true
+ }
+ function play(k){
+  selected = k
+  const tone = preview()
+  hear(tone.sample,108,false,state=>{
+   if (state==='Playing'){
+    stop.disabled = false
+    if (tone.gain) plot.classList.add('playing')
+    note(explainTone(tone))
+   } else {
+    reset()
+    if (state==='Audio unavailable') note('Sound is unavailable. You can still compare the waves.')
+    else if (state==='Stopped') note('Stopped.')
+   }
+  })
+ }
+ for (const key of keys) key.onclick = () => play(+key.dataset.harmonic)
+ echo.onchange = () => {
+  currentStop?.()
+  note(echo.checked ? explainTone(preview()) : 'Echo off. Tap a tone to play it.')
+  if (!echo.checked) preview()
+ }
+ stop.onclick = () => currentStop?.()
+ document.addEventListener('visibilitychange',()=>{ if (document.hidden && !stop.disabled) currentStop?.() })
+ preview()
+
+ // Optional device narration uses only a local English voice and fixed prompts.
+ // Do not fall back to a remote service or pass any text from the journal.
+ const help = el('explain'), speech = window.speechSynthesis
+ if (!speech || !window.SpeechSynthesisUtterance) return
+ let voice, speaking
+ function voices(){
+  voice = speech.getVoices().find(v=>v.localService && /^en(-|_|$)/i.test(v.lang))
+  help.hidden = !voice
+ }
+ voices()
+ speech.addEventListener('voiceschanged',voices)
+ function endGuide(){
+  if (!speaking) return
+  speaking = null
+  speech.cancel()
+  reset()
+  note('Stopped.')
+ }
+ help.onclick = () => {
+  if (!voice) return
+  beginPlayback(endGuide)
+  const line = new SpeechSynthesisUtterance(
+    'Tap low, then high. Listen to the pitch change. Turn on add echo. Tap mid. The two waves cancel, so you hear silence. Now try high. Tap stop at any time.')
+  speaking = line
+  line.voice = voice
+  line.lang = voice.lang
+  line.rate = .92
+  stop.disabled = false
+  note('Playing instructions…')
+  function finish(message){
+   if (speaking!==line) return
+   speaking = null
+   reset()
+   note(message)
+  }
+  line.onend = () => finish('Try Low, then High.')
+  line.onerror = () => finish('Guide unavailable. Tap Low, then High.')
+  speech.speak(line)
+ }
+}
+startListening()
+
 // Project the full catalogue into the eigenplane of the eight simple reflections.
 const plane=M.plane(roots),indexed=new Map(roots.map((r,i)=>[r.join(),i]))
 const edges=[]
@@ -528,44 +620,10 @@ el('atlas-search').addEventListener('submit',event=>{
  const q=el('atlas-term').value.trim()
  location.href='explore/index.html'+(q?'#search/'+encodeURIComponent(q):'#archive')
 })
-const grid=el('study-grid'),bar=document.querySelector('.chapter-tools'),picker=bar.querySelector('select')
-function layout(){
- const single=chapters.filter(s=>!s.hidden).length===1
- grid.classList.toggle('single',single)
- grid.classList.toggle('guided',!single&&chapters.some(s=>s.dataset.step))
- document.body.classList.toggle('studying',single)
-}
-const toc=el('contents')
 // Keep the visible spectrum current after presets, root encoding or signed edits.
 const originalMixerDraw=draw
 draw=function(){originalMixerDraw();el('measure-spectrum').click()}
 el('measure-spectrum').click()
-document.querySelector('header nav').addEventListener('click',()=>toc.open=false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toc.open){toc.open=false;toc.querySelector('summary').focus()}})
-bar.querySelector('small').setAttribute('role','status')
-picker.addEventListener('change',()=>{layout();if(!picker.value)grid.scrollIntoView()})
-bar.addEventListener('click',layout)
-el('path-buttons').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return
- for(const x of el('path-buttons').children)x.setAttribute('aria-pressed',String(x===b))
- layout();grid.scrollIntoView()
-})
-function route(){
- const target=location.hash.slice(1),s=chapters.find(c=>c.id===target)
- if(target==='paths'||target==='top'){
-  picker.value='';chapters.forEach(c=>{c.hidden=false;delete c.dataset.step});set('path-description','')
- }
- if(!target||s||target==='paths'||target==='top')for(const x of el('path-buttons').children)x.removeAttribute('aria-pressed')
- layout()
- if(s){set('path-description','');chapters.forEach(c=>delete c.dataset.step);s.scrollIntoView();s.querySelector('h2').focus({preventScroll:true})}
- if(target==='paths'||target==='top')el(target).scrollIntoView()
-}
-window.addEventListener('hashchange',route);route()
-document.addEventListener('click',e=>{
- const link=e.target.closest('a[href^="#"]')
- if(link&&link.hash===location.hash)route()
- if(!toc.contains(e.target))toc.open=false
-})
 for(const [id,info] of Object.entries({
  wave:'One cycle · time from zero to 1/f₀. Height is normalized to the current peak.',
  roots:'First coordinate runs horizontally and the second vertically by default. Labels count coincident roots.',
