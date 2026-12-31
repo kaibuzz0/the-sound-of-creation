@@ -7,7 +7,19 @@
 
 [Explore the research index](catalog/README.md) · [Browse the 20 chapters, open questions, tools and sources](catalog/DIRECTORY.md) · [Compare earlier editions](catalog/HISTORY.md)
 
-Use **Share** at the top of the site or atlas to show a QR code, save it as a PNG or copy the link. Compatible phones also offer **Send…**. Even from an offline copy, the QR opens the published page and preserves map endpoints and guide mode. A new device needs an internet connection to open it. The [encoder](explore/qr.js) runs locally and includes the license notices for Kazuhiko Arase’s QRCode for JavaScript as distributed in qrcode-terminal 0.12.0.
+## Start with sound
+
+Tap **Show me** for a guided example, or choose **Low**, then **High**. Watch the waves get closer. Tap **Add echo** and try **Mid**. You should see a flat line. Now try **High** again. The wave grows twice as tall.
+
+The echo is a simulation. Each key plays for two seconds, and **Stop** ends the sound early. The graph also works with sound off. **Hear how** gives a short spoken guide if the browser offers a local English voice. No microphone is needed. Open a chapter for one short starting action and the same read-aloud option.
+
+- Try **Hear the dots**. Play A and B, then choose **Different spots** and listen again. [Compare all 28,680 pairs](catalog/PROJECTION-ECHO.md).
+- Choose a tone and tap **Make ripples**. Compare the drive and surface tones. Changing the assumed response changes the [simulated water pattern](catalog/WATER.md). A phone speaker plays the selected pitch. These sounds are synthesized.
+- **Menu** opens the shortcuts on a phone. On wide screens they stay on the left. **Start here** returns to the three keys.
+- **Chapters** searches titles and everyday words such as `Bible`, `waves` and `voice`. The chapter picker opens one chapter at a time. **Bookmark** saves the chapter on this device and **Resume** opens it again.
+- Choose **All 12 tones** for the full Genesis soundboard, **Study paths** for five guided routes or **All 20 chapters** for the long reading view. Existing chapter links still work.
+
+Use **Share** at the top of the site or atlas to show a QR code, save it as a PNG or copy the link. Compatible phones also offer **Send…**. Even from an offline copy, the QR opens the published page and preserves map endpoints, guide mode and the selected root or finding in its chapter. Ripple links also keep the drive, response, depth, angle and phase. Other lab links open the exercise. Save a JSON file to keep the full trial. A new device needs an internet connection to open it. The [encoder](explore/qr.js) runs locally and includes the license notices for Kazuhiko Arase’s QRCode for JavaScript as distributed in qrcode-terminal 0.12.0.
 
 ## [3D research map](https://kaibuzz0.github.io/the-sound-of-creation/explore/#map)
 
@@ -28,11 +40,12 @@ Try [root 92 in the observatory](https://kaibuzz0.github.io/the-sound-of-creatio
 
 - **Browse the studies.** Under **New studies**, select **All 100 new studies** or a single series. Search by ID or keywords and narrow by field and evidence. Try `PLN-09` for a rotation that moves every label, `VSL-08` for two indistinguishable material models at one frequency, or `PAT-08` for a camera sampling effect. Bookmark locally, copy a record link or export JSON.
 - **Test an echo.** In [E8 timing](explore/index.html#lab), the 540 Hz reference separates 240 labels for clean cycles with unknown integer shifts. The [echo preset](explore/index.html#lab/echo) adds an equally strong copy delayed by half a cycle. Toggle **Add an equal half-cycle echo** to see why only 13 groups survive in that model.
+- **Try a weaker echo.** [Match the receiver](explore/index.html#lab/calibration) to a simulated echo. A 5% reduction in amplitude leads to 52 incorrect labels with a fixed lookup. A table that knows the new amplitude and delay recovers all 240 in this noiseless example. The [derivation and counterexample](packets/ECHO.md) use a rotated four-tone encoding that differs from the timing experiment.
 - **Explore sampling and ripples.** [Channel recovery](explore/index.html#lab/sampling) compares 24, 25 and 64 samples and a shorter window. The [ripple experiment](explore/index.html#lab/ripples) compares possible surface responses and interference patterns. These simulations need no microphone. Export a trial as JSON to preserve its settings.
 - **Trace a path.** Open `CLK-11` and enter `TTV-09` as the destination. The guide connects two groups by a sampling analogy. Select **Original links only** to see the gap. The [directory](catalog/README.md) explains the 1,903 archive links and 26 separate guide links.
 - **Study guide** connects 20 chapters, 15 research questions, 46 tools and 13 source identities. Search tools by name or record ID and filter by evidence status. External literature and project links need a network.
 
-The [historical review](catalog/HISTORY.md) describes earlier packages. The 43-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 42 routes including the root. The launch instructions in the ZIP use a local server.
+The [historical review](catalog/HISTORY.md) describes earlier packages. The 44-file portable edition includes the archive, three catalog tables, a browser reader and local numerical checks. The service worker caches 43 routes including the root. The launch instructions in the ZIP use a local server.
 
 ## Begin with a question
 
@@ -65,7 +78,9 @@ The 50 ms model fits 12 sine/cosine pairs and an offset by QR least squares. Est
 
 ## Phone edition
 
-Run [the single-file builder](tools/atlas_file.py) with `python3 -B tools/atlas_file.py` once to build **Sounds-to-Matter-Atlas.html**. Open that file in a JavaScript-enabled browser. The reader embeds the archive, search, 3D map, signal and ripple experiments, study guide and fonts. No server is needed. The chapter links open the full online observatory. Bookmark persistence depends on browser support for local files. The copy-link control is hidden because each device has its own file path.
+To carry the entire listening experience, run `python3 -B tools/phone_file.py ../Sound-of-Creation-Phone.html` with a new filename. Open the exported HTML in a browser with local JavaScript enabled. This edition includes the 20 chapters, original source downloads, all 1,000 records, 3D map and experiments. It needs no local server and makes no installation request. Its links between the observatory and atlas need a browser that can navigate within the file. External papers and the public QR destinations require a connection.
+
+For a smaller atlas-only copy, run [the single-file builder](tools/atlas_file.py) with `python3 -B tools/atlas_file.py` once to build **Sounds-to-Matter-Atlas.html**. Open that file in a JavaScript-enabled browser. The reader embeds the archive, search, 3D map, signal and ripple experiments, study guide and fonts. No server is needed. The chapter links open the full online observatory. Bookmark persistence depends on browser support for local files. The copy-link control is hidden because each device has its own file path.
 
 ## Use without a network
 
@@ -83,7 +98,7 @@ This is a static site with no runtime package installs. All media synthesis runs
 
 | Location | Responsibility |
 | --- | --- |
-| [index.html](index.html) | Existing twenty chapter tools, navigation, journal, voice and audio export |
+| [index.html](index.html) and [entry.js](research/entry.js) | Home, shortcuts, chapter selection, journal and audio tools |
 | [research/field.js](research/field.js) | Soundboard, comparison views, finding links, controls, plots and export |
 | [research/models.js](research/models.js) | Shared browser and Node equations, enumerators and seeded simulations |
 | [research/observatory.css](research/observatory.css) and [assets](research/assets) | Responsive layout, local fonts, license, mark and reduced motion |
@@ -106,6 +121,16 @@ python3 -B -m studies.release
 python3 -B -m unittest discover -s studies -p 'test_*.py'
 python3 -B catalog/index.py audit
 python3 -B catalog/test_index.py
+python3 -B packets/echo_check.py
+node catalog/projection-echo.cjs
+```
+
+The [echo comparisons](packets/ECHO.md) also have separate NumPy checks. Two searches recovered all 19,200 simulated labels in one test. Both still missed 90 start times. To reproduce the counts on Python 3.12 with NumPy 2.3.5, run the following.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 -B packets/test_study.py
+OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_noise.py
+OPENBLAS_NUM_THREADS=1 python3 -B packets/echo_grid.py
 ```
 
 For the website checks use Node 22 or later and Python 3. The browser harness uses an isolated Chromium context with no personal journal. Playwright is a development dependency only.
@@ -121,9 +146,11 @@ npx playwright install --with-deps chromium
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Leave the server running and execute `node tests/browser-check.cjs` in a second terminal. It runs the original four viewports, the map, the laboratory exercises and a worker migration in an extracted copy. To check a downloaded Pages build, use `python3 tests/portable-check.py /path/to/sound-of-creation-offline.zip` on the matching commit. The checker compares every file and rejects duplicates or extra files.
+Leave the server running and execute `node tests/browser-check.cjs` in a second terminal. It checks the listening screen at five widths, the remaining site at the original four viewports, the map, the laboratory exercises and a worker migration in an extracted copy. To check a downloaded Pages build, use `python3 tests/portable-check.py /path/to/sound-of-creation-offline.zip` on the matching commit. The checker compares every file and rejects duplicates or extra files.
 
 The static job compares live calculations against [verification.json](research/verification.json). To deliberately refresh that record, use `node tests/models.cjs --write` and review the numerical diff. Runtime measurements vary by hardware. The comparison grid uses deterministic seeds. Signed catalogue matching rounds coefficients to nine decimals.
+
+See the [listening screen review](catalog/LISTENING.md) for the baseline, observed failures and a first-visit test.
 
 ## Release and rollback
 

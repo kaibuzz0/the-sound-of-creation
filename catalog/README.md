@@ -16,6 +16,8 @@ The [ten new series](../studies/README.md) contain 100 numerical experiments. In
 
 [Compare the flat drawing and the echo](PROJECTION-ECHO.md). Both produce 13 groups. Points 8 and 24 land in the same spot, yet their echoes differ by an octave.
 
+[Test two drives in the ripple tank](WATER.md) and [review the listening screen](LISTENING.md).
+
 ### Counting connections
 
 Each archive link has a direction and a relation label. Several links can describe the same pair of IDs. For navigation, the reader can traverse each link in either direction.

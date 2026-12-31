@@ -242,7 +242,11 @@ async function checkAccess(browser) {
     })
     await click('#contents summary')
     await page.locator('#contents nav a').last().focus()
-    await page.keyboard.press('Tab')
+    for (const target of ['#install-genesis', '#contents a[download]', '#browse']) {
+      await page.keyboard.press('Tab')
+      assert.ok(await page.locator(target).evaluate(e=>e===document.activeElement), 'Tab to '+target)
+      assert.equal(await page.locator('#contents').evaluate(e=>e.open), target!=='#browse')
+    }
     assert.ok(await page.locator('#contents nav').last().isHidden())
     await page.locator('.skip').focus()
     await page.keyboard.press('Enter')
