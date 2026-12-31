@@ -153,6 +153,14 @@ module.exports = async function atlas(page, viewport, {click, txt, choose, fits,
   const main='http://127.0.0.1:8080/'
   await page.goto(main+'#research')
   await wait('#atlas-search')
+  await page.evaluate(()=>document.fonts.ready)
+  await $('.atlas-launch').scrollIntoViewIfNeeded()
+  assert.ok(await $('#atlas-term').evaluate(input=>{
+    const ctx=document.createElement('canvas').getContext('2d')
+    const style=getComputedStyle(input)
+    ctx.font=style.fontSize+' '+style.fontFamily
+    return ctx.measureText(input.placeholder).width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+20<input.clientWidth
+  }),'Search example fits on this screen')
   await $('.atlas-launch').screenshot({path:'voice-check/atlas-'+viewport.width+'-launch.png',animations:'disabled'})
   await $('#atlas-term').fill('ripple tank')
   await click('#atlas-search button')
