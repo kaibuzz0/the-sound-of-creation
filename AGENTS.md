@@ -35,3 +35,7 @@ For an offline UI change, exercise the affected action on a narrow screen and wi
 ## Deliver the change
 
 Branch from current `main`. Open a focused pull request and verify both `static` and `browser` on its head. List the changed files, exact checks and results, any untested device or offline path, and the next unresolved question. Follow the README’s merge and rollback procedure. After a site release, verify the Pages deployment at the merge SHA and independently check the published portable ZIP.
+
+## ESCAPE handoff
+
+Apply ESCAPE Genesis Gateway V11.1 and ESCAPE Genesis Harmonic Engine to the checks below. For a record with a numerical claim, identify the published record ID, equation, input and control. Replay the same data and units used by the public screen. Cite the tested revision and report the measured difference or null result. For a presentation-only change, verify the affected public and offline route and identify any device that still needs a direct check.
